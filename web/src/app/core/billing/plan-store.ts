@@ -22,7 +22,7 @@ const date = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'short'
 const management: Readonly<Record<NonNullable<PlanSource>, string | null>> = {
   trial: null,
   manual: null,
-  web: 'Pretplatom upravljaš na vebu.',
+  web: 'Pretplatom upravljaš preko linka iz mejla koji ti je Paddle poslao posle kupovine.',
   app_store: 'Pretplatom upravljaš u App Store-u na svom iPhone-u.',
   google_play: 'Pretplatom upravljaš u Google Play-u na svom Android telefonu.',
 };

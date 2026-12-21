@@ -60,7 +60,7 @@ describe('PlanStore', () => {
 
   it('keeps web management visible after automatic renewal is canceled', async () => {
     const store = await load({ ...status, source: 'web', renews: false });
-    expect(store.managedIn()).toBe('Pretplatom upravljaš na vebu.');
+    expect(store.managedIn()).toContain('Paddle');
     expect(store.expiry()).toMatchObject({ label: 'Važi do', at: status.ends_at });
   });
 

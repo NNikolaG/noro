@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 
 import { Auth } from '../../core/auth/auth';
+import { PlanStore } from '../../core/billing/plan-store';
 import { FieldFeedback } from '../../ui/field-feedback';
 import { PasswordField } from '../../ui/password-field';
 import { fieldErrors, focusFirstError } from './account-form';
@@ -18,7 +19,22 @@ import { fieldErrors, focusFirstError } from './account-form';
       <strong>Brisanje se ne može opozvati.</strong>
       Nalog nestaje odmah, zajedno sa svim parcelama i upozorenjima, i odjavljuješ se sa svih uređaja.
     </p>
-    <form [formRoot]="form" aria-labelledby="delete-account-title" aria-describedby="delete-account-warning">
+    @if (plan.current(); as item) {
+      @if (item.renews) {
+        <p class="noro-alert" data-tone="warning" id="delete-account-subscription">
+          <strong>Prvo otkaži pretplatu.</strong>
+          Brisanje naloga je ne otkazuje, pa bi se i dalje naplaćivala.
+          @if (plan.managedIn(); as where) { <span>{{ where }}</span> }
+        </p>
+      }
+    } @else {
+      <!-- Dok paket nije poznat, ne tvrdimo ni da pretplata postoji ni da je nema. -->
+      <p class="noro-alert" data-tone="warning" id="delete-account-subscription">
+        <strong>Ako imaš pretplatu, prvo je otkaži.</strong>
+        Brisanje naloga je ne otkazuje, pa bi se i dalje naplaćivala. Otkazuje se tamo gde je kupljena.
+      </p>
+    }
+    <form [formRoot]="form" aria-labelledby="delete-account-title" aria-describedby="delete-account-warning delete-account-subscription">
       <div class="noro-field">
         <label for="delete-account-password">Lozinka</label>
         <noro-password-field>
@@ -28,7 +44,7 @@ import { fieldErrors, focusFirstError } from './account-form';
         <span class="noro-field-error" [id]="password.errorId">{{ password.message() }}</span>
       </div>
       <div class="actions">
-        <button class="noro-button" data-variant="danger" type="submit" aria-describedby="delete-account-warning" [attr.aria-disabled]="form().submitting()">
+        <button class="noro-button" data-variant="danger" type="submit" aria-describedby="delete-account-warning delete-account-subscription" [attr.aria-disabled]="form().submitting()">
           {{ form().submitting() ? 'Brisanje…' : 'Trajno obriši nalog' }}
         </button>
       </div>
@@ -39,6 +55,7 @@ import { fieldErrors, focusFirstError } from './account-form';
 })
 export class DeleteAccountForm {
   private readonly auth = inject(Auth);
+  protected readonly plan = inject(PlanStore);
   private readonly model = signal({ password: '' });
 
   protected readonly form = form(

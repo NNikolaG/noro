@@ -12,6 +12,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Ako imaš pretplatu koja se obnavlja, forma za brisanje naloga kaže da brisanje ne otkazuje pretplatu i gde da je prvo otkažeš. Na ekranu Paket za pretplatu sa veba piše da se njome upravlja preko linka iz Paddle-ovog mejla.
+
 - Satelit sada pokazuje moguću promenu na parceli već posle prvog sumnjivog snimka. Ona je samo u aplikaciji, označena satom i tekstom „čeka potvrdu”, bez obaveštenja i bez broja u navigaciji. Ako je sledeći snimak ne potvrdi, ostaje samo u istoriji parcele kao „nije potvrđeno”. Upozorenje slabe pouzdanosti umesto „Moguć …” sada glasi „…, proveri na terenu”.
 
 - Prvi sumnjiv satelitski snimak se odmah vidi u aplikaciji kao „moguća promena”, bez obaveštenja. Kad je sledeći snimci potvrde, postaje upozorenje i tek tada stiže mejl; ako sledeći snimak ne pokaže promenu, moguća promena se odbacuje.
