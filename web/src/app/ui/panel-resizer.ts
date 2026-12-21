@@ -47,6 +47,8 @@ import { Component, computed, input, output } from '@angular/core';
         block-size: var(--noro-target-size);
         background: var(--noro-outline);
         border-radius: var(--noro-pill-radius);
+        /* Uz miš se hvataljka pokazuje tek kad zatreba; na dodir je uvek tu. */
+        @media (hover: hover) and (pointer: fine) { opacity: 0; }
       }
     }
     .steps {
@@ -63,7 +65,7 @@ import { Component, computed, input, output } from '@angular/core';
       }
     }
     :host(:not(:hover):not(:focus-within)) .steps, .handle:active + .steps { visibility: hidden; }
-    :host(:is(:hover, :focus-within)) .handle::after { background: var(--noro-action); }
+    :host(:is(:hover, :focus-within)) .handle::after { background: var(--noro-action); opacity: 1; }
   `,
 })
 export class PanelResizer {

@@ -75,7 +75,7 @@ import { PlanPurchase } from './plan-purchase';
   styleUrl: './settings.scss',
   styles: `
     dl, dd, p { margin: 0; }
-    dl { display: grid; gap: var(--noro-gap-panel); font: var(--noro-label); }
+    dl { display: grid; gap: var(--noro-gap-control); font: var(--noro-label); }
     dl div { display: flex; flex-wrap: wrap; gap: var(--noro-gap-inline); }
     dd { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
     dd span { color: var(--noro-text-muted); }

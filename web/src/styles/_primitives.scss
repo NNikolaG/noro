@@ -82,7 +82,7 @@
   min-block-size: var(--noro-control-height);
   padding: var(--noro-gap-tight) var(--noro-gap-inline);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--noro-control-radius);
   background: transparent;
   color: var(--noro-text);
   font: var(--noro-label);

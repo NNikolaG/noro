@@ -22,6 +22,7 @@ body {
   background: var(--noro-canvas);
   color: var(--noro-text);
   font: var(--noro-body);
+  letter-spacing: -.006em;
 }
 ::selection { background: var(--noro-selection); }
 :focus-visible {

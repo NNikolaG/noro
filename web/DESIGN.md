@@ -1,10 +1,10 @@
 # Dizajn jezik aplikacije Noro
 
-Interfejs za praćenje parcela koristi kompaktne redove, neutralne površine i jednu indigo akciju. Naslov grupe određuje hijerarhiju. Primarna akcija završava tekući zadatak. Naziv parcele i tekst promene ostaju čitljivi i kada korisnik uveća tekst.
+Interfejs za praćenje parcela koristi kompaktne redove, neutralne površine i jedan zeleni akcenat. Glavno dugme je u boji teksta (`--noro-primary`), skoro crno u svetloj i belo u tamnoj temi. Zelena (`--noro-action`) označava izbor, fokus, link i granicu parcele, pa se na ekranu pojavljuje retko i uvek nešto znači. Naslov grupe određuje hijerarhiju. Primarna akcija završava tekući zadatak. Naziv parcele i tekst promene ostaju čitljivi i kada korisnik uveća tekst.
 
 ## Okvir aplikacije
 
-Znak aplikacije Noro čine dva povezana prstena na dijagonali, po jedan za svako „o” u nazivu. Uz naziv se koristi `.noro-mark` iz `public/noro.svg`, u boji `--noro-action` i veličini `--noro-mark-size`. Uz vidljiv naziv znak je dekorativan. Za karticu pregledača koristi se deblji beli znak na indigo podlozi iz `public/favicon.svg`. Rezervni ICO sadrži veličine od 16 do 256 px. Za početni ekran telefona znak ima dodatnu marginu da ga sistemska maska ne odseče. PNG za Apple ima 180 px, a manifest navodi 192 i 512 px.
+Znak aplikacije Noro čine dva povezana prstena na dijagonali, po jedan za svako „o” u nazivu. Uz naziv se koristi `.noro-mark` iz `public/noro.svg`, u boji `--noro-action` i veličini `--noro-mark-size`. Uz vidljiv naziv znak je dekorativan. Za karticu pregledača koristi se deblji beli znak na zelenoj podlozi iz `public/favicon.svg`. Rezervni ICO sadrži veličine od 16 do 256 px. Za početni ekran telefona znak ima dodatnu marginu da ga sistemska maska ne odseče. PNG za Apple ima 180 px, a manifest navodi 192 i 512 px.
 
 Zaglavlje i pretraga parcela ostaju vidljivi dok se sadržaj pomera. Pri kretanju tastaturom fokusirani red mora ceo stati ispod pretrage. Na računaru se meni uz red otkriva pokazivačem ili fokusom, a na dodir je uvek vidljiv. Ponovni pritisak na ⌘K ili Ctrl K zatvara paletu i vraća fokus. Držanje tastera ne ponavlja radnju.
 
@@ -78,7 +78,7 @@ Ispod 38 rem skica, izbor i površina ostaju u jednom redu, a ime i vrsta zemlji
 
 ## Uređivanje probne granice
 
-Dugme „Uredi granicu” u detaljima otvara nacrt izabrane parcele. Zelena linija prati nacrt, a original ostaje vidljiv do potvrde. Klik na mapu dodaje tačku na kraj niza. Dugme na temenu bira tačku za pomeranje ili uklanjanje. Kada mapa ima fokus, strelice pomeraju prikaz, a Enter postavlja tačku na krstić u centru. „Crtaj iznova” prazni nacrt. „Poništi korak” vraća prethodni niz tačaka.
+Dugme „Uredi granicu” u detaljima otvara nacrt izabrane parcele. Linija nacrta je u boji teksta, da se razlikuje od zelene granice; ona prati nacrt, a original ostaje vidljiv do potvrde. Klik na mapu dodaje tačku na kraj niza. Dugme na temenu bira tačku za pomeranje ili uklanjanje. Kada mapa ima fokus, strelice pomeraju prikaz, a Enter postavlja tačku na krstić u centru. „Crtaj iznova” prazni nacrt. „Poništi korak” vraća prethodni niz tačaka.
 
 Potvrda zahteva najmanje tri tačke i jednostavan poligon površine bar jednog kvadratnog metra. Prikaz hektara je približan i koristi lokalnu ravansku projekciju. Otkazivanje, promena parcele ili izlazak iz prikaza odbacuju nepotvrđen nacrt. Potvrđene probne izmene postoje u memoriji do ponovnog učitavanja. Ranija upozorenja ostaju u istoriji, a njihove zone se ne prikazuju preko nove geometrije.
 
@@ -89,6 +89,12 @@ Pregled na `/design` povezuje kontrole u primer praćenja parcele. Stranica `/de
 Spisak u `src/app/gallery/catalog.ts` određuje nazive, putanje, opise, grupe i stavke palete. Angular Router učitava pregled, galeriju tokena i primere na zahtev. Tema i stanje omiljene parcele ostaju zajednički za vreme posete. Lokalni primeri se pri povratku na stranicu pokreću iz početnog stanja.
 
 Kratki šabloni pripadaju dekoratoru `@Component` u istom fajlu kao klasa. Duži šabloni sa više celina koriste zaseban HTML fajl. Stilovi komponente ostaju enkapsulirani. Za zajednički izgled koriste se semantički tokeni, javne klase kontrola i ulazne vrednosti. Ne koristiti `::ng-deep`, zastarele dubinske selektore ni isključivanje enkapsulacije radi menjanja unutrašnjih stilova druge komponente.
+
+## Gustina i ivice
+
+Visina kontrole je 1,75 rem uz miš i 2,75 rem na dodir. Tekst u spiskovima koristi `--noro-label` (debljina 450), a dugmad `--noro-control` (500). Dugmad i birači imaju tihu ivicu `--noro-button-border`, jer ih označava tekst. Polja za unos zadržavaju `--noro-outline`, sa kontrastom od bar 3:1. Dijalozi, meniji i liste imaju tanku ivicu i zajedničku senku `--noro-popup-shadow`. Hvataljka za širinu panela se uz miš pokazuje tek pri prelasku ili fokusu.
+
+U spisku parcela naziv je u prvom redu, a tip, mesto i površina u drugom. Uz miš meni reda zauzima mesto površine i oznake dok je red pod pokazivačem ili u fokusu. Spisak upozorenja ide od ivice do ivice radnog prostora.
 
 ## Ugovor tokena
 
@@ -115,7 +121,7 @@ Sistemska tema bira kontrast površina. Fokus ima odvojenu konturu. Prelazi boje
 
 ## Pregled tema
 
-Stranica „Tokeni” prikazuje uzorke po semantičkoj ulozi. Širina indigo trake odgovara razmaku u stvarnoj veličini. Uzorci teksta koriste ceo tipografski token, uključujući debljinu i visinu reda. Radijusi su prikazani na jednako velikim površinama radi poređenja.
+Stranica „Tokeni” prikazuje uzorke po semantičkoj ulozi. Širina zelene trake odgovara razmaku u stvarnoj veličini. Uzorci teksta koriste ceo tipografski token, uključujući debljinu i visinu reda. Radijusi su prikazani na jednako velikim površinama radi poređenja.
 
 Pretraga prihvata naziv, CSS izraz, opis ili grupu. Velika slova i dijakritici ne utiču na rezultate. Prazna pretraga vraća sve grupe. Nazivi promenljivih koriste `--noro-code`, font jednake širine znakova.
 

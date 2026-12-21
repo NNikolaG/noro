@@ -9,6 +9,12 @@
 }
 
 .noro-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--noro-gap-inline);
+  border-color: var(--noro-button-border);
+  font: var(--noro-control);
   --noro-button-hover: var(--noro-hover);
   --noro-button-pressed: var(--noro-pressed);
   cursor: pointer;
@@ -35,15 +41,15 @@
     --noro-button-hover: color-mix(in srgb, var(--noro-error) 6%, var(--noro-surface));
     --noro-button-pressed: color-mix(in srgb, var(--noro-error) 12%, var(--noro-surface));
     color: var(--noro-error);
-    border-color: color-mix(in srgb, var(--noro-error) 72%, var(--noro-surface));
+    border-color: color-mix(in srgb, var(--noro-error) 32%, var(--noro-surface));
   }
 
   &[data-variant='primary'] {
-    --noro-button-hover: var(--noro-action-hover);
-    --noro-button-pressed: var(--noro-action-pressed);
-    background: var(--noro-action);
+    --noro-button-hover: var(--noro-primary-hover);
+    --noro-button-pressed: var(--noro-primary-pressed);
+    background: var(--noro-primary);
     border-color: transparent;
-    color: var(--noro-on-action);
+    color: var(--noro-on-primary);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -58,12 +64,13 @@
 }
 
 .noro-select {
+  border-color: var(--noro-button-border);
   min-inline-size: 0;
   max-inline-size: 100%;
   cursor: pointer;
 
   @media (hover: hover) and (pointer: fine) {
-    &:enabled:hover { border-color: var(--noro-outline-hover); }
+    &:enabled:hover { border-color: var(--noro-button-border-hover); background: var(--noro-hover); }
   }
 }
 
@@ -142,8 +149,9 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
   padding: var(--noro-gap-panel);
   background: var(--noro-surface);
   color: var(--noro-text);
-  border: 1px solid var(--noro-outline);
+  border: 1px solid var(--noro-divider);
   border-radius: var(--noro-panel-radius);
+  box-shadow: var(--noro-popup-shadow);
 
   &::backdrop { background: var(--noro-overlay); }
 }
@@ -168,7 +176,7 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
     cursor: pointer;
 
     &[aria-selected="true"], &[aria-current="page"] {
-      border-block-end-color: var(--noro-action);
+      border-block-end-color: var(--noro-text);
       color: var(--noro-text);
     }
 
@@ -323,9 +331,9 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
 
 .noro-segments {
   display: flex;
-  padding: var(--noro-gap-tight);
-  gap: var(--noro-gap-tight);
-  border-radius: var(--noro-panel-radius);
+  padding: var(--noro-segment-inset);
+  gap: var(--noro-segment-inset);
+  border-radius: calc(var(--noro-control-radius) + var(--noro-segment-inset));
   background: var(--noro-segment-track);
 
   label {

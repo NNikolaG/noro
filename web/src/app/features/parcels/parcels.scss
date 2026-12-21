@@ -49,8 +49,10 @@ noro-collection-status { grid-row: 1; }
   overscroll-behavior: contain;
 }
 a { text-decoration: none; }
-.details { padding: var(--noro-gap-panel) var(--noro-gap-stack); font: var(--noro-label); }
-dl { margin: 0 0 var(--noro-gap-inline); gap: var(--noro-gap-control); }
+.details { padding: var(--noro-gap-stack); font: var(--noro-label); }
+dl { margin: 0; gap: var(--noro-gap-inline); }
+.details.noro-stack { gap: var(--noro-gap-control); }
+.action + .action { margin-block-start: calc(-1 * var(--noro-gap-inline)); }
 /* Retka radnja: tiho dugme ispod svojstava, ne glavni element panela. */
 .action { align-self: start; gap: var(--noro-gap-inline); margin-inline-start: calc(-1 * var(--noro-gap-inline)); }
 dd { margin-inline-start: auto; }

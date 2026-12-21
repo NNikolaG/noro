@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 470">
 <style>:root{color-scheme:light dark;
---canvas:light-dark(#f7f8fa,#111216);--surface:light-dark(#fff,#191a20);--text:light-dark(#111216,#f7f8fa);
---muted:light-dark(#585d69,#dadee5);--divider:light-dark(#dadee5,#353841);
+--canvas:light-dark(#fafafa,#0e0f11);--surface:light-dark(#fff,#17181b);--text:light-dark(#0e0f11,#fafafa);
+--muted:light-dark(#5b5d65,#e6e6e9);--divider:light-dark(#e6e6e9,#303137);
 --ln:color-mix(in srgb,var(--text) 26%,transparent);--ln2:color-mix(in srgb,var(--text) 14%,transparent);--ln3:color-mix(in srgb,var(--text) 8%,transparent);
 --tree:color-mix(in srgb,var(--text) 58%,transparent);--shade:color-mix(in srgb,var(--text) 30%,transparent);
---action:light-dark(#555abc,#a6aaff);
+--action:light-dark(#1b7048,#86deb7);
 --s3:light-dark(#a12d3d,#ffa9a9);
 }
 /* crtež */

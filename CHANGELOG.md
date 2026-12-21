@@ -16,6 +16,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Izgled aplikacije je zbijeniji i mirniji: niži redovi i dugmad, tiše ivice i spisak upozorenja preko cele širine. Boja aplikacije je zelena umesto indigo, uključujući znak i ikonicu, a glavna dugmad su crna (bela u tamnoj temi).
+
 - Besplatan paket prati parcelu samo na optičkim snimcima, jednom nedeljno, pa od oktobra do aprila nema upozorenja. Čuvar (i probni period) i Imanje koriste i radar tokom cele godine, sa proverom na 3 dana. Kad pređeš na plaćeni paket, preuzima se i radarska istorija parcele. Ekran Paket pokazuje koje snimke tvoj paket koristi i koliko često ih proveravamo. Ako paket nema radar, uz upozorenja i detalje parcele piše da od oktobra do aprila nema upozorenja o novim promenama.
 
 - Mejl o promeni na parceli, spisak upozorenja, mapa parcele i navigacija navode izvor satelitskih podataka, a uslovi korišćenja objašnjavaju koje Copernicus podatke koristimo i kako.

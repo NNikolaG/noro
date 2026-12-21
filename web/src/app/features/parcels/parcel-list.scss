@@ -3,15 +3,19 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  border-radius: var(--noro-control-radius);
   &:has([aria-current]) { background: var(--noro-row-selected); }
   .noro-list-item { background: transparent; min-inline-size: 0; }
-  .noro-list-item div { min-inline-size: 0; overflow-wrap: anywhere; }
   noro-action-menu { color: var(--noro-metadata); }
   @media (prefers-reduced-motion: no-preference) {
     noro-action-menu { transition: opacity var(--noro-motion-feedback); }
   }
   @media (hover: hover) and (pointer: fine) {
     &:not(:has([aria-current])):hover { background: var(--noro-hover); }
+    /* Meni stoji preko desne ivice reda, pa mu ne treba prazna kolona. */
+    position: relative;
+    noro-action-menu { position: absolute; inset-inline-end: var(--noro-gap-tight); }
+    &:is(:hover, :focus-within, :has([aria-expanded="true"])) :is(.mark, .area) { visibility: hidden; }
     &:not(:hover, :focus-within):not(:has([aria-expanded="true"])) noro-action-menu { opacity: 0; }
   }
 }
@@ -23,7 +27,7 @@
   background: var(--noro-surface);
   z-index: 1;
   > * { grid-area: 1 / 1; }
-  padding: var(--noro-gap-control) var(--noro-gap-inline);
+  padding: var(--noro-gap-inline);
   noro-icon {
     z-index: 1;
     margin-inline-start: var(--noro-gap-inline);
@@ -42,26 +46,33 @@ nav { display: grid; padding-inline: var(--noro-gap-inline); }
 a { text-decoration: none; }
 nav .noro-list-item {
   &:focus-visible { outline-offset: calc(-1 * var(--noro-focus-width)); }
-  padding: var(--noro-gap-inline);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 var(--noro-gap-inline);
+  padding: .375rem var(--noro-gap-inline);
   &:not([aria-current]) svg, .area, .noro-caption { color: var(--noro-metadata); }
-  svg {
-    inline-size: var(--noro-compact-height);
-    flex: none;
+  > svg {
+    grid-row: 1 / span 2;
+    inline-size: 1.25rem;
     stroke: currentColor;
     fill: color-mix(in srgb, currentColor 12%, transparent);
     stroke-linejoin: round;
-    path { vector-effect: non-scaling-stroke; stroke-width: var(--noro-icon-stroke); }
+    path { vector-effect: non-scaling-stroke; stroke-width: 1.25; }
   }
-  .noro-caption { display: block; }
-  .area {
-    flex-wrap: nowrap;
-    gap: var(--noro-gap-tight);
-    font: var(--noro-caption);
-    margin-inline-start: auto;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
+  /* Naziv koristi celu širinu; mesto za oznaku upozorenja ostaje na kraju reda. */
+  .name { grid-area: 1 / 2 / auto / -1; padding-inline-end: calc(var(--noro-icon-size) + var(--noro-gap-tight)); overflow-wrap: anywhere; }
+  .noro-caption { grid-area: 2 / 2; overflow-wrap: anywhere; }
+  .mark {
+    grid-area: 1 / 3;
+    justify-self: end;
     span { display: flex; color: var(--noro-warning); }
     .candidate { color: var(--noro-metadata); }
+  }
+  .area {
+    grid-area: 2 / 3;
+    font: var(--noro-caption);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 }
 .import { margin: var(--noro-gap-inline); }

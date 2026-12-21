@@ -11,15 +11,16 @@
           class="noro-list-item" [routerLink]="[]" [queryParams]="{id: parcel.id}" queryParamsHandling="merge" (click)="picked.emit()"
         [attr.aria-current]="parcel === selected() ? 'page' : null">
         <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="parcel.outline"/></svg>
-        <div>{{ parcel.name }}<span class="noro-caption">{{ parcel.type }}@if (parcel.place) { · {{ parcel.place }} }</span></div>
-        <span class="area noro-inline">
+        <span class="name">{{ parcel.name }}</span>
+        <span class="noro-caption">{{ parcel.type }}@if (parcel.place) { · {{ parcel.place }} }</span>
+        <span class="mark">
           @if (changeIds().includes(parcel.id)) {
             <span role="img" aria-label="Ima upozorenja" title="Ima upozorenja"><noro-icon name="warning" /></span>
           } @else if (candidateIds().includes(parcel.id)) {
             <span class="candidate" role="img" aria-label="Moguća promena, čeka potvrdu" title="Moguća promena, čeka potvrdu"><noro-icon name="pending" /></span>
           }
-          {{ parcel.area | hectares }}
         </span>
+        <span class="area">{{ parcel.area | hectares }}</span>
       </a>
       <noro-action-menu #menu [label]="'Radnje · ' + parcel.name" [actions]="actions"
         (selected)="action.emit({ value: $event, id: parcel.id })" />

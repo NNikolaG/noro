@@ -34,8 +34,9 @@ button.noro-select {
   overscroll-behavior: contain;
   padding: var(--noro-gap-tight);
   margin-block: var(--noro-gap-tight);
-  border: 1px solid var(--noro-outline);
-  border-radius: var(--noro-control-radius);
+  border: 1px solid var(--noro-divider);
+  border-radius: var(--noro-panel-radius);
+  box-shadow: var(--noro-popup-shadow);
   background: var(--noro-surface);
   color: var(--noro-text);
   font: var(--noro-label);

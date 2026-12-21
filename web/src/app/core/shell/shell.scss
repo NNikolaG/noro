@@ -85,6 +85,7 @@ footer {
   gap: var(--noro-gap-tight);
   color: var(--noro-text-muted);
   p { margin: 0; }
+  a { color: inherit; text-decoration: underline; }
 }
 .account { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace { background: var(--noro-surface); }
@@ -133,6 +134,12 @@ main {
     max-inline-size: none;
     min-block-size: 0;
   }
+}
+
+/* Spisak upozorenja ide od ivice do ivice, u liniji sa zaglavljem. */
+.workspace:has(noro-alerts) main {
+  padding: 0;
+  max-inline-size: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {

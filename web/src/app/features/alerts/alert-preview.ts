@@ -76,7 +76,7 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
     .change.quiet { stroke: var(--noro-metadata); fill: none; stroke-dasharray: 3 2; }
     :host > div { flex: 1; min-inline-size: 0; }
     .share { margin-block-start: var(--noro-gap-inline); }
-    fieldset { margin-block-start: var(--noro-gap-stack); }
+    fieldset { margin-block-start: var(--noro-gap-stack); max-inline-size: var(--noro-dialog-width); }
   `,
 })
 export class AlertPreview {

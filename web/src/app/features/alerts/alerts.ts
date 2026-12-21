@@ -107,7 +107,8 @@ import { DayPipe } from '../../ui/day';
       grid-template-columns: subgrid;
       column-gap: inherit;
     }
-    li + li { border-block-start: 1px solid var(--noro-hairline); }
+    li { border-block-end: 1px solid var(--noro-hairline); padding-inline: var(--noro-gap-inline); }
+    li a.noro-list-item { border-radius: 0; }
     li, a, button { scroll-margin-block-start: calc(var(--noro-header-height) + var(--noro-gap-inline)); }
     li { align-items: center; }
     li.open { background: var(--noro-row-selected); }
@@ -118,7 +119,7 @@ import { DayPipe } from '../../ui/day';
     a.noro-list-item {
       grid-column: 1 / -2;
       text-decoration: none;
-      padding-block: var(--noro-gap-control);
+      padding-block: var(--noro-gap-inline);
       row-gap: var(--noro-gap-tight);
     }
     .status { display: flex; color: var(--noro-warning); }
@@ -127,13 +128,12 @@ import { DayPipe } from '../../ui/day';
     .meta, .area, .day { color: var(--noro-metadata); font: var(--noro-caption); }
     .area, .day { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .day { padding-inline-start: var(--noro-gap-control); }
-    li.empty { display: block; }
+    li.empty { display: block; border: 0; }
     .notes {
       display: grid;
       gap: var(--noro-gap-inline);
-      padding: var(--noro-gap-stack) var(--noro-gap-control);
-      border-block-start: 1px solid var(--noro-hairline);
-      &.centered { border: 0; padding-block-start: 0; text-align: center; }
+      padding: var(--noro-gap-stack);
+      &.centered { padding-block-start: 0; text-align: center; }
     }
     @container (max-width: 40rem) {
       ul { grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: var(--noro-gap-tight); }
