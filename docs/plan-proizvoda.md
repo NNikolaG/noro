@@ -243,9 +243,9 @@ Najjeftiniji ulaz za doplatu je SkyWatch ili UP42, zbog minimalne površine od 1
 
 ### Računica po korisniku i hektaru
 
-1. Jedna parcela dobija oko 6 Sentinel-2 i oko 5 Sentinel-1 prelaza mesečno. Sa statistikom i sličicom za svaki prelaz to je oko 20 zahteva mesečno po parceli.
-2. Besplatna kvota od 10.000 zahteva zato pokriva oko 500 parcela. Jedinice obrade nisu ograničenje, jer jedna mala parcela troši oko 0,01 PU po zahtevu.
-3. Preko 500 parcela, backend sam preuzima cele snimke za Srbiju i obrađuje ih na svom serveru. Procena je nekoliko stotina GB mesečno, daleko ispod 12 TB, pa podaci ostaju besplatni.
+1. Jedna mala parcela (okvir do oko 26 ha) dobija oko 28 snimaka mesečno: 10 Sentinel-2 i 18 Sentinel-1. API ih traži na svaka 3 dana, posebno za optiku i za svaki od dva radarska prolaza, pa troši oko 31 zahtev i oko 3,7 PU mesečno. Istorija pri prijavi parcele je jednokratnih 9 zahteva i oko 28 PU (20–35). Računica i pretpostavke su u `analysis/RESULTS.md`, deo "Kapacitet besplatne kvote".
+2. Uz granicu od 9.000 zahteva i 9.000 PU (API je drži ispod kvote) to pokriva oko 290 parcela pod nadzorom i oko 320 novih parcela mesečno. Nadzor ograničava broj zahteva, a istoriju PU. Kad besplatni nalozi dobijaju samo optiku jednom nedeljno, kao u paketima, a plaćeni radar i optiku na 3 dana, staje oko 410 naloga (330 besplatnih i 80 plaćenih sa po 3 parcele). Sličice nisu uračunate.
+3. Kad parcele više ne staju u besplatnu kvotu, backend sam preuzima cele snimke za Srbiju i obrađuje ih na svom serveru. Procena je nekoliko stotina GB mesečno, daleko ispod 12 TB, pa podaci ostaju besplatni.
 4. Server: Hetzner AX42 (8 jezgara, 64 GB RAM, 2×512 GB NVMe) košta 99 € mesečno bez PDV-a i 49 € jednokratno ([hetzner.com](https://hetzner.com/dedicated-rootserver/ax42), pročitano 11. 12. 2026). Takav server treba tek kad backend sam obrađuje celu Srbiju. Za prvih nekoliko stotina parcela dovoljan je besplatan Oracle Cloud server (Ampere A1: 2 jezgra, 12 GB RAM, 200 GB diska, 10 TB saobraćaja mesečno), jer obradu radi Copernicus Sentinel Hub ([Oracle Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm), pročitano 11. 12. 2026). Oracle je 15. 6. 2026. prepolovio ovu kvotu ([InfoQ](https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits/)) i može da ugasi instancu koja 7 dana radi ispod 20% opterećenja, pa podaci moraju imati rezervnu kopiju van tog servera.
 5. Na početku su fiksni troškovi skoro nula: besplatan server, domen i nalozi u prodavnicama aplikacija. Oko 150 € mesečno postaju tek sa plaćenim serverom i sopstvenom obradom cele Srbije. Po hektaru to je praktično nula: ako se obrađuje cela Srbija, isti trošak važi za 10 ili 100.000 parcela.
 6. Naplata preko Paddle-a košta 5% + 0,50 $ po transakciji ([paddle.com/pricing](https://www.paddle.com/pricing), pročitano 11. 12. 2026). Na mesečnih 4,99 € to je oko 15%, a na godišnjih 39 € oko 6%. Zato je godišnja pretplata podrazumevana.
@@ -311,7 +311,7 @@ flowchart TB
   WEB & IOS & AND --> TT
 ```
 
-Isprekidane linije su deo koji se uvodi tek kad backend sam obrađuje cele scene (preko 500 parcela, vidi "Računica po korisniku i hektaru"). Do tada Sentinel Hub radi obradu na svojoj strani, a API samo šalje poligon parcele i dobija statistiku i sličicu.
+Isprekidane linije su deo koji se uvodi tek kad backend sam obrađuje cele scene (kad parcele više ne staju u besplatnu kvotu, vidi "Računica po korisniku i hektaru"). Do tada Sentinel Hub radi obradu na svojoj strani, a API samo šalje poligon parcele i dobija statistiku i sličicu.
 
 ### Delovi i alati
 
@@ -319,7 +319,7 @@ Isprekidane linije su deo koji se uvodi tek kad backend sam obrađuje cele scene
 | --- | --- | --- |
 | API | Laravel Go (beta), uz plan B: Goravel ili čist Go sa pgx (vidi ispod) | Nalozi, parcele, paketi, naplata, obaveštenja i pozivi ka Sentinel Hub-u |
 | Baza | PostgreSQL sa proširenjima (vidi ispod) | Parcele, prostorni upiti, vremenske serije, red poslova i raspored na jednom mestu |
-| Obrada, faze 1–2 | Sentinel Hub Statistical i Process API, poziva ih API direktno preko HTTP-a | Do 500 parcela obrada je na strani Copernicusa, pa Python na serveru ne treba |
+| Obrada, faze 1–2 | Sentinel Hub Statistical i Process API, poziva ih API direktno preko HTTP-a | Dok parcele staju u besplatnu kvotu, obrada je na strani Copernicusa, pa Python na serveru ne treba |
 | Obrada, od sopstvene obrade i faze 4 | Python radnici: rasterio, xarray, GDAL, pystac-client; za InSAR SNAP, ISCE2, MintPy | Za cele scene i InSAR alati postoje samo u Pythonu. Python ovde nije spor: računanje rade GDAL i NumPy, koji su napisani u C-u |
 | Red poslova | pgmq (red u PostgreSQL-u) | Poruke su JSON, a red se koristi preko SQL funkcija, pa radi iz Go-a i iz Pythona bez Redisa |
 | Raspored | pg_cron ili raspored iz Laravel Go | Provera novih scena, čišćenje starih isečaka |
@@ -428,7 +428,7 @@ Pravila:
 
 1. Modul se prijavi za vrstu podataka koja mu treba (Sentinel-2, Sentinel-1, kupljeni snimak).
 2. Kad stigne nova scena, za svaku parcelu sa pravom na taj modul upisuje se posao u pgmq.
-3. Posao dobija statistiku za parcelu (do 500 parcela od Sentinel Hub-a, kasnije iz sopstvene obrade), upisuje je u vremensku seriju i u SQL-u poredi sa prethodnim stanjem; ako je prag pređen, upisuje upozorenje.
+3. Posao dobija statistiku za parcelu (dok staje u besplatnu kvotu, od Sentinel Hub-a, kasnije iz sopstvene obrade), upisuje je u vremensku seriju i u SQL-u poredi sa prethodnim stanjem; ako je prag pređen, upisuje upozorenje.
 4. API šalje obaveštenje i pokazuje upozorenje u aplikacijama; pravo na modul i učestalost dolaze iz paketa korisnika.
 5. Za kupljene snimke postoji jedan adapter po provajderu (SkyWatch, UP42, SkyFi), pa se provajder menja bez izmena u modulima.
 

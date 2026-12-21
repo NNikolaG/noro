@@ -15,7 +15,7 @@ Stanje 17. 12. 2026. Ponavljanje: `uv run python -m noro_analysis.parcels` (parc
 
 Za svaki slučaj su preuzete serije od dve godine pre događaja do godinu posle:
 - **Sentinel-2:** percentili NDVI i NBR na parceli (p2–p90), sa udelom piksela bez oblaka. Prvih 96 slučajeva je preuzeto dva puta (~1.700 PU, pa ~1.630 PU za p2 i p5 koji su dodati kasnije), parcele ~1.450 PU.
-- **Sentinel-1:** VV i VH u dB, sa korekcijom terena, posebno za uzlazni i silazni prolaz. 174.090 snimaka sa parcelama; ~2.500 PU za prvih 96 slučajeva i ~1.850 PU za parcele.
+- **Sentinel-1:** VV i VH u dB, sa korekcijom terena, posebno za uzlazni i silazni prolaz. 87.045 snimaka (174.090 merenja, VV i VH) sa parcelama; ~2.500 PU za prvih 96 slučajeva i ~1.850 PU za parcele.
 
 ## Detektor
 
@@ -118,7 +118,7 @@ Za radar je isprobano 30 kombinacija: VH prag 2–3,5 dB, uz VV ili bez njega, 2
 
 ## Ograničenja
 
-1. **Parcele veće od promene su napravljene, a ne prave.** Okolina je šuma bez drugih seča, a parcela je krug. Prava parcela je često uska traka i ima i druge promene, pa će biti lošije. Radar za njih još nije proveren.
+1. **Parcele veće od promene su napravljene, a ne prave.** Okolina je šuma bez drugih seča, a parcela je krug. Prava parcela je često uska traka i ima i druge promene, pa će biti lošije.
 2. **Pragovi su birani na istim slučajevima na kojima su ocenjeni.** Pri 96 slučajeva brojevi su procena, a ne garancija.
 3. **Mirnih šuma je malo:** 20 parcela, po dve godine nadzora, i to u godinama kad je radio samo jedan Sentinel-1 satelit (2024–2025). Njive i livade (košenje, žetva, oranje) nisu ni proverene.
 4. **Hansen daje samo godinu**, pa se kašnjenje za seču ne može izmeriti. Vidi se samo kada stiže upozorenje i da li ga drugi senzor potvrđuje.
@@ -132,8 +132,36 @@ Uslov faze 0 je ispunjen za požare i seče od 0,3 ha naviše. Većina poznatih 
 Za fazu 1 to znači:
 1. **Upozorenje samo iz radara zimi** šalje se kao "moguća promena", a optika ga u proleće potvrdi ili obori. Lažni su uglavnom baš takvi zimski radarski signali.
 2. **Seča ispod 0,3 ha** je u prozoru viđena u 7 od 10 slučajeva, ostale ranije, ali sa najslabijim signalom. Korisniku zato ostaje "moguća promena, proverite na terenu", kao u planu.
-3. **Seča na trećini parcele** se vidi u dve trećine slučajeva (22 od 33), uz pravilo za deo parcele. **Seča na desetini parcele** se vidi u dve trećine (18 od 28 sa radarom), ali uz više upozorenja pre seče, pa korisniku ne treba obećavati da vidimo svaku malu seču na velikoj parceli. Poštena poruka je ona iz plana: koliko je seča velika, a ne koliko je parcela velika.
+3. **Seča na trećini parcele** se vidi u dve trećine slučajeva (21 od 33), uz pravilo za deo parcele. **Seča na desetini parcele** se vidi u dve trećine (18 od 28 sa radarom), ali uz više upozorenja pre seče, pa korisniku ne treba obećavati da vidimo svaku malu seču na velikoj parceli. Poštena poruka je ona iz plana: koliko je seča velika, a ne koliko je parcela velika.
 4. **Radar ne rešava seču na delu parcele.** Radar dodaje dve seče na desetini parcele (16 → 18 od 28), a radarsko pravilo za deo parcele nije bolje od šuma.
 5. **Upozorenje u dva nivoa.** Posle prvog sumnjivog snimka parcela dobija tihu oznaku u aplikaciji ("moguća promena, čekamo potvrdu"), a obaveštenje ide tek posle potvrde. Upozorenje već posle jednog snimka bi na mirnim šumama dalo 67 lažnih u 72 godine (sa potvrdom 2), uz 118 umesto 110 od 137 pogođenih promena i požar za 1 dan umesto 4. Jedan snimak prevare senka oblaka, dim i sneg, a radar smrznuto tlo; prava promena ostaje i na sledećem snimku.
-6. **Istorija pri prijavi parcele.** Osnovica su isto doba godine u prethodnim godinama, pa se pri prijavi parcele preuzimaju dve godine unazad (~15 PU jednom po parceli do 5 ha, optika i radar jedan prolaz). Bez toga prve godine nema upozorenja.
-7. **Cena nadzora.** Ova ocena je potrošila skoro celu mesečnu besplatnu kvotu (10.000 PU). Pre faze 1 treba izračunati koliko PU mesečno košta jedna parcela pod nadzorom (bez istorije), jer veliki broj parcela neće stati u besplatnu kvotu.
+6. **Istorija pri prijavi parcele.** Osnovica su isto doba godine u prethodnim godinama, pa API pri prijavi parcele preuzima merenja od 1. januara pre dve godine (20–35 PU jednom po maloj parceli, optika i oba radarska prolaza). Bez toga prve godine nema upozorenja.
+7. **Cena nadzora.** Ova ocena je potrošila skoro celu mesečnu besplatnu kvotu (10.000 PU). Koliko parcela staje u kvotu kad nadzor radi, piše u delu "Kapacitet besplatne kvote".
+
+## Kapacitet besplatne kvote
+
+Računato 21. 12. 2026. iz sačuvanih merenja, bez novih preuzimanja. Granica je 9.000 zahteva i 9.000 PU mesečno, koliko API dozvoljava ispod kvote od 10.000.
+
+**Cena snimka.** Površina okvira / (512×512 piksela), najmanje 0,01, puta broj kanala / 3, puta 2 za 32-bitni izlaz, a za radar još puta 2,5 za korekciju terena ([pravila CDSE-a](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/ProcessingUnit.html)). Za malu parcelu to je oko 0,033 PU i za optiku i za radar. Formula daje 7.633 PU za sve što je preuzeto (prvo preuzimanje optike), a izmereno je oko 7.500.
+
+| Po maloj parceli | PU | Zahteva | Kvota pokriva |
+| --- | --- | --- | --- |
+| Istorija, jednom | oko 28 (20–35) | 9 | oko 320 novih parcela mesečno |
+| Nadzor na 3 dana, optika i radar, mesečno | oko 3,7 | oko 31 | oko 290 parcela |
+| Nadzor jednom nedeljno, samo optika, mesečno | oko 0,7 | oko 4,3 | oko 2.090 parcela |
+
+| Nalozi | Svi na 3 dana sa radarom (API sada) | Besplatni jednom nedeljno, samo optika |
+| --- | --- | --- |
+| Samo besplatni, 1 parcela | oko 290 | oko 2.090 |
+| Samo plaćeni, po 3 parcele | oko 98 | oko 98 |
+| 80% besplatnih, 20% plaćenih | oko 210 (168 + 42) | oko 410 (330 + 80) |
+
+- Nadzor ograničava broj zahteva, a istoriju PU. Ako se sve parcele prijave na početku istog meseca, staje ih oko 225.
+- API svaki put ponovo traži poslednjih 6 dana, pa se isti snimak plaća oko 4 puta. To je uračunato i ne smeta dok su zahtevi uže grlo.
+- Promena granice parcele ponovo plaća celu istoriju.
+
+Pretpostavke:
+- Okvir parcele je do oko 26 ha. Veća parcela troši do oko 6 puta više PU, ali isto zahteva.
+- Tri parcele po plaćenom nalogu su procena.
+- Broj snimaka za nadzor je iz 2026, sa samo 6 lokacija.
+- Sličice, ponovljeni zahtevi i probni period (nov nalog 30 dana ima Čuvar, dakle i radar) nisu uračunati u broj naloga.
