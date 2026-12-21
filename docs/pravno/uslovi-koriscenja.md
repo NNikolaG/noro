@@ -25,7 +25,7 @@ Za kupovinu plaćenog paketa važe i uslovi prodavca preko kog plaćaš (tačka 
 
 ## 2. Pojmovi
 
-- **Parcela:** površina koju si sam nacrtao na mapi ili uvezao iz svog fajla (KML, KMZ ili GeoJSON), sa imenom i vrstom zemljišta.
+- **Parcela:** površina koju si sam nacrtao na mapi ili uvezao iz svog fajla (KML, KMZ, GeoJSON ili zipovan shapefile), sa imenom i vrstom zemljišta.
 - **Praćenje:** redovna obrada novih satelitskih snimaka za tvoje parcele kako bi Noro primetio promene na zemljištu.
 - **Upozorenje:** obaveštenje da je na parceli primećena promena. Može biti **moguća promena** (prvi sumnjiv snimak, vidi se samo u aplikaciji) ili **potvrđeno** (promena se vidi na više snimaka zaredom; samo potvrđeno upozorenje šaljemo i emailom).
 - **Paket:** obim usluge koji koristiš (Besplatno ili neki od plaćenih), sa ograničenjima broja parcela i površine.
@@ -129,7 +129,7 @@ Kad Noro bude dostupan u mobilnim prodavnicama, paket kupljen u App Store-u ili 
 
 ## 8. Tvoji podaci i sadržaj
 
-- Parcele, njihova imena i granice, i tvoji odgovori na upozorenja ("Tačno", "Lažna uzbuna", "Moja seča") ostaju tvoji.
+- Parcele, njihova imena i granice, i tvoji odgovori na upozorenja ("Tačno", "Lažna uzbuna", "Moja seča", a za moguću promenu "Da" ili "Ne") ostaju tvoji.
 - Daješ nam pravo da ih čuvamo i obrađujemo koliko je potrebno da ti pružimo Noro: da pratimo parcele, šaljemo upozorenja, čuvamo istoriju i popravljamo otkrivanje promena. Odgovore na upozorenja koristimo i da bismo smanjili broj lažnih uzbuna; kako to radimo i na kom pravnom osnovu piše u Politici privatnosti.
 - Svoje podatke možeš da preuzmeš kad god hoćeš (Podešavanja > Nalog > Tvoji podaci).
 - Odgovoran si da granice i podaci koje uneseš ne krše tuđa prava.

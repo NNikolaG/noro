@@ -14,6 +14,7 @@ Nacrti pravnih tekstova za Noro, napisani prema kodu na main grani 18. 12. 2026.
 - Kad kod počne da obrađuje nove lične podatke, šalje ih novoj firmi, menja rok čuvanja ili dodaje kolačić ili analitiku, u istom PR-u se menja politika privatnosti.
 - Kad se promene paketi, probni period, način plaćanja ili ono što Noro otkriva, menjaju se uslovi korišćenja.
 - Putanje u aplikaciji navedene u dokumentima (npr. Podešavanja > Nalog > Tvoji podaci) moraju da odgovaraju natpisima u web/src/app/features/account.
+- Stranice `/privacy` i `/terms` nastaju iz ovih dokumenata. Posle svake izmene teksta pokreni `npm run legal` u `web/` i commituj i rezultat; to se ne proverava automatski.
 - Svaka objavljena verzija dobija broj i datum; stare verzije se čuvaju u istoriji gita.
 
 ## Otvorena pitanja
@@ -26,11 +27,11 @@ Nacrti pravnih tekstova za Noro, napisani prema kodu na main grani 18. 12. 2026.
 6. **Prenos podataka iz EU u Srbiju:** Srbija nema odluku EU o adekvatnosti; advokat da odredi osnov.
 7. **Rok čuvanja billing_events** (knjigovođa) i **admin_access_logs** (predlog 2 godine).
 8. **billing_events i admin_access_logs se nikad ne brišu**, ni kad se nalog obriše: treba posao koji ih briše po isteku roka.
-9. **Brisanje naloga ne otkazuje Paddle pretplatu:** upozorenje u formi za brisanje ili automatski otkaz preko Paddle API-ja.
+9. **Brisanje naloga ne otkazuje Paddle pretplatu:** forma za brisanje sada na to upozorava. Ostaje automatski otkaz preko Paddle API-ja, jer `GET /me/plan` pokazuje samo najbolji paket, pa forma ne vidi plaćenu pretplatu ispod ručno dodeljenog paketa ni pauziranu.
 10. **OpenStreetMap podloga:** pravila korišćenja tile.openstreetmap.org verovatno ne dozvoljavaju komercijalnu aplikaciju sa mnogo korisnika; razmotriti drugog dobavljača ili sopstvene pločice. IP korisnika sad ide OSMF-u.
 11. **Sud:** grad za tačku 16 uslova.
 12. **Granica odgovornosti za besplatne korisnike:** iznos u dinarima (tačka 12 uslova).
 13. **Vansudsko rešavanje potrošačkih sporova:** da li pristajemo i koje telo.
-14. **Stranice na vebu:** u aplikaciji još nema ruta za politiku i uslove; treba dodati stranice, link pri registraciji i pre Paddle kupovine.
+14. **Prihvatanje uslova:** stranice i linkovi pri registraciji i pre kupovine postoje. Uslovi (tačka 1) kažu da korisnik pravljenjem naloga potvrđuje da ih prihvata, a registracija ne traži niti beleži pristanak; advokat da kaže da li je to dovoljno.
 15. **Lice za zaštitu podataka (DPO):** nije potrebno po proceni u nacrtu; advokat da potvrdi.
 16. **NOTICE.md** navodi izvore (FIRMS, GFW, Open-Meteo) koje kod još ne koristi; kad uđu u kod, ulaze i u oba dokumenta.
