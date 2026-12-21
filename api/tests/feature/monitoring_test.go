@@ -113,7 +113,7 @@ func TestAPossibleChangeWaitsQuietlyForConfirmation(t *testing.T) {
 	as := owner(client, "kandidat@example.com")
 	parcel := createParcel(t, as, "Grab", rectangle(19.84, 45.15, 0.005, 0.003))
 	ctx := client.Context()
-	if _, err := db.Exec(ctx, "update users set email_verified_at = now(); update parcels set created_at = '2025-10-01'"); err != nil {
+	if _, err := db.Exec(ctx, "update users set email_verified_at = now(), first_check_notified_at = now(); update parcels set created_at = '2025-10-01'"); err != nil {
 		t.Fatal(err)
 	}
 	p, err := model.Query[models.Parcel]().WhereEq("public_id", parcel.ID).First(ctx)

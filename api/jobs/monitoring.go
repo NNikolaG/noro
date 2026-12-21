@@ -10,6 +10,7 @@ import (
 
 	"go.laravel.com/db"
 	"go.laravel.com/queue"
+	"go.laravel.com/rate"
 
 	"app/alerts"
 	"app/observations"
@@ -51,6 +52,26 @@ func (j MonitorParcel) Handle(ctx context.Context) error {
 // intervala iz paketa vlasnika (i nove, koje ih nemaju), samo za naloge iz
 // Monitoring.OnlyEmails kad taj spisak nije prazan. Isključen nadzor ne radi ništa.
 func DispatchMonitoring(ctx context.Context) error {
+	return dispatch(ctx, nil)
+}
+
+// StartMonitoring stavlja novu parcelu u red odmah, da vlasnik ne čeka raspored. Najviše tri
+// puta na sat po nalogu, jer svaki prvi pregled troši kvotu izvora; ostale parcele uzima
+// raspored. Greška se samo beleži: parcela je sačuvana, a raspored je svakako uzima.
+func StartMonitoring(ctx context.Context, userID, parcelID int64) {
+	if !services.From(ctx).Monitoring.Enabled {
+		return
+	}
+	if _, err := rate.Attempt(ctx, fmt.Sprintf("first-check:%d", userID), rate.PerHour(3)); err != nil {
+		return
+	}
+	if err := dispatch(ctx, &parcelID); err != nil {
+		slog.ErrorContext(ctx, "prvi pregled čeka raspored", "parcel_id", parcelID, "error", err)
+	}
+}
+
+// dispatch stavlja u red dospele parcele, ili samo zadatu.
+func dispatch(ctx context.Context, parcelID *int64) error {
 	m := services.From(ctx).Monitoring
 	if !m.Enabled {
 		return nil
@@ -65,6 +86,10 @@ func DispatchMonitoring(ctx context.Context) error {
 			for _, e := range m.OnlyEmails {
 				args = append(args, e)
 			}
+		}
+		if parcelID != nil {
+			only += " and p.id = ?"
+			args = append(args, *parcelID)
 		}
 		due, err = db.Select[int64](ctx, fmt.Sprintf(`
 			update parcels set observations_queued_at = now()

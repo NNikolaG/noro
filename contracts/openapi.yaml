@@ -1179,6 +1179,47 @@ paths:
         default:
           $ref: '#/components/responses/Problem'
 
+  /places:
+    get:
+      tags: [parcels]
+      operationId: searchPlaces
+      summary: Pretraga naselja, za nalaženje parcele na mapi
+      description: |
+        Naselja Srbije po početku imena ili reči u imenu, bez obzira na pismo i kvačice. Deo posle
+        zareza je opština: „Dobrinja, Požega”. Najviše 10 rezultata; za manje od dva slova lista je
+        prazna. Klijent čeka kratku pauzu u kucanju pre poziva. Koordinate prepoznaje klijent sam.
+
+        Podaci su iz OpenStreetMap-a: uz rezultate stoji „© OpenStreetMap” sa linkom (odluka 0011).
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+          example: Dobrinja
+      responses:
+        '200':
+          description: Naselja, najbolje poklapanje prvo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    maxItems: 10
+                    items:
+                      $ref: '#/components/schemas/Place'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
+
   /parcels/{parcelId}/check:
     parameters:
       - $ref: '#/components/parameters/ParcelId'
@@ -2165,6 +2206,22 @@ components:
         updated_at:
           type: string
           format: date-time
+
+    Place:
+      type: object
+      required: [name, kind, municipality, center]
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+          enum: [city, town, suburb, village, hamlet]
+          description: Grad, varoš, deo grada, selo ili zaselak
+        municipality:
+          type: [string, 'null']
+          description: Opština, da se razlikuju mesta istog imena
+        center:
+          $ref: '#/components/schemas/Point'
 
     ParcelCheck:
       type: object

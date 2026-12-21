@@ -647,6 +647,30 @@ export interface paths {
         patch: operations["updateParcel"];
         trace?: never;
     };
+    "/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pretraga naselja, za nalaženje parcele na mapi
+         * @description Naselja Srbije po početku imena ili reči u imenu, bez obzira na pismo i kvačice. Deo posle
+         *     zareza je opština: „Dobrinja, Požega”. Najviše 10 rezultata; za manje od dva slova lista je
+         *     prazna. Klijent čeka kratku pauzu u kucanju pre poziva. Koordinate prepoznaje klijent sam.
+         *
+         *     Podaci su iz OpenStreetMap-a: uz rezultate stoji „© OpenStreetMap” sa linkom (odluka 0011).
+         */
+        get: operations["searchPlaces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/parcels/{parcelId}/check": {
         parameters: {
             query?: never;
@@ -1118,6 +1142,17 @@ export interface components {
             created_at: string;
             /** Format: date-time */
             updated_at: string;
+        };
+        Place: {
+            name: string;
+            /**
+             * @description Grad, varoš, deo grada, selo ili zaselak
+             * @enum {string}
+             */
+            kind: "city" | "town" | "suburb" | "village" | "hamlet";
+            /** @description Opština, da se razlikuju mesta istog imena */
+            municipality: string | null;
+            center: components["schemas"]["Point"];
         };
         ParcelCheck: {
             /**
@@ -2539,6 +2574,35 @@ export interface operations {
             403: components["responses"]["PlanLimitExceeded"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationFailed"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    searchPlaces: {
+        parameters: {
+            query: {
+                /** @example Dobrinja */
+                query: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Naselja, najbolje poklapanje prvo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Place"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["CsrfHeaderMissing"];
+            429: components["responses"]["TooManyRequests"];
             default: components["responses"]["Problem"];
         };
     };

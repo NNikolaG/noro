@@ -1,6 +1,6 @@
 # Prvih 5 minuta novog korisnika
 
-Status: **predlog**, 22. 12. 2026. Tok i ekrani čekaju odobrenje vlasnika proizvoda. Ranije promene i vrste zemljišta su odlučene (`odluke/0018-ranije-promene-i-pregled-parcele.md`).
+Status: **u radu**, 22. 12. 2026. Vlasnik proizvoda je izbor toka prepustio timu, pa se radi po njemu. Gotove ekrane gleda vlasnik pre objave. Ranije promene i vrste zemljišta su odlučene (`odluke/0018-ranije-promene-i-pregled-parcele.md`).
 
 Dokument određuje tok, sadržaj i stanja ekrana. Izgled (boje, tipografija, ilustracije) određuje redizajn. Tekstovi su predlog i smeju da se doteraju, ali tvrdnje u njima ne smeju da postanu jače.
 
@@ -117,10 +117,10 @@ Tok mora da radi u pregledaču telefona od 360 px. Mapa je preko celog ekrana, u
 | Deo | Gde |
 | --- | --- |
 | Satelitska podloga (provajder) | odluka, pa `web/` |
-| Pretraga mesta: opštine su već u bazi; za sela treba izvor | `contracts/`, `api/` |
-| Početak pregleda odmah posle čuvanja, bez čekanja rasporeda | `api/` |
+| Pretraga mesta | urađeno: `GET /places`, naselja iz OpenStreetMap-a |
+| Početak pregleda odmah posle čuvanja, bez čekanja rasporeda | urađeno; najviše tri parcele na sat po nalogu, ostale uzima raspored |
 | Stanje prvog pregleda, broj snimaka i ranije promene u ugovoru | urađeno: `GET /parcels/{parcelId}/check` |
-| Email „Prvi pregled je gotov” | `api/` |
+| Email „Prvi pregled je gotov” | urađeno; link je `/parcels?id={id}` |
 | Ekrani 2–5, čuvanje nacrta, povratak posle potvrde emaila | `web/` |
 
 Razvoj i testovi koriste lažan izvor snimaka. Pravo preuzimanje sa Copernicusa ne počinje bez posebnog odobrenja.

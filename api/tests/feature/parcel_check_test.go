@@ -1,6 +1,7 @@
 package feature_test
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -23,7 +24,7 @@ type checkBody struct {
 }
 
 // Pregled parcele (odluka 0018): dok nije završen, stanje je pending; bez prethodne godine nema
-// poređenja; promena od pre dodavanja parcele vidi se samo ovde, bez mejla i van liste. Kad
+// poređenja; promena od pre dodavanja parcele vidi se samo ovde, bez upozorenja i van liste, a vlasnik dobija jedan mejl da je prvi pregled gotov. Kad
 // kasnije stigne radarska istorija, ista promena dobija nov dokaz i zadržava odgovor vlasnika.
 func TestTheFirstCheckShowsEarlierChangesWithoutAlerting(t *testing.T) {
 	client := tests.New(t)
@@ -90,8 +91,9 @@ func TestTheFirstCheckShowsEarlierChangesWithoutAlerting(t *testing.T) {
 	if list := as.GetJSON("/v1/alerts").AssertOK().JSON[alertList](); len(list.Data) != 0 || list.Meta.UnansweredCount != 0 {
 		t.Errorf("ranija promena nije u listi upozorenja: %+v", list)
 	}
-	if n := len(emails.QueuedEmails()) - sent; n != 0 {
-		t.Errorf("ranija promena ne šalje mejl, a poslato ih je %d", n)
+	queued := emails.QueuedEmails()
+	if len(queued) != sent+1 || !strings.Contains(queued[sent].Subject, "prvi pregled parcele Hrast je gotov") || !strings.Contains(queued[sent].Text, "Našli smo promenu od pre") {
+		t.Errorf("tri pregleda šalju jedan mejl, da je prvi pregled gotov: %d", len(queued)-sent)
 	}
 	owner(client, "tudj-pregled@example.com").GetJSON(path).AssertNotFound()
 }

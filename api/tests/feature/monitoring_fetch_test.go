@@ -221,6 +221,33 @@ func TestThePlanDecidesWhatIsMeasuredAndHowOften(t *testing.T) {
 	}
 }
 
+// Nova parcela ide u red čim je sačuvana, a raspored je posle toga ne uzima ponovo. Četvrta u
+// istom satu čeka raspored, da dodavanje i brisanje parcela ne troši kvotu.
+func TestANewParcelIsCheckedRightAway(t *testing.T) {
+	client := tests.New(t)
+	queued := queuetest.New(client, queuetest.Only(jobs.MonitorParcel{}))
+	as := owner(client, "odmah@example.com")
+	ctx := client.Context()
+	monitoring := &services.From(ctx).Monitoring
+	createParcel(t, as, "Pre nadzora", rectangle(19.80, 45.15, 0.002, 0.002))
+	queued.AssertNothingPushed()
+
+	monitoring.Enabled = true
+	monitoring.Source = &recordingSource{}
+	for i := range 4 {
+		createParcel(t, as, fmt.Sprintf("Parcela %d", i), rectangle(19.84+float64(i)*0.01, 45.15, 0.002, 0.002))
+	}
+	if n := len(queued.Pushed[jobs.MonitorParcel]()); n != 3 {
+		t.Fatalf("tri nove parcele idu odmah, a stavljeno ih je %d", n)
+	}
+	if err := jobs.DispatchMonitoring(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(queued.Pushed[jobs.MonitorParcel]()); n != 5 {
+		t.Errorf("raspored uzima samo dve koje su čekale, ukupno 5, a stavljeno ih je %d", n)
+	}
+}
+
 // recordingSource daje po jedno merenje za poslednji traženi dan i pamti prvi dan po senzoru.
 type recordingSource struct{ from map[string]string }
 

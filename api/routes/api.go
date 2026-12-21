@@ -21,6 +21,7 @@ import (
 	"app/handlers/parcels"
 	"app/handlers/password"
 	"app/handlers/passwordreset"
+	"app/handlers/places"
 	"app/handlers/plan"
 	"app/handlers/refresh"
 	"app/handlers/registration"
@@ -82,6 +83,8 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Patch("/parcels/{parcelId}", parcels.Update)
 		route.Delete("/parcels/{parcelId}", parcels.Destroy)
 		route.Get("/parcels/{parcelId}/check", parcelcheck.Show)
+
+		route.Get("/places", places.Index)
 
 		route.Get("/alerts", alerts.Index)
 		route.Get("/alerts/{alertId}", alerts.Show)

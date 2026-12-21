@@ -66,7 +66,11 @@ func Evaluate(ctx context.Context, webURL string, parcelID int64) (int, error) {
 		if err := keepCandidate(ctx, parcel, pending); err != nil {
 			return err
 		}
-		if err := saveCheck(ctx, parcel.ID, CoverageOf(samples, Optical, Radar)); err != nil {
+		coverage := CoverageOf(samples, Optical, Radar)
+		if err := saveCheck(ctx, parcel.ID, coverage); err != nil {
+			return err
+		}
+		if err := notifyFirstCheck(ctx, webURL, parcel, coverage, len(created) > 0); err != nil {
 			return err
 		}
 		if len(created) == 0 {
@@ -191,6 +195,45 @@ func confidence(d Detection, parcelHa float64) string {
 	default:
 		return "medium"
 	}
+}
+
+// notifyFirstCheck javlja da je prvi pregled gotov: jednom po nalogu, samo na potvrđen email i
+// tek kad je bilo sa čim da se poredi. Kad isti pregled šalje i upozorenje, ono je dovoljno.
+func notifyFirstCheck(ctx context.Context, webURL string, parcel models.Parcel, c Coverage, alerted bool) error {
+	if c.ComparedFrom.IsZero() {
+		return nil
+	}
+	first, err := affected(db.Exec(ctx, `
+		update users set first_check_notified_at = now()
+		where id = ? and first_check_notified_at is null and email_verified_at is not null`, parcel.UserID))
+	if err != nil || first == 0 || alerted {
+		return err
+	}
+	owner, err := model.Find[models.User](ctx, parcel.UserID)
+	if err != nil {
+		return err
+	}
+	earlier, err := model.Query[models.Alert]().WhereEq("parcel_id", parcel.ID).WhereEq("status", "earlier").Count(ctx)
+	if err != nil {
+		return err
+	}
+	result := "Nismo našli potvrđenu veću promenu. Ne vidimo pojedinačna stabla ni male proredne seče."
+	if earlier > 0 {
+		result = "Našli smo promenu od pre nego što je parcela dodata. Pogledaj je i javi nam da li znaš za nju."
+	}
+	if parcel.LandType != "forest" {
+		result += " Pravila su proverena na šumi, pa na drugom zemljištu žetva ili košenje mogu da izgledaju kao promena."
+	}
+
+	return mail.To(owner).Queue(ctx, mail.Message{
+		Subject: fmt.Sprintf("Noro: prvi pregled parcele %s je gotov", parcel.Name),
+		Text: fmt.Sprintf("Zdravo %s,\n\npregledali smo satelitske snimke parcele %s. Upotrebljivih snimaka: %d, poslednji od %s. "+
+			"Poređenje važi za period od %s.\n\n%s\n\nPogledaj parcelu:\n%s/parcels?id=%s\n\n"+
+			"Nove snimke nastavljamo da pratimo i javljamo ti emailom kad potvrdimo promenu.\n\nNoro\n\n"+
+			"Sadrži izmenjene Copernicus Sentinel podatke %d–%d.",
+			owner.Name, parcel.Name, c.Images, c.Last.Format("2. 1. 2006."), c.ComparedFrom.Format("2. 1. 2006."),
+			result, webURL, parcel.PublicID, c.First.Year(), c.Last.Year()),
+	})
 }
 
 func notify(ctx context.Context, webURL string, parcel models.Parcel, dates []time.Time) error {

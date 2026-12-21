@@ -16,6 +16,8 @@ Datum: 12. 12. 2026.
 - Opština ima prednost nad gradom, a ime je latinicom, bez reči „Opština” i „Grad” ispred.
 - Van Srbije (susedne zemlje) mesto je null.
 
+**Dopuna 22. 12. 2026:** iz istog izvora i pod istim uslovima komanda `places:import` puni tabelu `places` naseljima, za pretragu mesta pri crtanju parcele (`GET /places`). Pokreće se posle `municipalities:import`.
+
 **Licenca (ODbL):**
 
 - Svaki klijent koji prikazuje mesto (veb, iOS, Android) navodi izvor: „© OpenStreetMap” sa linkom na https://www.openstreetmap.org/copyright. Navod mora da bude vidljiv bez dodatnih koraka, npr. u podnožju ili u ekranu „O aplikaciji / Izvori podataka” koji se lako nalazi.

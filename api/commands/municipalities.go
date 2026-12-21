@@ -65,7 +65,7 @@ type overpassResponse struct {
 }
 
 func (c *ImportMunicipalities) Run(ctx context.Context, out *console.Console) error {
-	body, err := c.download(ctx)
+	body, err := overpass(ctx, c.url, c.file, municipalitiesQuery)
 	if err != nil {
 		return err
 	}
@@ -151,27 +151,32 @@ func affected(res sql.Result, err error) (int64, error) {
 	return res.RowsAffected()
 }
 
-func (c *ImportMunicipalities) download(ctx context.Context) ([]byte, error) {
-	if c.file != "" {
-		return os.ReadFile(c.file)
+// overpass vraća odgovor na upit, sa servera ili iz fajla ako je zadat.
+func overpass(ctx context.Context, server, file, query string) ([]byte, error) {
+	if file != "" {
+		return os.ReadFile(file)
 	}
 	// Javni Overpass često odbija upit kad je preopterećen; posle nekoliko pokušaja ide se
 	// na drugi javni server sa istim podacima.
-	servers := []string{c.url}
-	if c.url == overpassURL {
+	servers := []string{server}
+	if server == overpassURL {
 		servers = append(servers, overpassMirror)
 	}
 	var errs []error
 	for _, server := range servers {
 		res, err := httpclient.Timeout(6*time.Minute).
 			Retry(3, 15*time.Second, 30*time.Second).
-			Form(url.Values{"data": {municipalitiesQuery}}).
+			Form(url.Values{"data": {query}}).
 			Post(ctx, server)
 		if err == nil {
 			err = res.EnsureSuccessful()
 		}
 		if err == nil {
-			return []byte(res.Text()), nil
+			body := []byte(res.Text())
+			if json.Valid(body) {
+				return body, nil
+			}
+			err = errors.New("odgovor nije JSON") // stranica o grešci sa kodom 200
 		}
 		errs = append(errs, fmt.Errorf("%s: %w", server, err))
 	}
@@ -179,13 +184,18 @@ func (c *ImportMunicipalities) download(ctx context.Context) ([]byte, error) {
 	return nil, errors.Join(errs...)
 }
 
-// municipalityName je ime latinicom, bez „Opština”, „Gradska opština” i „Grad” ispred. Kad u
-// OSM-u nema imena latinicom, ćirilično ime se preslovljava.
-func municipalityName(tags map[string]string) string {
-	name := tags["name:sr-Latn"]
-	if name == "" {
-		name = latin(tags["name"])
+// latinName je ime latinicom; kad ga u OSM-u nema, ćirilično ime se preslovljava.
+func latinName(tags map[string]string) string {
+	if name := strings.TrimSpace(tags["name:sr-Latn"]); name != "" {
+		return name
 	}
+
+	return strings.TrimSpace(latin(tags["name"]))
+}
+
+// municipalityName je ime latinicom, bez „Opština”, „Gradska opština” i „Grad” ispred.
+func municipalityName(tags map[string]string) string {
+	name := latinName(tags)
 	for _, prefix := range []string{"Gradska opština ", "Opština ", "Grad "} {
 		name = strings.TrimPrefix(name, prefix)
 	}

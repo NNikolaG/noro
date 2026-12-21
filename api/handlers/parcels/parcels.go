@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/jobs"
 	"app/models"
 	"app/parcels"
 	"app/platform/geo"
@@ -57,6 +58,7 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	jobs.StartMonitoring(r, p.UserID, p.ID)
 
 	return web.JSON(parcels.NewView(*p)).WithStatus(http.StatusCreated)
 }
