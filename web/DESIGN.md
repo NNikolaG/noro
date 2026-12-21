@@ -76,6 +76,8 @@ Prva tačka zatvara ispravnu granicu. Ostale tačke se prevlače, ili se biraju 
 
 Satelitska podloga se podešava u `environments/` (`imagery`). Dok provajder nije izabran, crtanje počinje od ulične mape, a sloj „Satelitska slika” se ne prikazuje.
 
+Mapa zauzima ceo ekran, a korake vodi jedan panel gore levo (`.noro-map-screen`, `.noro-map-panel`). Do 52 rem panel je ispod mape. Mapa iz `--noro-map-inset` zna koliko joj panel zaklanja, pa granicu kadrira u slobodnom delu. Linija nacrta ima obrub da se vidi na svakoj podlozi. Na satelitskoj slici, koja je tamna u obe teme, granice koriste `--noro-imagery-*`. Tačka koju treba pomeriti je crvena i veća od ostalih. Nišan se vidi na dodir i pri radu tastaturom.
+
 ## Prvi pregled
 
 Detalji parcele kažu šta je do sada pregledano. „Nema zabeleženih upozorenja” piše tek kad je važeća granica upoređena sa prethodnim godinama. Ranija promena je pitanje vlasniku i ne ulazi u upozorenja. Na uskom ekranu ispod mape stoji red koji otvara detalje dok pregled nije gotov ili pitanje čeka odgovor.
@@ -84,9 +86,9 @@ Detalji parcele kažu šta je do sada pregledano. „Nema zabeleženih upozorenj
 
 Kada je spisak uspešno učitan i prazan, prvi ekran nudi crtanje na mapi, a ispod njega izbor datoteke. Izbor vodi na pregled preko prolaznog `NavigationExtras.info`. Datoteka se ne čuva u URL-u ni istoriji. Čuvanje počinje samo na potvrdu korisnika. Dok nema parcela, podsetnik za potvrdu emaila stoji uz prvi uvoz. Posle čuvanja prelazi u navigaciju.
 
-Strelica u zaglavlju vraća na poslednju parcelu i datum. U redu za uvoz polje za potvrdu bira parcelu za čuvanje. Skica otvara zaseban pregled na mapi sa svim ispravnim granicama iz datoteke, uključujući odvojene delove i unutrašnje prstenove. Promena prikazane parcele ne menja izbor za čuvanje. Escape zatvara pregled i vraća fokus na skicu.
+Strelica u zaglavlju vraća na poslednju parcelu i datum. Granice iz datoteke odmah stoje na mapi. Jedna ispravna granica vodi pravo na ime i vrstu zemljišta, a njen oblik se čuva nepromenjen, sa odvojenim delovima i unutrašnjim prstenovima. Za više granica panel je spisak: broj u redu je isti kao broj na mapi i kadrira granicu, a klik na granicu vodi do njenog reda. Neizabrana granica je isprekidana. Prikaz na mapi ne menja izbor za čuvanje.
 
-Ispod 38 rem skica, izbor i površina ostaju u jednom redu, a ime i vrsta zemljišta dobijaju punu širinu. Poruka o grešci stoji uz odgovarajuću parcelu. Na niskim ekranima dugmad za čuvanje su na kraju spiska da ne prekriju polja.
+Unapred je izabrano samo ono što staje u paket. Kad ne staje sve, panel kaže koliko staje i šta može da se uradi: nalog bez potvrđenog emaila dobija „Potvrdio sam” (`noro-email-unlock`), a ostali link ka paketima. Granica koja ne može da se prati ostaje u spisku sa razlogom. Čuvanje ide jednu po jednu. Sačuvane se zaključavaju, a „Pokušaj ponovo” šalje samo ostale. Posle više sačuvanih parcela stoji jedna poruka o pregledu za sve, bez procenta i redosleda, jer ih API ne zna.
 
 ## Uređivanje probne granice
 
@@ -131,7 +133,7 @@ Za novu komponentu prvo izaberi postojeću ulogu. Ako značenje može nezavisno 
 | `button.noro-button` | Navedi tip dugmeta. Primarna akcija dobija `data-variant="primary"`. Za nepovratnu radnju koristi `data-variant="danger"` sa jasnim glagolom i opisom posledica. Pauziranje je povratno i koristi `ghost`. Enter i razmak aktiviraju dugme. Atribut `disabled` isključuje aktiviranje i fokus. |
 | `button.noro-button[data-icon-only]` | Kvadratno dugme prati visinu kontrole. Ikona koristi `--noro-icon-size` i `aria-hidden="true"`. Obavezno imenuj radnju preko `aria-label`. Za sporedne radnje uz sadržaj koristi `data-variant="ghost"`. |
 | `input.noro-input` | Poveži polje sa vidljivom oznakom kroz `label.noro-field`. Koristi nativne uslove validacije. Kod aplikativne greške postavi `aria-invalid="true"` i poveži uputstvo za ispravku kroz `aria-describedby`. |
-| `noro-select` | Birač jedne vrednosti koristi Angular Aria combobox i listbox. Vidljiva oznaka imenuje kontrolu. Podloga ističe aktivnu stavku, pri radu tastaturom i kontura, a kvačica označava potvrđenu vrednost. Escape zatvara listu. |
+| `noro-select` | Birač jedne vrednosti koristi Angular Aria combobox i listbox. Vidljiva oznaka imenuje kontrolu; `labelHidden` je ostavlja samo čitaču ekrana, za birač u redu spiska. Podloga ističe aktivnu stavku, pri radu tastaturom i kontura, a kvačica označava potvrđenu vrednost. Escape zatvara listu. |
 | `label.noro-check` | U oznaku smesti nativni checkbox i naziv izbora. Klik na tekst i razmak na fokusiranom okviru menjaju izbor. |
 | `details.noro-disclosure` | Prvo dete je `summary` sa nazivom sadržaja. Enter ili razmak otvaraju i zatvaraju detalje. |
 
@@ -276,7 +278,7 @@ Bočni panel koristi `dialog.noro-dialog.noro-drawer`, naslov povezan pomoću `a
 ## Unos i povratne informacije
 
 - `textarea.noro-input` dozvoljava promenu visine. Za brojčanu skalu koristi se `input.noro-slider[type="range"]` sa oznakom, granicama i korakom. Kada je bitna jedinica, prikazuje se uz vrednost i u `aria-valuetext`. Popunjeni deo staze prati `--noro-slider-value` (udeo od 0 do 1) koji postavlja potrošač, npr. `[style.--noro-slider-value]="value() / 100"`. Oznake ispod klizača poravnavaju se sa središtem ručice, ne sa krajevima staze.
-- `noro-file-picker` prima `label`, `disabled` i `accept` kao niz ekstenzija sa tačkom razdvojenih zarezima. Model `file` vraća jedan lokalni fajl ili `null`. Nevažeći izbor briše prethodni. Provera ekstenzije služi za povratnu informaciju. Čitanje, provera sadržaja i slanje pripadaju funkcionalnosti uvoza.
+- `noro-file-picker` prima `label`, `disabled`, `hint` (formati i ograničenja rečima) i `accept` kao niz ekstenzija sa tačkom razdvojenih zarezima. Model `file` vraća jedan lokalni fajl ili `null`. Nevažeći izbor briše prethodni. Provera ekstenzije služi za povratnu informaciju. Čitanje, provera sadržaja i slanje pripadaju funkcionalnosti uvoza.
 - `.noro-chip` sadrži naziv filtera i dugme sa nazivom koji uključuje filter. Nakon uklanjanja fokus prelazi na sledeće ili prethodno dugme, a na kraju na akciju za vraćanje filtera.
 - `noro-avatar` prima `name` i opcionu adresu slike `src`. Ako slika nedostaje ili ne može da se učita, prikazuje inicijale.
 - `.noro-alert` ostaje uz sadržaj. Vrednosti `data-tone` su `info`, `success`, `warning` i `error`. Naslov prenosi stanje bez oslanjanja na boju. Za prazan rezultat `.noro-empty` navodi razlog i dostupnu akciju.

@@ -10,6 +10,10 @@ export interface MapParcel {
   center: Point;
   boundary: Point[] | MultiPolygon;
   change?: Point[] | MultiPolygon;
+  /** Broj reda u spisku pored mape; stoji na granici pri svakom uveličanju, umesto naziva. */
+  mark?: string;
+  /** Granica koja nije izabrana: isprekidana linija bez ispune. */
+  muted?: boolean;
 }
 
 export function mapData(parcels: readonly MapParcel[]): FeatureCollection<Polygon | MultiPolygon> {
@@ -18,7 +22,7 @@ export function mapData(parcels: readonly MapParcel[]): FeatureCollection<Polygo
     features: parcels.flatMap(parcel => {
       const feature = (ring: Point[] | MultiPolygon, kind: string) => ({
         type: 'Feature' as const,
-        properties: { id: parcel.id, kind },
+        properties: { id: parcel.id, kind, ...parcel.muted && { muted: true } },
         geometry: Array.isArray(ring) ? { type: 'Polygon' as const, coordinates: [ring] } : ring,
       });
       const shapes = [feature(parcel.boundary, 'parcel')];
@@ -65,7 +69,7 @@ export function grid([lon, lat]: Point, spacing = 50): FeatureCollection<LineStr
 export function mapPoints(parcels: readonly MapParcel[]): FeatureCollection<GeoPoint> {
   return {
     type: 'FeatureCollection',
-    features: parcels.map(p => ({
+    features: parcels.filter(p => !p.mark).map(p => ({
       type: 'Feature', properties: { id: p.id }, geometry: { type: 'Point', coordinates: p.center },
     })),
   };

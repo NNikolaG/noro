@@ -1,9 +1,17 @@
 :host {
   --noro-map-hatch: repeating-linear-gradient(-45deg, var(--noro-warning) 0 1px, transparent 1px 4px);
+  --map-line: var(--noro-text);
+  --map-casing: var(--noro-surface);
+  --map-inset: calc(var(--noro-map-inset, 0) * 1rem);
   display: block;
   position: relative;
   container-type: size;
   min-block-size: 0;
+}
+// Satelitska slika je tamna u obe teme.
+:host([data-backdrop=satellite]) {
+  --map-line: var(--noro-imagery-line);
+  --map-casing: var(--noro-imagery-casing);
 }
 .frame {
   position: relative;
@@ -36,12 +44,12 @@
   border-radius: var(--noro-control-radius);
 }
 .key, .credit { inset-block-end: var(--noro-gap-inline); }
-.key { inset-inline-start: var(--noro-gap-inline); font-variant-numeric: tabular-nums; }
+.key { inset-inline-start: calc(var(--map-inset) + var(--noro-gap-inline)); font-variant-numeric: tabular-nums; }
 .credit { inset-inline-end: var(--noro-gap-inline); }
 .layers {
   position: absolute;
   inset-block-start: var(--noro-gap-control);
-  inset-inline-start: var(--noro-gap-control);
+  inset-inline-start: calc(var(--map-inset) + var(--noro-gap-control));
   box-shadow: var(--noro-segment-shadow);
   &[open] { box-shadow: var(--noro-popup-shadow); }
   max-block-size: calc(100% - 2 * var(--noro-gap-control));
@@ -91,9 +99,18 @@ summary {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  fill: color-mix(in srgb, var(--noro-text) 6%, transparent);
-  stroke: var(--noro-text);
-  stroke-width: var(--noro-focus-width);
+  polygon {
+    fill: color-mix(in srgb, var(--map-line) 10%, transparent);
+    stroke: var(--map-line);
+    stroke-width: var(--noro-focus-width);
+    stroke-linejoin: round;
+  }
+  .casing {
+    fill: none;
+    stroke: var(--map-casing);
+    stroke-width: calc(var(--noro-focus-width) * 2.5);
+    stroke-opacity: .8;
+  }
 }
 .vertex, .crosshair {
   position: absolute;
@@ -102,17 +119,22 @@ summary {
   place-items: center;
 }
 .crosshair {
-  inset: 50% auto auto 50%;
+  inset: 50% auto auto calc(50% + var(--map-inset) / 2);
   pointer-events: none;
   &::before, &::after {
     content: '';
     grid-area: 1 / 1;
     inline-size: var(--noro-icon-size);
     block-size: 1px;
-    background: var(--noro-text);
+    background: var(--map-line);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--map-casing) 80%, transparent);
   }
   &::after { transform: rotate(90deg); }
+  // Mišem se tačka bira kursorom, a nišan je za dodir i tastaturu.
+  &:not(.aim) { display: none; }
+  &.aim::before, &.aim::after { inline-size: calc(2 * var(--noro-target-size)); }
 }
+.canvas:has(:focus-visible) ~ .crosshair { display: grid; }
 .vertex {
   background: transparent;
   cursor: pointer;
@@ -127,6 +149,7 @@ summary {
     border: var(--noro-focus-width) solid var(--noro-text);
     border-radius: var(--noro-pill-radius);
     background: var(--noro-surface);
+    box-shadow: 0 0 0 1px var(--noro-surface);
   }
   &[aria-pressed=true]::before { background: var(--noro-text); outline: var(--noro-focus-width) solid var(--noro-surface); }
 }
@@ -143,4 +166,27 @@ summary {
   .tools { grid-auto-flow: column; }
   .tools hr { display: none; }
 }
-.vertex[data-invalid]::before { border-color: var(--noro-warning); background: var(--noro-warning); }
+.vertex[data-invalid]::before {
+  inline-size: var(--noro-icon-size);
+  block-size: var(--noro-icon-size);
+  border-color: var(--noro-surface);
+  background: var(--noro-error);
+  box-shadow: 0 0 0 var(--noro-focus-width) var(--noro-error);
+}
+.mark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.375rem;
+  block-size: 1.375rem;
+  padding: 0 var(--noro-gap-tight);
+  border: 1px solid var(--noro-surface);
+  border-radius: var(--noro-pill-radius);
+  background: var(--noro-text);
+  color: var(--noro-surface);
+  font: var(--noro-badge);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  &[data-muted] { background: var(--noro-surface); color: var(--noro-text); border-color: var(--noro-outline); }
+}

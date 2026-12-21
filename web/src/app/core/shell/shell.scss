@@ -123,7 +123,7 @@ main {
   header { gap: var(--noro-gap-tight); padding-inline: var(--noro-gap-inline); }
 }
 
-.workspace:has(noro-parcels, noro-new-parcel) {
+.workspace:has(noro-parcels, .noro-map-screen) {
   display: grid;
   block-size: 100dvh;
   grid-template-rows: auto minmax(0, 1fr);

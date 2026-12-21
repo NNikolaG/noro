@@ -16,11 +16,16 @@
       <button type="button" class="place noro-caption" [attr.aria-current]="label.id === selected()?.id"
         [style.left.px]="label.x" [style.top.px]="label.y" (click)="pickLabel(label.id)">{{ label.name }}</button>
     }
+    @for (mark of marks(); track mark.id) {
+      <button type="button" class="mark" tabindex="-1" [attr.aria-label]="'Granica ' + mark.text" [attr.data-muted]="mark.muted ? '' : null"
+        [style.left.px]="mark.x" [style.top.px]="mark.y" (click)="pickLabel(mark.id)">{{ mark.text }}</button>
+    }
     @if (draft()) {
       <svg class="draft" aria-hidden="true">
+        <polygon class="casing" [attr.points]="path()" />
         <polygon [attr.points]="path()" />
       </svg>
-      <span aria-hidden="true" class="crosshair"></span>
+      <span aria-hidden="true" class="crosshair" [class.aim]="aim()"></span>
       @for (point of handles(); track $index) {
         <button type="button" class="vertex" [style.left.px]="point.x" [style.top.px]="point.y"
           [attr.aria-pressed]="activeVertex() === $index" [attr.data-invalid]="invalidVertex() === $index ? '' : null"

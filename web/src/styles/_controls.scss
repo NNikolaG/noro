@@ -133,6 +133,8 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
   }
 }
 
+/* Dugme koje ostaje u fokusu i kad radnja nije moguća izgleda isto kao isključeno. */
+:where(.noro-button)[aria-disabled='true'],
 :where(.noro-button, .noro-input, .noro-select):disabled, .noro-check:has(input:disabled) {
   opacity: .55;
   cursor: default;

@@ -302,3 +302,57 @@ textarea.noro-input { resize: vertical; min-block-size: calc(2 * var(--noro-cont
   margin: var(--noro-gap-tight) calc(-1 * var(--noro-gap-tight));
   border-block-start: 1px solid var(--noro-divider);
 }
+
+/* Mapa preko celog ekrana i jedan panel koji vodi kroz korake. Mapa zna koliko joj panel
+   zaklanja (`--noro-map-inset`, u rem), pa kadrira granicu u slobodnom delu. */
+@property --noro-map-inset {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.noro-map-screen {
+  --noro-map-panel-width: 21;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  block-size: 100%;
+  min-block-size: var(--noro-map-min-height);
+
+  > noro-parcel-map {
+    --noro-map-inset: calc(var(--noro-map-panel-width) + .75);
+    grid-area: 1 / 1;
+  }
+  > .noro-map-panel {
+    grid-area: 1 / 1;
+    z-index: 1;
+    place-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--noro-gap-control);
+    box-sizing: border-box;
+    inline-size: calc(var(--noro-map-panel-width) * 1rem);
+    max-block-size: calc(100% - 2 * var(--noro-gap-control));
+    margin: var(--noro-gap-control);
+    padding: var(--noro-gap-stack);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--noro-hairline);
+    border-radius: var(--noro-panel-radius);
+    background: var(--noro-surface);
+    box-shadow: var(--noro-popup-shadow);
+    font: var(--noro-label);
+  }
+  @media (max-width: 52rem) {
+    grid-template: minmax(12rem, 1fr) auto / minmax(0, 1fr);
+    > noro-parcel-map { --noro-map-inset: 0; }
+    > .noro-map-panel {
+      grid-area: 2 / 1;
+      place-self: stretch;
+      inline-size: auto;
+      max-block-size: 62dvh;
+      margin: 0;
+      border-width: 1px 0 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+}

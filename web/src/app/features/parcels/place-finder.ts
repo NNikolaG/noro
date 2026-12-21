@@ -4,7 +4,9 @@ import { switchMap, timer } from 'rxjs';
 
 import { inRegion, parseCoordinates } from '../../core/parcels/coordinates';
 import { type Place, PlacesApi } from '../../core/parcels/places-api';
+import { Icon } from '../../ui/icon';
 import type { MapView } from '../../ui/parcel-map/parcel-map';
+import { Tooltip } from '../../ui/tooltip/tooltip';
 
 const pause = 300;
 const pointZoom = 16;
@@ -12,6 +14,7 @@ const pointZoom = 16;
 /** Nalazi mesto na mapi po naselju, koordinatama ili lokaciji uređaja. */
 @Component({
   selector: 'noro-place-finder',
+  imports: [Icon, Tooltip],
   template: `
     <form role="search" (submit)="$event.preventDefault(); first()">
       <div class="noro-field">
@@ -19,10 +22,9 @@ const pointZoom = 16;
         <input id="place-query" type="search" class="noro-input" autocomplete="off" spellcheck="false"
           placeholder="Dobrinja, Požega" aria-describedby="place-status" #field [value]="query()" (input)="query.set(field.value)">
       </div>
+      <button type="button" class="noro-button" data-icon-only noroTooltip="Moja lokacija"
+        [attr.aria-disabled]="locating()" (click)="locate()"><noro-icon name="center" /></button>
     </form>
-    <button type="button" class="noro-button" [attr.aria-disabled]="locating()" (click)="locate()">
-      {{ locating() ? 'Tražimo lokaciju…' : 'Moja lokacija' }}
-    </button>
     @if (point(); as center) {
       <button type="button" class="noro-list-item" (click)="found.emit({ center, zoom: pointZoom })">Prikaži koordinate na mapi</button>
     } @else if (results().length) {
@@ -40,6 +42,9 @@ const pointZoom = 16;
   styles: `
     :host { display: grid; justify-items: start; gap: var(--noro-gap-inline); }
     form, ul { inline-size: 100%; }
+    form { display: flex; align-items: end; gap: var(--noro-gap-inline); }
+    .noro-field { flex: 1; min-inline-size: 0; }
+    .noro-list-item { margin-inline: 0; }
     ul { margin: 0; padding: 0; list-style: none; max-block-size: 30dvh; overflow-y: auto; }
     p { margin: 0; }
     p:empty { display: none; }
@@ -65,6 +70,7 @@ export class PlaceFinder {
   protected readonly results = computed<readonly Place[]>(() => this.places.hasValue() ? this.places.value() : []);
   protected readonly message = computed(() => {
     if (this.locationProblem()) return this.locationProblem();
+    if (this.locating()) return 'Tražimo lokaciju…';
     if (this.point()) return '';
     if (this.places.error()) return 'Pretraga trenutno ne radi. Pomeri mapu ili upiši koordinate.';
     if (this.places.isLoading()) return 'Tražimo…';

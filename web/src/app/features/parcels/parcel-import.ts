@@ -1,9 +1,12 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, effect, ElementRef, inject, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { applyEach, disabled, form, FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
+import { Auth } from '../../core/auth/auth';
+import { EmailReminder } from '../../core/auth/email-reminder';
 import { overflow, type Plan } from '../../core/billing/plan-api';
 import { PlanStore } from '../../core/billing/plan-store';
 import { Notices } from '../../core/notices';
@@ -21,6 +24,7 @@ import { FilePicker } from '../../ui/file-picker/file-picker';
 import { formatHectares, HectaresPipe } from '../../ui/hectares';
 import { Select } from '../../ui/select/select';
 import { boundaryFormats } from './boundary-formats';
+import { EmailUnlock } from './email-unlock';
 
 interface Row {
   selected: boolean;
@@ -30,40 +34,54 @@ interface Row {
   locked: boolean;
 }
 
-const landTypeOptions = Object.entries(landTypes).map(([value, label]) => ({ value, label }));
+type Step = 'pick' | 'single' | 'many' | 'done';
 
-/**
- * Uvoz granica iz datoteke (npr. od geometra): API pročita datoteku bez čuvanja, korisnik izabere
- * granice, da im ime i vrstu zemljišta, pa se svaka čuva kao nova parcela.
- */
-function parcelsWord(count: number) {
-  const last = count % 10;
-  const teen = count % 100 >= 11 && count % 100 <= 14;
-  return last === 1 && !teen ? 'parcela' : last >= 2 && last <= 4 && !teen ? 'parcele' : 'parcela';
+const landTypeOptions = Object.entries(landTypes).map(([value, label]) => ({ value: value as LandType, label }));
+
+const isOne = (count: number) => count % 10 === 1 && count % 100 !== 11;
+const isFew = (count: number) => count % 10 >= 2 && count % 10 <= 4 && !(count % 100 >= 12 && count % 100 <= 14);
+
+/** „Prati 1 parcelu”, „Prati 3 parcele”, „Prati 5 parcela”. */
+function followLabel(count: number) {
+  if (!count) return 'Prati parcele';
+  return `Prati ${count} ${isOne(count) ? 'parcelu' : isFew(count) ? 'parcele' : 'parcela'}`;
 }
 
 /** „U paket Besplatno staje još 1 parcela do 10 ha.”; prazno kad paket nema ograničenja. */
 export function planRoom({ name, parcelsLeft, areaLeft }: Plan): string {
   if (parcelsLeft === 0 || areaLeft === 0) return `Paket ${name} je popunjen.`;
-  const parcels = parcelsLeft === null ? '' : ` još ${parcelsLeft} ${parcelsWord(parcelsLeft)}`;
+  const parcels = parcelsLeft === null ? '' : ` još ${parcelsLeft} ${isFew(parcelsLeft) ? 'parcele' : 'parcela'}`;
   const area = areaLeft === null ? '' : `${parcels ? ' do' : ' još'} ${formatHectares(areaLeft)}`;
   return parcels || area ? `U paket ${name} staje${parcels}${area}.` : '';
 }
 
+/**
+ * Uvoz granica iz datoteke: API pročita datoteku bez čuvanja, korisnik proveri granice na mapi,
+ * izabere ih i da im ime i vrstu zemljišta, pa se svaka čuva kao nova parcela. Jedna ispravna
+ * granica ide pravo na ime i vrstu, bez spiska.
+ */
 @Component({
   selector: 'noro-parcel-import',
-  imports: [Icon, ParcelMap, FilePicker, FormField, FormRoot, FieldFeedback, Select, HectaresPipe, RouterLink, PageToolbarContent],
+  imports: [
+    EmailReminder, EmailUnlock, FieldFeedback, FilePicker, FormField, FormRoot, HectaresPipe, Icon, NgTemplateOutlet, PageToolbarContent, ParcelMap,
+    RouterLink, Select,
+  ],
   templateUrl: './parcel-import.html',
   styleUrl: './parcel-import.scss',
+  host: { class: 'noro-map-screen', '[class.wide]': `step() === 'many'` },
 })
 export class ParcelImport {
   private readonly api = inject(ParcelsApi);
   private readonly store = inject(ParcelsStore);
   private readonly router = inject(Router);
+  private readonly user = inject(Auth).user;
+  private readonly notices = inject(Notices);
+  private readonly map = viewChild.required(ParcelMap);
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
 
   protected readonly back = inject(Workspace).map;
   protected readonly landTypes = landTypeOptions;
-  private readonly notices = inject(Notices);
   protected readonly formats = boundaryFormats;
   // Datoteka stiže samo tokom prelaska sa praznog spiska, bez upisa u istoriju pregledača.
   protected readonly file = signal<File | null>(this.initialFile());
@@ -79,49 +97,52 @@ export class ParcelImport {
   });
   protected readonly boundaries = computed(() => this.preview.hasValue() ? this.preview.value().boundaries : []);
   protected readonly skipped = computed(() => this.preview.hasValue() ? this.preview.value().skipped : 0);
-
-  protected readonly inspecting = signal<number | null>(null);
-  protected readonly mapped = computed(() => this.boundaries().flatMap<MapParcel>((item, index) => {
-    if (item.problem) return [];
-    const boundary = item.geometry;
-    const [[west, south], [east, north]] = bounds([{ boundary }]);
-    return [{
-      id: String(index), place: null, outline: item.outline, boundary,
-      center: [(west + east) / 2, (south + north) / 2],
-    }];
-  }));
-  protected readonly current = computed(() => {
-    const index = this.inspecting();
-    if (index === null) return null;
-    const parcel = this.mapped().find(item => item.id === String(index));
-    return parcel && {
-      parcel, name: this.model().rows[index].name || `Parcela ${index + 1}`, area: this.boundaries()[index].area,
-    };
-  });
-
-  protected pick(id: string) {
-    this.inspecting.set(Number(id));
-  }
+  protected readonly usable = computed(() => this.boundaries().filter(item => item.problem === null).length);
 
   /** Poruka API-ja za datoteku koja ne može da se pročita; ostale greške prikazuje problemInterceptor. */
   protected readonly fileError = computed(() => {
     const error = this.preview.error();
     if (!(error instanceof ApiError)) return error ? 'Datoteka nije pročitana. Pokušaj ponovo.' : '';
-    return error.is('validation-failed') ? error.problem.errors?.['file']?.[0] ?? error.problem.detail ?? '' : '';
+    return error.is('validation-failed')
+      ? error.problem.errors?.['file']?.[0] ?? error.problem.detail ?? 'Datoteka nije pročitana.'
+      : 'Datoteka nije pročitana. Pokušaj ponovo.';
   });
 
-  /** Sačuvane granice (po redu u datoteci) i poruke za one koje API nije prihvatio. */
-  protected readonly saved = signal<ReadonlySet<number>>(new Set());
-  protected readonly failures = signal<ReadonlyMap<number, string>>(new Map());
+  protected readonly plan = inject(PlanStore).status;
+  /** Paket je bar jednom stigao (ili nije uspeo); osvežavanje posle toga ne sme da poništi izbor. */
+  private readonly planKnown = linkedSignal<boolean, boolean>({
+    source: () => this.plan.hasValue() || this.plan.error() !== undefined,
+    computation: (known, previous) => known || (previous?.value ?? false),
+  });
 
-  private readonly model = linkedSignal<{ rows: Row[] }>(() => ({
-    rows: this.boundaries().map((boundary, index) => ({
-      selected: boundary.problem === null,
-      name: boundary.name ?? `Parcela ${index + 1}`,
-      landType: 'forest',
-      locked: boundary.problem !== null,
-    })),
-  }));
+  /** Sačuvane parcele po redu granice u datoteci i poruke za one koje nisu sačuvane. */
+  protected readonly saved = signal<ReadonlyMap<number, string>>(new Map());
+  protected readonly failures = signal<ReadonlyMap<number, string>>(new Map());
+  protected readonly saving = signal<number | null>(null);
+  private readonly finished = signal(false);
+
+  protected readonly step = computed<Step>(() => {
+    if (!this.preview.hasValue()) return 'pick';
+    if (this.finished()) return 'done';
+    return this.boundaries().length === 1 && this.usable() === 1 ? 'single' : 'many';
+  });
+
+  private readonly model = linkedSignal<{ rows: Row[] }>(() => {
+    const boundaries = this.boundaries();
+    this.planKnown();
+    const usable = boundaries.flatMap((item, index) => item.problem === null ? [index] : []);
+    // Unapred je izabrano samo ono što staje u paket.
+    const over = untracked(() => this.beyondPlan(usable));
+    const single = boundaries.length === 1;
+    return {
+      rows: boundaries.map(({ name, problem }, index) => ({
+        selected: problem === null && (single || !over.has(index)),
+        name: name ?? (single ? landTypes.forest : `Parcela ${index + 1}`),
+        landType: 'forest',
+        locked: problem !== null,
+      })),
+    };
+  });
 
   protected readonly form = form(this.model, path => {
     applyEach(path.rows, row => {
@@ -133,54 +154,174 @@ export class ParcelImport {
     submission: { action: () => this.save() },
   });
 
-  protected readonly chosen = computed(() => this.model().rows.filter(row => row.selected && !row.locked).length);
-
-  protected readonly plan = inject(PlanStore).status;
-  protected readonly room = computed(() => this.plan.hasValue() ? planRoom(this.plan.value()) : '');
-
-  /** Izabrane granice (po redu u datoteci) koje ne staju u ostatak paketa. */
-  protected readonly overPlan = computed<ReadonlySet<number>>(() => {
-    if (!this.plan.hasValue()) return new Set();
-    const picked = this.model().rows.flatMap((row, index) => row.selected && !row.locked ? [index] : []);
-    const over = overflow(this.plan.value(), picked.map(index => this.boundaries()[index].area));
-    return new Set([...over].map(at => picked[at]));
+  private readonly pending = computed(() => this.model().rows.flatMap((row, index) => row.locked ? [] : [index]));
+  private readonly picked = computed(() => this.pending().filter(index => this.model().rows[index].selected), {
+    // Izmena imena ne sme ponovo da crta sve granice na mapi.
+    equal: (before, after) => before.join() === after.join(),
   });
+  protected readonly chosen = computed(() => this.picked().length);
+  protected readonly chosenArea = computed(() => this.picked().reduce((sum, index) => sum + this.boundaries()[index].area, 0));
+  protected readonly action = computed(() => this.failures().size ? 'Pokušaj ponovo'
+    : this.step() === 'single' ? 'Prati ovu parcelu' : followLabel(this.chosen()));
+  protected readonly otherLand = computed(() => this.picked().some(index => this.model().rows[index].landType !== 'forest'));
+  /** Zajednička vrsta izabranih parcela; prazno kad se razlikuju. */
+  protected readonly commonType = computed(() => {
+    const types = new Set(this.picked().map(index => this.model().rows[index].landType));
+    return types.size === 1 ? [...types][0] : '';
+  });
+
+  protected readonly room = computed(() => this.plan.hasValue() ? planRoom(this.plan.value()) : '');
+  /** Izabrane granice (po redu u datoteci) koje ne staju u ostatak paketa. */
+  protected readonly overPlan = computed(() => this.beyondPlan(this.picked()));
+  /** Bar jedna granica iz datoteke ne staje, pa se nudi način da stane. */
+  protected readonly limited = computed(() => this.beyondPlan(this.pending()).size > 0);
+  /** Potvrda emaila otvara probu samo nalogu koji je još na besplatnom paketu. */
+  protected readonly unverified = computed(() =>
+    this.user()?.email_verified === false && this.plan.hasValue() && this.plan.value().source === null);
+  private readonly unlocking = signal(false);
+
+  private beyondPlan(indexes: readonly number[]): ReadonlySet<number> {
+    if (!this.plan.hasValue()) return new Set();
+    const over = overflow(this.plan.value(), indexes.map(index => this.boundaries()[index].area));
+    return new Set([...over].map(at => indexes[at]));
+  }
+
+  /** Granica istaknuta na mapi i u spisku. */
+  protected readonly active = signal<number | null>(null);
+  private readonly mapReady = signal(false);
+  private readonly shapes = computed(() => this.boundaries().map<MapParcel | null>((item, index) => {
+    if (item.problem !== null) return null;
+    const [[west, south], [east, north]] = bounds([{ boundary: item.geometry }]);
+    return {
+      id: String(index), place: null, outline: item.outline, boundary: item.geometry, mark: String(index + 1),
+      center: [(west + east) / 2, (south + north) / 2],
+    };
+  }));
+  protected readonly mapped = computed<readonly MapParcel[]>(() => {
+    const step = this.step();
+    if (step === 'pick') return this.store.all();
+    const picked = new Set(this.picked());
+    const saved = this.saved();
+    return this.shapes().flatMap<MapParcel>((shape, index) => {
+      if (!shape || (step === 'done' && !saved.has(index))) return [];
+      if (step !== 'many') return [{ ...shape, mark: undefined }];
+      return [{ ...shape, muted: !picked.has(index) && !saved.has(index) }];
+    });
+  });
+  protected readonly created = computed(() => [...this.saved()].map(([index, id]) => ({
+    id, name: this.model().rows[index].name, area: this.boundaries()[index].area,
+  })));
+
+  constructor() {
+    effect(() => {
+      const step = this.step();
+      if (!this.mapReady() || step === 'pick') return;
+      untracked(() => this.showAll());
+    });
+    let first = true;
+    effect(() => {
+      this.step();
+      const heading = this.heading();
+      if (!first) heading?.nativeElement.focus({ preventScroll: true });
+      first = false;
+    });
+    effect(() => {
+      // Posle potvrde emaila paket je veći, pa se bira i ono što do tada nije stajalo.
+      if (!this.unlocking() || this.plan.isLoading()) return;
+      untracked(() => {
+        this.unlocking.set(false);
+        const over = this.beyondPlan(this.pending());
+        this.update((row, index) => row.locked ? row : { ...row, selected: !over.has(index) });
+      });
+    });
+  }
+
+  private update(change: (row: Row, index: number) => Row) {
+    this.model.update(({ rows }) => ({ rows: rows.map(change) }));
+  }
+
+  protected showAll() {
+    this.active.set(null);
+    const shapes = this.mapped();
+    if (shapes.length) this.map().show(bounds(shapes));
+  }
+
+  protected ready() {
+    this.mapReady.set(true);
+  }
+
+  protected show(index: number) {
+    const shape = this.shapes()[index];
+    if (!shape) return;
+    this.active.set(index);
+    this.map().show(bounds([shape]));
+  }
+
+  /** Klik na granicu na mapi vodi do njenog reda u spisku. */
+  protected locate(id: string) {
+    if (this.step() !== 'many') return;
+    this.active.set(Number(id));
+    const row = this.list()?.nativeElement.querySelector<HTMLElement>(`[data-row="${id}"]`);
+    row?.scrollIntoView({ block: 'nearest' });
+    row?.querySelector<HTMLElement>('.number')?.focus({ preventScroll: true });
+  }
+
+  protected setAll(landType: string) {
+    const picked = new Set(this.picked());
+    this.update((row, index) => picked.has(index) ? { ...row, landType: landType as LandType } : row);
+  }
+
+  protected unlocked() {
+    this.plan.reload();
+    this.unlocking.set(true);
+  }
 
   protected restart() {
     this.file.set(null);
-    this.saved.set(new Set());
+    this.saved.set(new Map());
     this.failures.set(new Map());
+    this.finished.set(false);
+    this.active.set(null);
   }
 
-  /** Čuva izabrane granice jednu po jednu; posle prve parcele koja ne prođe zbog paketa staje. */
+  /** Čuva izabrane granice jednu po jednu; kad paket ili veza zaustave čuvanje, ostale ne šalje. */
   private async save() {
-    if (this.overPlan().size) return undefined;
-    const created: string[] = [];
+    const queue = this.picked();
+    if (!queue.length || this.overPlan().size) return undefined;
     const failures = new Map<number, string>();
-    for (const [index, row] of this.model().rows.entries()) {
-      if (!row.selected || row.locked) continue;
+    this.failures.set(failures);
+    for (const [at, index] of queue.entries()) {
+      const row = this.model().rows[index];
+      this.saving.set(index);
       try {
         const parcel = await firstValueFrom(this.store.create({
           name: row.name.trim(), landType: row.landType, geometry: this.boundaries()[index].geometry,
         }));
-        created.push(parcel.id);
-        this.saved.update(saved => new Set(saved).add(index));
-        this.model.update(({ rows }) => ({ rows: rows.map((item, at) => at === index ? { ...item, locked: true } : item) }));
+        this.saved.update(saved => new Map(saved).set(index, parcel.id));
+        this.update((item, position) => position === index ? { ...item, locked: true } : item);
       } catch (error) {
-        if (error instanceof ApiError && error.is('validation-failed')) {
+        if (!(error instanceof ApiError)) {
+          this.saving.set(null);
+          throw error;
+        }
+        if (error.is('validation-failed')) {
           const messages = error.problem.errors ?? {};
           failures.set(index, messages['name']?.[0] ?? messages['geometry']?.[0] ?? error.problem.detail ?? 'Granica nije sačuvana.');
           continue;
         }
-        // Paket je popunjen ili veza je pukla: poruku je prikazao problemInterceptor, ostale ne šalji.
+        // Razlog je već prikazao problemInterceptor.
+        for (const rest of queue.slice(at)) failures.set(rest, 'Nije sačuvano.');
         break;
       }
     }
-    this.failures.set(failures);
-    if (created.length) this.plan.reload();
-    if (created.length && !this.chosen()) {
-      const opened = await this.router.navigate(['/parcels'], { queryParams: { id: created[0] } });
-      if (opened) this.notices.success(created.length === 1 ? 'Parcela je sačuvana.' : 'Parcele su sačuvane.');
+    this.saving.set(null);
+    this.failures.set(new Map(failures));
+    const created = this.created();
+    if (created.length || failures.size) this.plan.reload();
+    if (failures.size) return undefined;
+    if (created.length > 1) this.finished.set(true);
+    else if (await this.router.navigate(['/parcels'], { queryParams: { id: created[0].id } })) {
+      this.notices.success('Parcela je sačuvana.');
     }
     return undefined;
   }

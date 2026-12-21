@@ -1,24 +1,31 @@
-/* Samo raspored; izgled ovih ekrana određuje dizajn (docs/prvih-5-minuta.md). */
-:host {
-  display: grid;
-  grid-template-columns: 21rem minmax(0, 1fr);
-  block-size: 100%;
-  min-block-size: var(--noro-map-min-height);
-}
-noro-parcel-map { grid-area: 1 / 2; }
-.panel {
-  grid-area: 1 / 1;
-  padding: var(--noro-gap-stack);
-  overflow-y: auto;
-  font: var(--noro-label);
-}
-h1, h2 { margin: 0; font: var(--noro-panel-title); }
+form { display: flex; flex-direction: column; gap: var(--noro-gap-control); }
+h1, h2, p { margin: 0; overflow-wrap: anywhere; }
+h1, h2 { font: var(--noro-panel-title); }
 h2:focus { outline: none; }
-p { margin: 0; overflow-wrap: anywhere; }
-.area { font-variant-numeric: tabular-nums; }
-@media (max-width: 52rem) {
-  :host { grid-template: minmax(12rem, 1fr) auto / minmax(0, 1fr); }
-  noro-parcel-map { grid-area: 1 / 1; }
-  .panel { grid-area: 2 / 1; max-block-size: 55dvh; gap: var(--noro-gap-inline); padding: var(--noro-gap-control); }
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--noro-gap-control);
 }
+.area { flex: none; font: var(--noro-control); font-variant-numeric: tabular-nums; }
+.muted { color: var(--noro-text-muted); }
+.warning { display: flex; gap: var(--noro-gap-inline); }
+.warning noro-icon { flex: none; margin-block-start: 1px; color: var(--noro-warning); }
+.error { color: var(--noro-error); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--noro-gap-inline); }
+.push { margin-inline-start: auto; }
+.wide { inline-size: 100%; justify-content: center; }
+.aside { align-self: flex-start; margin-inline-start: calc(-1 * var(--noro-control-padding)); }
+.noro-separator { inline-size: 100%; }
 a.noro-button { text-decoration: none; }
+.limit {
+  display: grid;
+  justify-items: start;
+  gap: var(--noro-gap-inline);
+  padding: var(--noro-gap-control);
+  border-radius: var(--noro-panel-radius);
+  background: var(--noro-canvas);
+}
+// Pet vrsta ne staje u jednake delove na uskom panelu.
+.noro-segments label { flex: auto; }

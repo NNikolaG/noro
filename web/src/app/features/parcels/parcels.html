@@ -52,7 +52,7 @@
         @if (compact() && review(); as item) {
           @if (item.open) {
             <button type="button" class="noro-list-item review" aria-haspopup="dialog" (click)="toggle('details')">
-              <noro-icon name="satellite" /> {{ item.title }} <noro-icon name="next" />
+              <noro-icon name="satellite" /> <span>{{ item.title }}</span> <noro-icon name="next" />
             </button>
           }
         }
@@ -83,6 +83,15 @@
 
   <ng-template #details>
     <section class="details noro-stack" aria-label="Detalji parcele" aria-live="polite">
+      @if (review(); as item) {
+        @if (item.open) {
+          <ng-container [ngTemplateOutlet]="checked" [ngTemplateOutletContext]="{ $implicit: item }" />
+          <hr class="noro-separator">
+        }
+      }
+      <ng-template #checked let-item>
+        <noro-parcel-check [parcel]="current" [check]="item.check" [state]="item.state" (answered)="answered($event)" />
+      </ng-template>
       <dl class="noro-stack">
         <div class="monitoring">
           <dt>Praćenje</dt>
@@ -123,8 +132,10 @@
       }
       <hr class="noro-separator">
       @if (review(); as item) {
-        <noro-parcel-check [parcel]="current" [check]="item.check" [state]="item.state" (answered)="answered($event)" />
-        <hr class="noro-separator">
+        @if (!item.open) {
+          <ng-container [ngTemplateOutlet]="checked" [ngTemplateOutletContext]="{ $implicit: item }" />
+          <hr class="noro-separator">
+        }
       } @else if (check.error()) {
         <p class="noro-caption" role="status">Stanje pregleda nije učitano.
           <button type="button" class="noro-button" data-variant="ghost" (click)="check.reload()">Pokušaj ponovo</button></p>

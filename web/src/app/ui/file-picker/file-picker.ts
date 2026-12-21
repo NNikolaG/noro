@@ -7,7 +7,7 @@ import { Component, input, model, signal } from '@angular/core';
       (dragover)="$event.preventDefault(); over.set(true)" (dragleave)="over.set(false)"
       (drop)="drop($event)">
       {{ label() }}
-      <span class="noro-caption">Prevuci datoteku ovde ili je izaberi sa uređaja.<br>{{ accept() }}</span>
+      <span class="noro-caption"><span class="drag">Prevuci datoteku ovde ili je izaberi sa uređaja.<br></span>{{ hint() || accept() }}</span>
       <input type="file" [accept]="accept()" [disabled]="disabled()" #picker
         (change)="choose(picker.files); picker.value = ''">
     </label>
@@ -37,6 +37,7 @@ import { Component, input, model, signal } from '@angular/core';
     label:has(:disabled) { opacity: .55; }
     input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
     input:enabled { cursor: pointer; }
+    @media (pointer: coarse) { .drag { display: none; } }
     @media (hover: hover) and (pointer: fine) {
       label:has(:enabled):hover { border-color: var(--noro-action); }
     }
@@ -47,6 +48,8 @@ import { Component, input, model, signal } from '@angular/core';
 export class FilePicker {
   readonly label = input.required<string>();
   readonly accept = input.required<string>();
+  /** Formati i ograničenja rečima; bez njega se prikazuju nastavci iz `accept`. */
+  readonly hint = input('');
   readonly disabled = input(false);
   readonly file = model<File | null>(null);
   protected readonly over = signal(false);

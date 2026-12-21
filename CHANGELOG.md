@@ -20,6 +20,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Uvoz iz datoteke prikazuje sve granice na mapi pored spiska, sa istim brojevima. Datoteka sa jednom granicom vodi pravo na ime i vrstu zemljišta. Vrsta može da se postavi za sve izabrane parcele odjednom, unapred je izabrano samo ono što staje u paket, a ako čuvanje zapne, vidi se šta je sačuvano i šta nije.
+
 - Meniji, birači i dijalozi otvoreni mišem imaju kratak prelaz, a paleta komandi i radnje sa tastature su trenutne. Potvrde ne nestaju dok je kartica pregledača u pozadini.
 
 - Izgled aplikacije je zbijeniji i mirniji: niži redovi i dugmad, tiše ivice i spisak upozorenja preko cele širine. Boja aplikacije je zelena umesto indigo, uključujući znak i ikonicu, a glavna dugmad su crna (bela u tamnoj temi).

@@ -10,7 +10,7 @@ import {
   LucideMenu, LucideMinus, LucideMonitor, LucidePanelLeft,
   LucidePanelRight, LucidePause, LucidePencil, LucidePlay,
   LucidePlus, LucideRefreshCw, LucideSearch, LucideSmartphone,
-  LucideStar, LucideUser, LucideX, LucideZoomIn,
+  LucideFileUp, LucideStar, LucideUndo2, LucideUser, LucideX, LucideZoomIn,
 } from '@lucide/angular';
 
 const icons = {
@@ -58,6 +58,8 @@ const icons = {
   sun: LucideSun,
   theme: LucideContrast,
   unconfirmed: LucideCircleDashed,
+  undo: LucideUndo2,
+  upload: LucideFileUp,
   warning: LucideCircleExclamationPoint,
   zoomIn: LucideZoomIn,
 };

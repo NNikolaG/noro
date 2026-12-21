@@ -1,11 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { of, throwError } from 'rxjs';
 
+import { Auth } from '../../core/auth/auth';
+import type { User } from '../../core/auth/auth-api';
 import { type Plan, PlanApi } from '../../core/billing/plan-api';
 import { PlanStore } from '../../core/billing/plan-store';
 import { ApiError } from '../../core/http/problem';
@@ -43,6 +45,15 @@ const preview: Preview = {
 const validation = (errors: Record<string, string[]>) =>
   new ApiError({ type: '/problems/validation-failed', title: 'Podaci nisu ispravni', status: 422, errors });
 
+const user: User = {
+  id: 'u1', name: 'Petar', email: 'petar@example.com', role: 'user', permissions: [], suspended: false,
+  email_verified: false, created_at: '2026-12-22T09:30:00Z',
+};
+const free: Plan = {
+  name: 'Besplatno', parcels: 0, area: 0, parcelLimit: 1, areaLimit: 10, parcelsLeft: 1, areaLeft: 10,
+  endsAt: null, source: null, renews: false, radar: false, intervalDays: 7,
+};
+
 describe('ParcelImport', () => {
   let create: ReturnType<typeof vi.fn<(parcel: NewParcel) => ReturnType<ParcelsApi['create']>>>;
   let plan: Plan;
@@ -51,6 +62,7 @@ describe('ParcelImport', () => {
   beforeEach(() => {
     create = vi.fn((parcel: NewParcel) => of({ ...sampleParcels[0], id: 'id-' + parcel.name, name: parcel.name }));
     read = vi.fn(() => of(preview));
+    const current = signal<User | null>(user);
     plan = { name: 'Imanje', parcels: 0, area: 0, parcelLimit: null, areaLimit: null, parcelsLeft: null, areaLeft: null, endsAt: null, source: 'manual', renews: false, radar: true, intervalDays: 3 };
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: '', component: TestShell, children: [
@@ -60,6 +72,15 @@ describe('ParcelImport', () => {
       ] }]), {
         provide: ParcelsApi,
         useValue: { list: () => of(sampleParcels), alerts: () => of([]), create, previewImport: read } satisfies Partial<ParcelsApi>,
+      }, {
+        provide: Auth,
+        useValue: {
+          user: current,
+          reload: () => {
+            current.set({ ...user, email_verified: true });
+            return Promise.resolve(current());
+          },
+        } satisfies Partial<Auth>,
       }, { provide: PlanApi, useValue: { plan: () => of(plan) } satisfies Partial<PlanApi> }],
     });
   });
@@ -109,14 +130,14 @@ describe('ParcelImport', () => {
     const { harness, root, choose, rows, save } = await open();
     read.mockReturnValueOnce(throwError(() => validation({ file: ['Datoteka nije KML, KMZ ni GeoJSON.'] })));
     await choose(new File(['x'], 'lose.kml'));
-    expect(root.querySelector('[role=alert]')?.textContent).toContain('nije KML, KMZ ni GeoJSON');
+    expect(root.querySelector('.note[role=alert]')?.textContent).toContain('nije KML, KMZ ni GeoJSON');
 
     const file = new File(['{}'], 'granice.geojson');
     await choose(file);
     expect(read).toHaveBeenLastCalledWith(file);
-    expect(root.textContent).toContain('Preskočeno je tačaka i linija: 1');
-    const names = rows().map(row => row.querySelector<HTMLInputElement>('input.noro-input')!);
-    expect(names.map(input => input.value)).toEqual(['Bukova šuma', 'Parcela 2', 'Pariz']);
+    expect(root.textContent).toContain('Preskočeno tačaka i linija: 1');
+    const names = rows().slice(0, 2).map(row => row.querySelector<HTMLInputElement>('input.noro-input')!);
+    expect(names.map(input => input.value)).toEqual(['Bukova šuma', 'Parcela 2']);
     // Granica koju API ne prihvata stoji sa porukom, ali ne može da se izabere.
     const third = rows()[2].querySelector<HTMLInputElement>('input[type=checkbox]')!;
     expect(third.disabled).toBe(true);
@@ -126,37 +147,30 @@ describe('ParcelImport', () => {
     names[1].value = 'Livada kod puta';
     names[1].dispatchEvent(new Event('input'));
     await harness.fixture.whenStable();
-    expect(root.querySelector('button[type=submit]')?.textContent).toContain('Sačuvaj parcele: 2');
+    expect(root.querySelector('button[type=submit]')?.textContent).toContain('Prati 2 parcele');
     await save();
 
     expect(create.mock.calls.map(([parcel]) => parcel)).toEqual([
       { name: 'Bukova šuma', landType: 'forest', geometry: preview.boundaries[0].geometry },
       { name: 'Livada kod puta', landType: 'forest', geometry: preview.boundaries[1].geometry },
     ]);
-    expect(TestBed.inject(Router).url).toBe('/parcels?id=id-Bukova%20%C5%A1uma');
+    // Više novih parcela: svaka ima svoj link, a pregled nijedne nije proglašen završenim.
+    expect(root.querySelector('#import-title')?.textContent).toBe('Pregledamo tvoje parcele');
+    expect(rows().map(row => row.querySelector('a')!.getAttribute('href')))
+      .toEqual(['/parcels?id=id-Bukova%20%C5%A1uma', '/parcels?id=id-Livada%20kod%20puta']);
     const store = harness.routeDebugElement!.injector.get(ParcelsStore);
     expect(store.find('id-Livada kod puta')?.name).toBe('Livada kod puta');
   });
 
-  it('opens only valid boundaries and keeps the choice independent of the map', async () => {
-    const { harness, root, rows, choose } = await open();
-    await choose(new File(['{}'], 'granice.geojson'));
-    const dialog = root.querySelector('dialog')!;
-    dialog.showModal = () => { dialog.open = true; };
-    dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new Event('close')); };
-    const sketches = rows().map(row => row.querySelector<HTMLButtonElement>('.sketch')!);
-    expect(sketches[2].disabled).toBe(true);
-    const pick = rows()[0].querySelector<HTMLInputElement>('.pick')!;
-    pick.click();
-    sketches[0].click();
-    await harness.fixture.whenStable();
-    expect(root.querySelector('dialog[open] #map-title')?.textContent).toContain('Bukova šuma');
-    expect(root.querySelector('noro-parcel-map')).toBeTruthy();
-    root.querySelector<HTMLButtonElement>('dialog button')!.click();
-    await harness.fixture.whenStable();
-    expect(root.querySelector('noro-parcel-map')).toBeNull();
-    expect(pick.checked).toBe(false);
-    expect(root.querySelector('button[type=submit]')?.textContent).toContain('Sačuvaj 1 parcelu');
+  it('names a single boundary without a list and saves its geometry unchanged', async () => {
+    read.mockReturnValueOnce(of({ boundaries: [{ ...preview.boundaries[0], name: null }], skipped: 0 }));
+    const { root, choose, rows, save } = await open();
+    await choose(new File(['{}'], 'suma.kml'));
+    expect(rows()).toEqual([]);
+    expect(root.querySelector<HTMLInputElement>('#import-name')!.value).toBe('Šuma');
+    await save();
+    expect(create).toHaveBeenCalledExactlyOnceWith({ name: 'Šuma', landType: 'forest', geometry: preview.boundaries[0].geometry });
+    expect(TestBed.inject(Router).url).toBe('/parcels?id=id-%C5%A0uma');
   });
 
   it('keeps the screen open with the reason when the API rejects one boundary, and saves only the rest on retry', async () => {
@@ -168,40 +182,60 @@ describe('ParcelImport', () => {
 
     expect(TestBed.inject(Router).url).toBe('/parcels/import');
     expect(rows()[0].textContent).toContain('Sačuvano');
-    expect(rows()[0].querySelector<HTMLInputElement>('input[type=checkbox]')!.disabled).toBe(true);
+    expect(rows()[0].querySelector('input')).toBeNull();
     expect(rows()[1].textContent).toContain('previše tačaka');
-    expect(root.querySelector('button[type=submit]')?.textContent).toContain('Sačuvaj 1 parcelu');
+    expect(root.querySelector('button[type=submit]')?.textContent).toContain('Pokušaj ponovo');
 
     await save();
     expect(create).toHaveBeenCalledTimes(3);
     expect(create.mock.calls[2][0].name).toBe('Parcela 2');
-    expect(TestBed.inject(Router).url).toBe('/parcels?id=id-Parcela%202');
+    expect(root.querySelector('#import-title')?.textContent).toBe('Pregledamo tvoje parcele');
+    expect(rows()).toHaveLength(2);
   });
 
-  it('stops after a plan limit without sending the remaining boundaries', async () => {
-    const { choose, save } = await open();
+  it('stops when the plan or the connection stops it and marks what was not saved', async () => {
+    const { choose, rows, save } = await open();
     await choose(new File(['{}'], 'granice.geojson'));
     create.mockReturnValueOnce(throwError(() => new ApiError(
       { type: '/problems/plan-limit-exceeded', title: 'Paket je popunjen', status: 403 })));
     await save();
     expect(create).toHaveBeenCalledTimes(1);
+    expect(rows().slice(0, 2).every(row => row.textContent?.includes('Nije sačuvano'))).toBe(true);
     expect(TestBed.inject(Router).url).toBe('/parcels/import');
+    await save();
+    expect(create.mock.calls.slice(1).map(([parcel]) => parcel.name)).toEqual(['Bukova šuma', 'Parcela 2']);
   });
 
-  it('shows what still fits the plan and saves only once the choice fits', async () => {
-    plan = { name: 'Čuvar', parcels: 0, area: 0, parcelLimit: 2, areaLimit: 5, parcelsLeft: 2, areaLeft: 5, endsAt: null, source: 'manual', renews: false, radar: true, intervalDays: 3 };
+  it('picks only what fits the plan and sends nothing over it', async () => {
+    plan = { ...free, name: 'Čuvar', parcelLimit: 2, areaLimit: 5, parcelsLeft: 2, areaLeft: 5, source: 'manual' };
     const { harness, root, choose, rows, save } = await open();
     await choose(new File(['{}'], 'granice.geojson'));
-    expect(root.querySelector('header')?.textContent).toContain('U paket Čuvar staje još 2 parcele do 5\u00a0ha.');
-    // 4,2 ha + 2,5 ha prelazi 5 ha: druga granica ne staje, pa se ništa ne šalje.
+    expect(root.textContent).toContain('U paket Čuvar staje još 2 parcele do 5\u00a0ha.');
+    const picks = () => rows().map(row => row.querySelector<HTMLInputElement>('.pick')!);
+    // 4,2 ha + 2,5 ha prelazi 5 ha.
+    expect(picks().map(pick => pick.checked)).toEqual([true, false, false]);
+    picks()[1].click();
+    await harness.fixture.whenStable();
     expect(rows()[1].textContent).toContain('Ne staje u paket');
     await save();
     expect(create).not.toHaveBeenCalled();
 
-    rows()[1].querySelector<HTMLInputElement>('.pick')!.click();
+    picks()[1].click();
     await harness.fixture.whenStable();
-    expect(rows()[1].textContent).not.toContain('Ne staje u paket');
     await save();
     expect(create.mock.calls.map(([parcel]) => parcel.name)).toEqual(['Bukova šuma']);
+  });
+
+  it('offers a new account the trial and picks the rest once the email is confirmed', async () => {
+    plan = free;
+    const { harness, root, choose, rows } = await open();
+    await choose(new File(['{}'], 'granice.geojson'));
+    const checked = () => rows().map(row => row.querySelector<HTMLInputElement>('.pick')!.checked);
+    expect(checked()).toEqual([true, false, false]);
+    plan = { ...free, name: 'Čuvar', parcelLimit: null, areaLimit: 50, parcelsLeft: null, areaLeft: 50, source: 'trial' };
+    root.querySelector<HTMLButtonElement>('noro-email-unlock button')!.click();
+    await harness.fixture.whenStable();
+    expect(checked()).toEqual([true, true, false]);
+    expect(root.querySelector('noro-email-unlock')).toBeNull();
   });
 });

@@ -45,6 +45,9 @@
   --noro-progress-fill: var(--noro-action);
   --noro-progress-height: 3px;
   --noro-slider-thumb: .875rem;
+  --noro-imagery-line: var(--noro-ref-gray-0);
+  --noro-imagery-casing: var(--noro-ref-gray-950);
+  --noro-imagery-boundary: var(--noro-ref-green-300);
   --noro-selection: color-mix(in srgb, var(--noro-action) 30%, transparent);
   --noro-table-heading: var(--noro-text-muted);
   --noro-table-row-hover: var(--noro-canvas);

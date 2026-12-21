@@ -6,98 +6,192 @@
   </div>
 </ng-template>
 
-<div class="page noro-stack">
-  @if (!preview.hasValue()) {
-    <header>
-      <h2>Izaberi datoteku sa granicama</h2>
-      <p class="noro-caption">KML, KMZ, GeoJSON ili zipovan shapefile, na primer od geometra. Pre čuvanja možeš da proveriš granice na mapi i izabereš koje parcele želiš da uvezeš.</p>
-    </header>
-    <noro-file-picker label="Datoteka sa granicama" [accept]="formats"
-      [disabled]="preview.isLoading()" [(file)]="file" />
-    @if (preview.isLoading()) {
-      <p role="status">Čitanje datoteke…</p>
-    } @else if (fileError(); as message) {
-      <p class="noro-field-error" role="alert">{{ message }}</p>
+<noro-parcel-map [parcels]="mapped()" [selected]="null" (available)="ready()" (picked)="locate($event)" />
+
+<section class="noro-map-panel" aria-labelledby="import-title">
+  @switch (step()) {
+    @case ('pick') {
+      <h2 #heading id="import-title" tabindex="-1">Uvezi granice iz datoteke</h2>
+      @if (preview.isLoading()) {
+        <div class="noro-inline" role="status">
+          <span class="grow">Čitamo granice…</span>
+          <button type="button" class="noro-button" data-variant="ghost" (click)="restart()">Otkaži</button>
+        </div>
+        <p class="noro-caption">{{ file()?.name }}</p>
+      } @else {
+        @if (fileError(); as message) {
+          <div class="note" role="alert">
+            <noro-icon name="warning" />
+            <div>
+              <p class="noro-field-error">{{ message }}</p>
+              <p class="noro-caption">{{ file()?.name }}</p>
+            </div>
+          </div>
+        }
+        <noro-file-picker [label]="fileError() ? 'Izaberi drugu datoteku' : 'Izaberi datoteku'" [accept]="formats"
+          hint="KML, KMZ, GeoJSON ili shapefile u .zip datoteci. Do 5 MB i 200 granica." [file]="null" (fileChange)="file.set($event)" />
+      }
+      <hr class="noro-separator">
+      <h3>Odakle datoteka?</h3>
+      <p><strong>Od geometra.</strong> Traži KML, ili shapefile zajedno sa .prj datotekom.</p>
+      <p><strong>Iz Google Earth-a.</strong> Nacrtaj poligon, ne putanju, i sačuvaj ga kao KML ili KMZ.</p>
+      <hr class="noro-separator">
+      <a class="noro-button aside" data-variant="ghost" routerLink="/parcels/new">Nacrtaj na mapi</a>
     }
-  } @else {
-    <form [formRoot]="form" class="noro-stack" aria-labelledby="import-title">
+    @case ('single') {
+      @let row = form.rows[0];
+      <div class="noro-inline">
+        <h2 #heading id="import-title" class="grow" tabindex="-1">Kako je zoveš?</h2>
+        <span class="noro-caption area">{{ boundaries()[0].area | hectares }}</span>
+      </div>
+      <form [formRoot]="form" aria-labelledby="import-title">
+        <div class="noro-field">
+          <label for="import-name">Ime parcele</label>
+          <input id="import-name" class="noro-input" autocomplete="off" [formField]="row.name" #name="noroField">
+          <span class="noro-field-error" [id]="name.errorId">{{ name.message() }}</span>
+        </div>
+        <fieldset class="noro-radio-group">
+          <legend>Šta je na njoj?</legend>
+          <div class="noro-segments">
+            @for (type of landTypes; track type.value) {
+              <label><input type="radio" [value]="type.value" [formField]="row.landType"> {{ type.label }}</label>
+            }
+          </div>
+        </fieldset>
+        @if (failures().get(0); as message) { <p class="noro-field-error" role="alert">{{ message }}</p> }
+        <p class="noro-caption">Granica je iz datoteke {{ file()?.name }}.</p>
+        <ng-container [ngTemplateOutlet]="limits" />
+        <ng-container [ngTemplateOutlet]="actions" />
+      </form>
+    }
+    @case ('many') {
       <header>
-        <h2 id="import-title">{{ file()?.name }}</h2>
-        <p class="noro-caption">
-          Granica u datoteci: {{ boundaries().length }}.
-          @if (skipped()) { Preskočeno je tačaka i linija: {{ skipped() }}. }
-          @if (mapped().length) {
-            Otvori skicu za pregled na mapi.
+        <h2 #heading id="import-title" tabindex="-1">{{ file()?.name }}</h2>
+        <p class="noro-caption" role="status">
+          @if (saving() !== null) {
+            Čuvamo parcele: {{ saved().size + 1 }} od {{ saved().size + chosen() }}.
+          } @else if (saved().size) {
+            Sačuvano: {{ saved().size }}, nije sačuvano: {{ failures().size }}. Sačuvane se već prate.
+          } @else if (!usable()) {
+            Nijedna granica iz datoteke ne može da se prati.
           } @else {
-            Nema granica za uvoz. Izaberi drugu datoteku.
+            Granica u datoteci: {{ boundaries().length }}.
+            @if (usable() < boundaries().length) { Može da se prati: {{ usable() }}. }
           }
-          @if (plan.error()) {
-            Preostali kapacitet paketa nije učitan.
-            <button type="button" class="noro-button" data-variant="ghost" (click)="plan.reload()">Pokušaj ponovo</button>
-          } @else {
-            {{ room() }}
-          }
+          @if (skipped() && saving() === null && !saved().size) { Preskočeno tačaka i linija: {{ skipped() }}. }
         </p>
       </header>
-      <ul>
-        @for (row of form.rows; track $index; let index = $index) {
-          @let boundary = boundaries()[index];
-          @let title = row.name().value() || 'Parcela ' + (index + 1);
+      <form [formRoot]="form" aria-labelledby="import-title">
+        <ng-container [ngTemplateOutlet]="limits" />
+        @if (chosen() > 1) {
+          <div class="noro-inline">
+            <span class="grow" aria-hidden="true">Vrsta za sve izabrane</span>
+            <noro-select class="type" label="Vrsta za sve izabrane" labelHidden [options]="landTypes"
+              [value]="commonType()" (valueChange)="setAll($event)" [disabled]="saving() !== null" />
+          </div>
+        }
+        <ul #list>
+          @for (row of form.rows; track $index; let index = $index) {
+            @let boundary = boundaries()[index];
+            @let title = row.name().value() || 'Parcela ' + (index + 1);
+            <li [attr.data-row]="index" [class.active]="active() === index">
+              @if (saved().has(index)) {
+                <noro-icon name="checkedCircle" class="done" />
+              } @else {
+                <label class="noro-check">
+                  <input type="checkbox" class="pick" [formField]="row.selected" [attr.aria-label]="'Prati: ' + title">
+                </label>
+              }
+              @if (boundary.problem === null) {
+                <button class="number" type="button" [attr.aria-pressed]="active() === index"
+                  [attr.aria-label]="'Prikaži na mapi: ' + title" (click)="active() === index ? showAll() : show(index)">{{ index + 1 }}</button>
+              } @else {
+                <span class="number">{{ index + 1 }}</span>
+              }
+              @if (boundary.problem !== null || saved().has(index)) {
+                <span class="title">{{ title }}</span>
+              } @else {
+                <input class="noro-input" autocomplete="off" [formField]="row.name" #name="noroField" [attr.aria-label]="'Ime parcele ' + (index + 1)">
+                <noro-select class="type" [label]="'Vrsta zemljišta: ' + title" labelHidden [options]="landTypes" [formField]="row.landType" />
+                @if (name.message()) { <span class="message noro-field-error" [id]="name.errorId">{{ name.message() }}</span> }
+              }
+              @if (boundary.problem === null) { <span class="area">{{ boundary.area | hectares }}</span> }
+              @if (saved().has(index)) {
+                <span class="message noro-caption visually-hidden">Sačuvano</span>
+              } @else if (boundary.problem) {
+                <span class="message noro-caption">{{ boundary.problem }}</span>
+              } @else if (failures().get(index); as message) {
+                <span class="message noro-field-error">{{ message }}</span>
+              } @else if (overPlan().has(index)) {
+                <span class="message noro-field-error">Ne staje u paket.</span>
+              }
+            </li>
+          }
+        </ul>
+        <ng-container [ngTemplateOutlet]="actions" />
+      </form>
+    }
+    @case ('done') {
+      <div class="note">
+        <noro-icon name="satellite" class="done" />
+        <div>
+          <h2 #heading id="import-title" tabindex="-1">Pregledamo tvoje parcele</h2>
+          <p>Preuzimamo satelitske snimke iz prethodnih godina. Ne moraš da čekaš, pregled se nastavlja sam.</p>
+        </div>
+      </div>
+      <ul class="created">
+        @for (parcel of created(); track parcel.id) {
           <li>
-            <label class="noro-check">
-              <input type="checkbox" class="pick" [formField]="row.selected" [attr.aria-label]="'Sačuvaj ' + title">
-            </label>
-            <button class="sketch" type="button" [disabled]="!!boundary.problem" aria-haspopup="dialog"
-              [attr.aria-label]="'Prikaži na mapi: ' + title" (click)="inspecting.set(index); panel.showModal()">
-              <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="boundary.outline" /></svg>
-            </button>
-            <div class="noro-field name">
-              <label [for]="'import-name-' + index">Ime parcele</label>
-              <input [id]="'import-name-' + index" class="noro-input" [formField]="row.name" #name="noroField">
-              <span class="noro-field-error" [id]="name.errorId">{{ name.message() }}</span>
-            </div>
-            <noro-select class="type" label="Vrsta zemljišta" [options]="landTypes" [formField]="row.landType" />
-            <span class="area">@if (!boundary.problem) { {{ boundary.area | hectares }} }</span>
-            @if (saved().has(index)) {
-              <span class="note noro-badge" data-tone="success">Sačuvano</span>
-            } @else if (boundary.problem) {
-              <span class="note noro-field-error">{{ boundary.problem }}</span>
-            } @else if (failures().get(index); as message) {
-              <span class="note noro-field-error" role="alert">{{ message }}</span>
-            } @else if (overPlan().has(index)) {
-              <span class="note noro-field-error">Ne staje u paket</span>
-            }
+            <a class="noro-list-item" routerLink="/parcels" [queryParams]="{ id: parcel.id }">
+              <span class="grow">{{ parcel.name }}</span>
+              <span class="area">{{ parcel.area | hectares }}</span>
+              <noro-icon name="next" />
+            </a>
           </li>
         }
       </ul>
-      @if (overPlan().size) {
-        <p class="noro-field-error" role="status" id="import-over-plan">
-          Izabrane parcele ne staju u paket. Isključi one označene sa „Ne staje u paket”.
-        </p>
-      }
-      <div class="actions noro-inline">
-        @if (mapped().length) {
-          <button class="noro-button" data-variant="primary" type="submit"
-            [attr.aria-disabled]="form().submitting() || !chosen() || overPlan().size > 0"
-            [attr.aria-describedby]="overPlan().size ? 'import-over-plan' : null">
-            {{ form().submitting() ? 'Čuvanje…' : chosen() === 1 ? 'Sačuvaj 1 parcelu' : 'Sačuvaj parcele: ' + chosen() }}
-          </button>
-        }
-        <button class="noro-button" data-variant="ghost" type="button" [disabled]="form().submitting()"
-          (click)="restart()">Druga datoteka</button>
-      </div>
-    </form>
+      <noro-email-reminder />
+    }
   }
-</div>
+</section>
 
-<dialog #panel class="noro-dialog" closedby="any" aria-labelledby="map-title" (close)="inspecting.set(null)">
-  <div class="noro-inline">
-    <h2 id="map-title" aria-live="polite">{{ current()?.name }}</h2>
-    @if (current(); as view) { <span class="area">{{ view.area | hectares }}</span> }
-    <button class="noro-button" type="button" data-variant="ghost" data-icon-only
-      aria-label="Zatvori pregled" (click)="panel.close()"><noro-icon name="close" /></button>
-  </div>
-  @if (current(); as view) {
-    <noro-parcel-map [parcels]="mapped()" [selected]="view.parcel" (picked)="pick($event)" />
+<ng-template #limits>
+  @if (limited()) {
+    <div class="limit" role="status">
+      <p>{{ room() }}</p>
+      @if (unverified()) {
+        <p>Kad potvrdiš email, dobijaš 30 dana paketa Čuvar, za parcele do 50 ha ukupno.</p>
+        <noro-email-unlock (verified)="unlocked()" />
+      } @else {
+        <a class="noro-button" routerLink="/account/plan">Pogledaj pakete</a>
+      }
+      <p class="noro-caption">Datoteku ne čuvamo. Ostale parcele možeš kasnije da uvezeš iz iste datoteke.</p>
+    </div>
   }
-</dialog>
+</ng-template>
+
+<ng-template #actions>
+  @if (otherLand()) {
+    <p class="noro-caption" role="status">Upozorenja su proverena na šumi. Na drugom zemljištu žetva ili košenje mogu da izgledaju kao promena.</p>
+  }
+  @if (step() === 'many' && usable()) {
+    <p class="noro-caption">
+      @if (chosen()) { Izabrano je {{ chosenArea() | hectares }}. } @else { Nijedna parcela nije izabrana. }
+      @if (plan.error()) {
+        Preostali kapacitet paketa nije učitan.
+        <button type="button" class="noro-button" data-variant="ghost" (click)="plan.reload()">Pokušaj ponovo</button>
+      } @else if (!limited()) { {{ room() }} }
+    </p>
+  }
+  <div class="actions">
+    @if (saved().size) {
+      <a class="noro-button" data-variant="ghost" routerLink="/parcels">Idi na parcele</a>
+    } @else {
+      <button class="noro-button" data-variant="ghost" type="button" [disabled]="form().submitting()" (click)="restart()">Druga datoteka</button>
+    }
+    @if (usable()) {
+      <button class="noro-button" data-variant="primary" type="submit"
+        [attr.aria-disabled]="form().submitting() || !chosen() || overPlan().size > 0">{{ form().submitting() ? 'Čuvanje…' : action() }}</button>
+    }
+  </div>
+</ng-template>

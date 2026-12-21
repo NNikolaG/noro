@@ -27,6 +27,7 @@ type Backdrop = 'sketch' | 'streets' | 'satellite';
 @Component({
   selector: 'noro-parcel-map',
   imports: [Icon, ChangeControl, Tooltip],
+  host: { '[attr.data-backdrop]': 'backdrop()' },
   templateUrl: './parcel-map.html',
   styleUrl: './parcel-map.scss',
 })
@@ -69,7 +70,8 @@ export class ParcelMap {
   private readonly destroyRef = inject(DestroyRef);
   private map?: LibreMap;
   private rem = 16;
-  private framing: 'all' | 'selected' | 'manual' = 'selected';
+  private framing: 'all' | 'selected' | 'shown' | 'manual' = 'selected';
+  private shown: Point[] = [];
   protected readonly ready = signal(false);
   protected readonly failed = signal(false);
   protected readonly boundaries = signal(true);
@@ -81,6 +83,23 @@ export class ParcelMap {
   private failures = 0;
   protected readonly offline = signal(false);
   protected readonly scale = signal({ width: 0, text: '' });
+  /** Brojevi granica; stoje uz spisak pored mape, pa ih tastatura ne obilazi dvaput. */
+  protected readonly marks = computed(() => {
+    this.revision();
+    const map = this.map;
+    if (!map || !this.ready() || !this.boundaries()) return [];
+    const { clientWidth: width, clientHeight: height } = map.getContainer();
+    const marks: { id: string; text: string; muted: boolean; x: number; y: number }[] = [];
+    for (const { id, mark, muted, center } of this.parcels()) {
+      if (!mark) continue;
+      const { x, y } = map.project(center);
+      if (x < 0 || y < 0 || x > width || y > height) continue;
+      // Na velikoj visini se brojevi preklapaju; ostaje prvi, a ostali se vide kad se mapa uveća.
+      if (marks.some(other => Math.hypot(other.x - x, other.y - y) < 1.5 * this.rem)) continue;
+      marks.push({ id, text: mark, muted: muted === true, x, y });
+    }
+    return marks;
+  });
   protected readonly labels = computed(() => {
     this.revision();
     const map = this.map;
@@ -92,7 +111,7 @@ export class ParcelMap {
     // Izbor ima prednost, pa se susedni nazivi koji bi ga prekrili izostavljaju.
     for (const parcel of selected ? [selected, ...this.parcels()] : this.parcels()) {
       const name = parcel.name ?? parcel.place;
-      if (!name) continue;
+      if (!name || parcel.mark) continue;
       const { x, y } = map.project(parcel.center);
       if (x < 0 || y < 0 || x > width || y > height - 3 * rem) continue;
       const left = Math.min(width - 4 * rem, Math.max(4 * rem, x));
@@ -141,12 +160,13 @@ export class ParcelMap {
       // Dvoklik bi uz dve tačke i uvećao mapu.
       if (drawing) map.doubleClickZoom.disable();
       else map.doubleClickZoom.enable();
-      for (const id of ['land', 'edges', 'halo', 'active', 'pins', 'focus']) this.visible(id, this.boundaries());
+      for (const id of ['land', 'edges', 'muted', 'halo', 'active', 'pins', 'focus']) this.visible(id, this.boundaries());
       for (const id of ['change', 'hatch', 'rim']) this.visible(id, this.changes());
       const backdrop = this.backdrop();
       this.visible('streets', backdrop === 'streets');
       if (this.imagery) this.visible('satellite', backdrop === 'satellite');
       this.visible('grid', backdrop === 'sketch');
+      this.colors();
     });
   }
 
@@ -187,7 +207,10 @@ export class ParcelMap {
         if (event.originalEvent) this.framing = 'manual';
       });
       map.on('resize', () => {
-        if (this.ready() && this.framing !== 'manual') this.fit(this.framing === 'all');
+        this.applyInset(map);
+        if (!this.ready() || this.framing === 'manual') return;
+        if (this.framing === 'shown') this.frame([{ boundary: this.shown }]);
+        else this.fit(this.framing === 'all');
       });
       map.on('moveend', () => {
         this.failures = 0;
@@ -215,6 +238,7 @@ export class ParcelMap {
         if (id === this.selected()?.id) this.fit(false);
         this.picked.emit(id);
       });
+      this.applyInset(map);
       map.once('load', () => {
         this.colors();
         this.updateGrid(map);
@@ -237,6 +261,13 @@ export class ParcelMap {
     }
   }
 
+  /** Panel preko leve strane mape (`--noro-map-inset`, u rem) ne sme da zakloni kadriranu granicu. */
+  private applyInset(map: LibreMap) {
+    const inset = Number(getComputedStyle(this.container().nativeElement).getPropertyValue('--noro-map-inset')) || 0;
+    const left = inset * this.rem;
+    if (map.getPadding().left !== left) map.setPadding({ left, top: 0, right: 0, bottom: 0 });
+  }
+
   /** Tačka u sredini mape: dugme na telefonu i Enter na tastaturi. */
   placeCenter() {
     const center = this.map?.getCenter();
@@ -245,7 +276,8 @@ export class ParcelMap {
 
   /** Kadrira zadatu granicu, npr. kad se korisnik vrati na započeto crtanje. */
   show(boundary: Point[]) {
-    this.framing = 'manual';
+    this.framing = boundary.length > 1 ? 'shown' : 'manual';
+    this.shown = boundary;
     if (boundary.length > 1) this.frame([{ boundary }]);
     else if (boundary.length) this.map?.jumpTo({ center: boundary[0], zoom: 16 });
   }
@@ -316,12 +348,16 @@ export class ParcelMap {
     const container = this.container().nativeElement;
     const map = this.map;
     if (!map) return;
+    // Satelitska slika je tamna i u svetloj temi, pa granica tada ima svoje boje.
+    const imagery = this.backdrop() === 'satellite';
+    const line = imagery ? 'imagery-boundary' : 'action';
+    const halo = imagery ? 'imagery-casing' : 'surface';
     for (const [layer, property, token] of [
-      ['halo', 'line-color', 'surface'], ['rim', 'line-color', 'warning'],
+      ['halo', 'line-color', halo], ['casing', 'line-color', 'imagery-casing'], ['rim', 'line-color', 'warning'],
       ['focus', 'circle-color', 'action'], ['focus', 'circle-stroke-color', 'surface'],
       ['base', 'background-color', 'canvas'], ['grid', 'line-color', 'outline'],
-      ['land', 'fill-color', 'action'], ['edges', 'line-color', 'action'],
-      ['active', 'line-color', 'action'], ['change', 'fill-color', 'warning'],
+      ['land', 'fill-color', line], ['edges', 'line-color', line], ['muted', 'line-color', line],
+      ['active', 'line-color', line], ['change', 'fill-color', 'warning'],
       ['pins', 'circle-color', 'action'], ['pins', 'circle-stroke-color', 'surface'],
     ] as const) {
       container.style.color = 'var(--noro-' + token + ')';
@@ -347,8 +383,12 @@ export class ParcelMap {
     container.style.removeProperty('color');
     const scheme = getComputedStyle(container).colorScheme;
     const dark = scheme === 'dark' || (scheme === 'light dark' && matchMedia('(prefers-color-scheme: dark)').matches);
-    map.setPaintProperty('streets', 'raster-brightness-max', dark ? 0.55 : 1);
-    map.setPaintProperty('streets', 'raster-saturation', dark ? -0.5 : 0);
+    // Dok se traži mesto ili crta, šuma, njiva i put moraju da se razlikuju i u tamnoj temi.
+    const legible = this.locating() || this.draft() !== null;
+    // Svetla linija na svetloj podlozi traži taman obrub.
+    this.visible('casing', this.boundaries() && (imagery || (dark && legible && this.backdrop() === 'streets')));
+    map.setPaintProperty('streets', 'raster-brightness-max', !dark ? 1 : legible ? 0.85 : 0.55);
+    map.setPaintProperty('streets', 'raster-saturation', !dark || legible ? 0 : -0.5);
   }
 
   protected pickLabel(id: string) {
@@ -378,7 +418,10 @@ export class ParcelMap {
   private frame(shapes: readonly Pick<MapParcel, 'boundary'>[]) {
     const { clientWidth: width, clientHeight: height } = this.container().nativeElement;
     if (!width || !height) return;
-    const side = Math.min(76, Math.round(width * 0.21));
+    // Panel može da promeni širinu između koraka.
+    if (this.map) this.applyInset(this.map);
+    const free = width - (this.map?.getPadding().left ?? 0);
+    const side = Math.min(76, Math.round(free * 0.21));
     const top = Math.min(76, Math.round(height * 0.25));
     // Ostavimo prostor za komandu promene i kada se pojavi tek posle promene datuma.
     const clearance = (width < 35 * this.rem ? 6 : 4.5) * this.rem;

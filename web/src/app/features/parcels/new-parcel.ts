@@ -1,10 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
 import { form, FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { Auth } from '../../core/auth/auth';
-import { AuthApi } from '../../core/auth/auth-api';
 import { overflow } from '../../core/billing/plan-api';
 import { PlanStore } from '../../core/billing/plan-store';
 import { ApiError } from '../../core/http/problem';
@@ -20,6 +20,7 @@ import { Icon } from '../../ui/icon';
 import type { MapParcel, Point } from '../../ui/parcel-map/map-data';
 import { type MapView, ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { BoundaryDraft } from './boundary';
+import { EmailUnlock } from './email-unlock';
 import { PlaceFinder } from './place-finder';
 
 type Step = 'place' | 'draw' | 'details';
@@ -40,14 +41,15 @@ const defaultNames: readonly string[] = Object.values(landTypes);
 @Component({
   selector: 'noro-new-parcel',
   imports: [
-    FieldFeedback, FormField, FormRoot, HectaresPipe, Icon, PageToolbarContent, ParcelMap, PlaceFinder, RouterLink,
+    EmailUnlock, FieldFeedback, FormField, FormRoot, HectaresPipe, Icon, NgTemplateOutlet, PageToolbarContent, ParcelMap,
+    PlaceFinder, RouterLink,
   ],
   templateUrl: './new-parcel.html',
   styleUrl: './new-parcel.scss',
+  host: { class: 'noro-map-screen' },
 })
 export class NewParcel {
   private readonly auth = inject(Auth);
-  private readonly authApi = inject(AuthApi);
   private readonly store = inject(ParcelsStore);
   private readonly router = inject(Router);
   private readonly notices = inject(Notices);
@@ -100,7 +102,6 @@ export class NewParcel {
   });
 
   protected readonly plan = inject(PlanStore).status;
-  protected readonly checking = signal(false);
   /** Zašto parcela ne staje u paket; API proverava isto pri čuvanju. */
   protected readonly overPlan = computed(() => {
     const area = this.area();
@@ -166,29 +167,6 @@ export class NewParcel {
 
   protected finish() {
     if (this.draft.result()) this.step.set('details');
-  }
-
-  /** Posle klika na link iz emaila u drugom tabu ili na drugom uređaju. */
-  protected async confirmed() {
-    if (this.checking()) return;
-    this.checking.set(true);
-    try {
-      const user = await this.auth.reload();
-      if (user?.email_verified) this.plan.reload();
-      else this.notices.error('Email još nije potvrđen. Otvori link iz poruke koju smo ti poslali.');
-    } catch {
-      // Grešku prikazuje problemInterceptor.
-    } finally {
-      this.checking.set(false);
-    }
-  }
-
-  protected async resend() {
-    if (this.checking()) return;
-    this.checking.set(true);
-    // Ishod prikazuje problemInterceptor.
-    await firstValueFrom(this.authApi.resendEmailVerification()).catch(() => undefined);
-    this.checking.set(false);
   }
 
   private async save() {

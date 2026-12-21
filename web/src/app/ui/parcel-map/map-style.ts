@@ -8,6 +8,8 @@ export function mapStyle(
   const id = selected?.id ?? '';
   return {
     version: 8,
+    // Boje se postavljaju tek kad je mapa učitana; bez ovoga se pretapaju iz crne.
+    transition: { duration: 0, delay: 0 },
     sources: {
       grid: { type: 'geojson', data: grid(center) },
       land: { type: 'geojson', data: mapData(parcels) },
@@ -32,7 +34,7 @@ export function mapStyle(
       { id: 'streets', type: 'raster', source: 'streets', layout: { visibility: 'none' } },
       {
         id: 'land', type: 'fill', source: 'land', filter: ['==', 'kind', 'parcel'],
-        paint: { 'fill-opacity': 0.16 },
+        paint: { 'fill-opacity': ['case', ['==', ['get', 'muted'], true], 0.03, 0.16] },
       },
       {
         id: 'change', type: 'fill', source: 'land', filter: ['==', 'kind', 'change'],
@@ -47,8 +49,16 @@ export function mapStyle(
         paint: { 'line-width': 1.5 },
       },
       {
-        id: 'edges', type: 'line', source: 'land', filter: ['==', 'kind', 'parcel'],
-        paint: { 'line-width': 1.25 },
+        id: 'casing', type: 'line', source: 'land', filter: ['==', 'kind', 'parcel'],
+        paint: { 'line-width': 4, 'line-opacity': 0.65 }, layout: { visibility: 'none' },
+      },
+      {
+        id: 'edges', type: 'line', source: 'land', filter: ['all', ['==', 'kind', 'parcel'], ['!=', 'muted', true]],
+        paint: { 'line-width': 1.75 },
+      },
+      {
+        id: 'muted', type: 'line', source: 'land', filter: ['all', ['==', 'kind', 'parcel'], ['==', 'muted', true]],
+        paint: { 'line-width': 1.75, 'line-dasharray': [3, 2.5] },
       },
       {
         id: 'halo', type: 'line', source: 'land', filter: ['all', ['==', 'kind', 'parcel'], ['==', 'id', id]],

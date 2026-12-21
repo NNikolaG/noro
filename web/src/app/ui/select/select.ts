@@ -1,7 +1,7 @@
 import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox';
 import { Listbox, Option } from '@angular/aria/listbox';
 import { CdkConnectedOverlay } from '@angular/cdk/overlay';
-import { afterRenderEffect, Component, computed, input, model, output, signal, viewChild } from '@angular/core';
+import { afterRenderEffect, booleanAttribute, Component, computed, input, model, output, signal, viewChild } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 
 import { Icon } from '../icon';
@@ -21,6 +21,8 @@ export class Select implements FormValueControl<string> {
   private static nextId = 0;
 
   readonly label = input.required<string>();
+  /** Naziv ostaje samo za čitač ekrana, npr. u redu spiska gde ga određuje kolona. */
+  readonly labelHidden = input(false, { transform: booleanAttribute });
   readonly options = input.required<readonly SelectOption[]>();
   readonly value = model('');
   readonly disabled = input(false);

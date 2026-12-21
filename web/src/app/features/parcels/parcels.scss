@@ -48,6 +48,17 @@ noro-collection-status { grid-row: 1; }
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* Na uskom ekranu ishod prvog pregleda stoji ispod mape i otvara detalje. */
+.review {
+  padding: var(--noro-gap-inline) var(--noro-gap-stack);
+  border-block-start: 1px solid var(--noro-hairline);
+  border-radius: 0;
+  font: var(--noro-control);
+  noro-icon:first-child { color: var(--noro-action); }
+  span { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+  noro-icon:last-child { color: var(--noro-metadata); }
+  &:focus-visible { outline-offset: calc(-1 * var(--noro-focus-width)); }
+}
 a { text-decoration: none; }
 .details { padding: var(--noro-gap-stack); font: var(--noro-label); }
 dl { margin: 0; gap: var(--noro-gap-inline); }

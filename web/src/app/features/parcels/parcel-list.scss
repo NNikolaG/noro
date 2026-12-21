@@ -72,4 +72,11 @@ nav .noro-list-item {
     font-variant-numeric: tabular-nums;
   }
 }
-.import { margin: var(--noro-gap-inline); }
+.add {
+  display: grid;
+  margin-block-start: var(--noro-gap-inline);
+  padding: var(--noro-gap-inline);
+  border-block-start: 1px solid var(--noro-hairline);
+  .noro-list-item { color: var(--noro-text-muted); }
+  @media (hover: hover) and (pointer: fine) { .noro-list-item:hover { color: var(--noro-text); } }
+}

@@ -7,8 +7,14 @@ import type { AlertFeedback, EarlierChange, Parcel, ParcelCheck } from '../../co
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import { formatDay } from '../../ui/day';
 import { HectaresPipe } from '../../ui/hectares';
+import { Icon, type IconName } from '../../ui/icon';
 import { SatelliteSource } from '../../ui/satellite-source';
 import { type CheckState, checkTitles } from './check-state';
+
+const checkIcons: Readonly<Record<CheckState, IconName>> = {
+  paused: 'pause', waiting: 'satellite', late: 'pending', outdated: 'pending', insufficient: 'info',
+  earlier: 'warning', clear: 'checkedCircle', reviewed: 'checkedCircle',
+};
 
 function imagesWord(count: number) {
   const last = count % 10;
@@ -19,25 +25,9 @@ function imagesWord(count: number) {
 /** Prvi pregled parcele: šta je pregledano, šta je nađeno i kad se javljamo. */
 @Component({
   selector: 'noro-parcel-check',
-  imports: [EmailReminder, HectaresPipe, SatelliteSource],
+  imports: [EmailReminder, HectaresPipe, Icon, SatelliteSource],
   template: `
-    <h2 id="check-title">{{ titles[state()] }}</h2>
-    @switch (state()) {
-      @case ('waiting') {
-        <p>Preuzimamo satelitske snimke iz prethodnih godina. Ne moraš da čekaš{{ emails() ? ', javićemo ti emailom.' : ', rezultat će biti ovde.' }}</p>
-      }
-      @case ('late') { <p>Parcela je sačuvana i pregled se nastavlja sam.{{ emails() ? ' Javićemo ti emailom.' : '' }}</p> }
-      @case ('paused') { <p>Praćenje je pauzirano. Nastavi praćenje da bismo pregledali parcelu.</p> }
-      @case ('outdated') { <p>Granica je izmenjena posle poslednjeg pregleda, pa raniji rezultat za nju ne važi.</p> }
-      @case ('insufficient') {
-        <p>Pregled je završen, ali nema dovoljno upotrebljivih snimaka za poređenje sa prethodnim godinama. Oblaci često zaklone parcelu.</p>
-      }
-      @default {
-        <p>
-          {{ summary() }} Ne vidimo pojedinačna stabla ni male proredne seče.
-        </p>
-      }
-    }
+    <h2 id="check-title"><noro-icon [name]="icons[state()]" [attr.data-state]="state()" /><span>{{ titles[state()] }}</span></h2>
     @if (state() === 'earlier') {
       @for (change of check().earlier; track change.id) {
         <fieldset class="noro-radio-group" [disabled]="saving() === change.id">
@@ -61,6 +51,22 @@ function imagesWord(count: number) {
         <p class="noro-caption">Pravila su proverena na šumi. Na drugom zemljištu žetva ili košenje mogu da izgledaju kao promena.</p>
       }
     }
+    @switch (state()) {
+      @case ('waiting') {
+        <p>Preuzimamo satelitske snimke iz prethodnih godina. Ne moraš da čekaš{{ emails() ? ', javićemo ti emailom.' : ', rezultat će biti ovde.' }}</p>
+      }
+      @case ('late') { <p>Parcela je sačuvana i pregled se nastavlja sam.{{ emails() ? ' Javićemo ti emailom.' : '' }}</p> }
+      @case ('paused') { <p>Praćenje je pauzirano. Nastavi praćenje da bismo pregledali parcelu.</p> }
+      @case ('outdated') { <p>Granica je izmenjena posle poslednjeg pregleda, pa raniji rezultat za nju ne važi.</p> }
+      @case ('insufficient') {
+        <p>Pregled je završen, ali nema dovoljno upotrebljivih snimaka za poređenje sa prethodnim godinama. Oblaci često zaklone parcelu.</p>
+      }
+      @default {
+        <p>
+          {{ summary() }} Ne vidimo pojedinačna stabla ni male proredne seče.
+        </p>
+      }
+    }
     @if (parcel().pausedBy === null) {
       <dl>
         @if (plan.current(); as item) {
@@ -77,7 +83,12 @@ function imagesWord(count: number) {
   `,
   styles: `
     :host { display: grid; gap: var(--noro-gap-inline); font: var(--noro-label); overflow-wrap: anywhere; }
-    h2 { margin: 0; font: var(--noro-panel-title); }
+    /* Pitanje vlasniku je najvažnije na kartici, pa nije tiho kao ostali nazivi grupa. */
+    legend { color: var(--noro-text); font: var(--noro-control); margin-block-end: var(--noro-gap-inline); }
+    h2 { display: flex; align-items: flex-start; gap: var(--noro-gap-inline); margin: 0; font: var(--noro-panel-title); }
+    h2 noro-icon { flex: none; margin-block-start: .125rem; color: var(--noro-metadata); }
+    h2 noro-icon:is([data-state=waiting], [data-state=clear], [data-state=reviewed]) { color: var(--noro-action); }
+    h2 noro-icon[data-state=earlier] { color: var(--noro-warning); }
     p, dl, dd { margin: 0; }
     dt { color: var(--noro-metadata); }
     dd + dt { margin-block-start: var(--noro-gap-inline); }
@@ -95,6 +106,7 @@ export class ParcelCheckCard {
   /** Odgovor je sačuvan; roditelj drži pregled parcele. */
   readonly answered = output<EarlierChange>();
   protected readonly titles = checkTitles;
+  protected readonly icons = checkIcons;
   protected readonly answers: readonly { value: AlertFeedback; label: string }[] = [
     { value: 'own_activity', label: 'Moja seča' },
     { value: 'confirmed', label: 'Nisam znao' },
