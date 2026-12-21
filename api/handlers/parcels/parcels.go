@@ -111,9 +111,13 @@ func Update(r *web.Request) *web.Response {
 		values["monitoring_status"] = status
 		values["monitoring_paused_by"] = map[string]any{"paused": "user", "active": nil}[status]
 	}
+	boundaryAt, wasActive := p.GeometryUpdatedAt, p.MonitoringStatus == "active"
 	p, err = parcels.Update(r, p, values)
 	if err != nil {
 		return web.Fail(err)
+	}
+	if !p.GeometryUpdatedAt.Equal(boundaryAt) || !wasActive {
+		jobs.StartMonitoring(r, p.UserID, p.ID)
 	}
 
 	return web.JSON(parcels.NewView(*p))

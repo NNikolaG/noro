@@ -55,7 +55,8 @@ func DispatchMonitoring(ctx context.Context) error {
 	return dispatch(ctx, nil)
 }
 
-// StartMonitoring stavlja novu parcelu u red odmah, da vlasnik ne čeka raspored. Najviše tri
+// StartMonitoring stavlja parcelu u red odmah, da vlasnik ne čeka raspored: novu, sa novom
+// granicom ili nastavljenu, ako joj je merenje dospelo. Najviše tri
 // puta na sat po nalogu, jer svaki prvi pregled troši kvotu izvora; ostale parcele uzima
 // raspored. Greška se samo beleži: parcela je sačuvana, a raspored je svakako uzima.
 func StartMonitoring(ctx context.Context, userID, parcelID int64) {

@@ -134,7 +134,7 @@ func Update(ctx context.Context, p *models.Parcel, values db.Values) (*models.Pa
 	if g, ok := values["geometry"].(geo.MultiPolygon); ok && !reflect.DeepEqual(g, p.Geometry) {
 		values["geometry_updated_at"] = date.Now(ctx)
 	}
-	areaBefore, wasActive := p.AreaHa, p.MonitoringStatus == "active"
+	areaBefore, wasActive, boundaryAt := p.AreaHa, p.MonitoringStatus == "active", p.GeometryUpdatedAt
 
 	return db.TransactionValue(ctx, func(ctx context.Context) (*models.Parcel, error) {
 		if err := billing.Lock(ctx, p.UserID); err != nil {
@@ -144,6 +144,10 @@ func Update(ctx context.Context, p *models.Parcel, values db.Values) (*models.Pa
 			return nil, err
 		}
 		saved, err := reload(ctx, p.ID)
+		if err == nil && !saved.GeometryUpdatedAt.Equal(boundaryAt) {
+			// Merenja su za staru granicu: nova je na redu odmah, a ne po isteku intervala.
+			_, err = db.Exec(ctx, "update parcels set observations_queued_at = null where id = ?", p.ID)
+		}
 		if err != nil || saved.MonitoringStatus != "active" || (wasActive && saved.AreaHa <= areaBefore) {
 			return saved, err
 		}

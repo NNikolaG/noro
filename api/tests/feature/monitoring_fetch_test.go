@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/httpclienttest"
 	"go.laravel.com/queuetest"
 
+	"app/alerts"
 	"app/jobs"
 	"app/observations"
 	"app/services"
@@ -245,6 +246,65 @@ func TestANewParcelIsCheckedRightAway(t *testing.T) {
 	}
 	if n := len(queued.Pushed[jobs.MonitorParcel]()); n != 5 {
 		t.Errorf("raspored uzima samo dve koje su čekale, ukupno 5, a stavljeno ih je %d", n)
+	}
+}
+
+// Nova granica ne čeka redovan termin, a izmena imena ne pokreće ništa. Merenja stare granice
+// se ne ocenjuju kao da su za novu.
+func TestANewBoundaryIsCheckedRightAway(t *testing.T) {
+	client := tests.New(t)
+	queued := queuetest.New(client, queuetest.Only(jobs.MonitorParcel{}))
+	as := owner(client, "granica@example.com")
+	ctx := client.Context()
+	monitoring := &services.From(ctx).Monitoring
+	monitoring.Enabled = true
+	monitoring.Source = &recordingSource{from: map[string]string{}}
+	parcel := createParcel(t, as, "Bukva", rectangle(19.84, 45.15, 0.005, 0.003))
+	jobsNow := func() int { return len(queued.Pushed[jobs.MonitorParcel]()) }
+	checkedAt := func() *time.Time {
+		t.Helper()
+		type body struct {
+			CheckedAt *time.Time `json:"checked_at"`
+		}
+		return as.GetJSON("/v1/parcels/" + parcel.ID + "/check").AssertOK().JSON[body]().CheckedAt
+	}
+	job := queued.Pushed[jobs.MonitorParcel]()[0].Job
+	if err := job.Handle(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// U testu je now() isto do kraja, pa se prvi pregled pomera unazad.
+	if _, err := db.Exec(ctx, "update parcel_checks set updated_at = updated_at - interval '1 hour'"); err != nil {
+		t.Fatal(err)
+	}
+	first := checkedAt()
+	if first == nil {
+		t.Fatal("prvi pregled je završen")
+	}
+
+	as.PatchJSON("/v1/parcels/"+parcel.ID, map[string]any{"name": "Stara bukva"}).AssertOK()
+	if jobsNow() != 1 {
+		t.Errorf("novo ime ne pokreće pregled")
+	}
+	as.PatchJSON("/v1/parcels/"+parcel.ID, map[string]any{"geometry": rectangle(19.84, 45.15, 0.004, 0.003)}).AssertOK()
+	if jobsNow() != 2 {
+		t.Fatalf("nova granica ide u red odmah, a poslova je %d", jobsNow())
+	}
+
+	id, err := db.SelectOne[int64](ctx, "select id from parcels")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := alerts.Evaluate(ctx, "http://web.test", id); err != nil {
+		t.Fatal(err)
+	}
+	if !checkedAt().Equal(*first) {
+		t.Error("merenja stare granice nisu pregled nove")
+	}
+	if err := job.Handle(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if !checkedAt().After(*first) {
+		t.Error("posle novih merenja pregled važi za novu granicu")
 	}
 }
 
