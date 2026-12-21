@@ -126,6 +126,39 @@ func LinkProduct(ctx context.Context, source, planCode, productID string) error 
 	return nil
 }
 
+// TrialOffer je probni period koji nalog dobija kad potvrdi email; nil kad ga je već dobio.
+type TrialOffer struct {
+	Plan   PlanRef `json:"plan"`
+	Days   int     `json:"days"`
+	Limits Limits  `json:"limits"`
+}
+
+// TrialOfferFor čita ponudu iz paketa koji nudi probni period (plans.trial_days).
+func TrialOfferFor(ctx context.Context, user *models.User) (*TrialOffer, error) {
+	if user.EmailVerifiedAt != nil {
+		return nil, nil
+	}
+	type offer struct {
+		Code       string
+		Name       string
+		TrialDays  int
+		MaxParcels *int
+		MaxAreaHa  *float64
+	}
+	o, err := db.SelectOne[offer](ctx, `
+		select code, name, trial_days, max_parcels, max_area_ha::float8 as max_area_ha from plans
+		where trial_days is not null and not exists (select 1 from subscriptions where user_id = ? and source = 'trial')
+		order by rank desc limit 1`, user.ID)
+	if db.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	return &TrialOffer{Plan: PlanRef{Code: o.Code, Name: o.Name}, Days: o.TrialDays, Limits: Limits{Parcels: o.MaxParcels, AreaHa: o.MaxAreaHa}}, nil
+}
+
 // StartTrial daje probni period paketa koji ga nudi (plans.trial_days), jednom po nalogu.
 // Bez takvog paketa ne radi ništa.
 func StartTrial(ctx context.Context, user *models.User) error {
@@ -303,6 +336,8 @@ type View struct {
 	EndsAt     *time.Time `json:"ends_at"`
 	Source     *string    `json:"source"`
 	Renews     bool       `json:"renews"`
+	// TrialOffer: šta nalog dobija kad potvrdi email; samo u getMyPlan, i samo kad ponuda postoji.
+	TrialOffer *TrialOffer `json:"trial_offer,omitempty"`
 }
 
 type PlanRef struct {

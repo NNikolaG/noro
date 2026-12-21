@@ -9,10 +9,19 @@ import (
 
 // Show: paket korisnika, ograničenja i potrošnja (ugovor: getMyPlan).
 func Show(r *web.Request) *web.Response {
-	s, err := billing.StatusOf(r, r.User[models.User]().ID)
+	user := r.User[models.User]()
+	s, err := billing.StatusOf(r, user.ID)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return web.JSON(billing.NewView(s))
+	offer, err := billing.TrialOfferFor(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	v := billing.NewView(s)
+	v.TrialOffer = offer
+
+	return web.JSON(v)
 }

@@ -924,6 +924,14 @@ paths:
                 ends_at: null
                 source: null
                 renews: false
+                trial_offer:
+                  plan:
+                    code: cuvar
+                    name: Čuvar
+                  days: 30
+                  limits:
+                    parcels: null
+                    area_ha: 50
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -1848,6 +1856,35 @@ components:
           description: |
             Da li se pretplata sama obnavlja na kraju perioda (`ends_at`). `false` za besplatan
             paket, probni period, dodeljen paket i pretplatu otkazanu do kraja perioda.
+        trial_offer:
+          type: object
+          description: |
+            Samo u `getMyPlan`: probni period koji nalog dobija kad potvrdi email. Polja nema kad
+            je email već potvrđen, kad je probni period već dat ili ga nijedan paket ne nudi.
+            Uslove probe klijent ne piše u kod.
+          required: [plan, days, limits]
+          properties:
+            plan:
+              type: object
+              required: [code, name]
+              properties:
+                code:
+                  type: string
+                name:
+                  type: string
+            days:
+              type: integer
+              minimum: 1
+            limits:
+              type: object
+              required: [parcels, area_ha]
+              properties:
+                parcels:
+                  type: [integer, 'null']
+                  minimum: 1
+                area_ha:
+                  type: [number, 'null']
+                  exclusiveMinimum: 0
 
     AdminUser:
       type: object

@@ -34,9 +34,15 @@ type planBody struct {
 		Parcels int     `json:"parcels"`
 		AreaHa  float64 `json:"area_ha"`
 	} `json:"usage"`
-	EndsAt *time.Time `json:"ends_at"`
-	Source *string    `json:"source"`
-	Renews bool       `json:"renews"`
+	EndsAt     *time.Time `json:"ends_at"`
+	Source     *string    `json:"source"`
+	Renews     bool       `json:"renews"`
+	TrialOffer *struct {
+		Days   int `json:"days"`
+		Limits struct {
+			AreaHa *float64 `json:"area_ha"`
+		} `json:"limits"`
+	} `json:"trial_offer"`
 }
 
 func sourceOf(p planBody) string {
@@ -118,6 +124,9 @@ func TestConfirmingTheEmailStartsTheTrial(t *testing.T) {
 	if got := myPlan(as).Plan.Code; got != "free" {
 		t.Fatalf("pre potvrde emaila paket je besplatan, a ne %s", got)
 	}
+	if offer := myPlan(as).TrialOffer; offer == nil || offer.Days != 30 || *offer.Limits.AreaHa != 50 {
+		t.Errorf("pre potvrde emaila ponuda je 30 dana i 50 ha: %+v", offer)
+	}
 
 	client.NewBrowser().PostJSON("/v1/auth/email/verify", map[string]any{"token": lastEmailToken(t, emails)}).AssertNoContent()
 
@@ -131,7 +140,7 @@ func TestConfirmingTheEmailStartsTheTrial(t *testing.T) {
 	if _, err := db.Exec(client.Context(), "update subscriptions set starts_at = now() - interval '31 days', ends_at = now() - interval '1 day'"); err != nil {
 		t.Fatal(err)
 	}
-	if got := myPlan(as); got.Plan.Code != "free" || got.EndsAt != nil {
+	if got := myPlan(as); got.Plan.Code != "free" || got.EndsAt != nil || got.TrialOffer != nil {
 		t.Errorf("posle probnog perioda važi besplatan paket: %+v", got)
 	}
 }

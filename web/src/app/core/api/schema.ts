@@ -919,6 +919,22 @@ export interface components {
              *     paket, probni period, dodeljen paket i pretplatu otkazanu do kraja perioda.
              */
             renews: boolean;
+            /**
+             * @description Samo u `getMyPlan`: probni period koji nalog dobija kad potvrdi email. Polja nema kad
+             *     je email već potvrđen, kad je probni period već dat ili ga nijedan paket ne nudi.
+             *     Uslove probe klijent ne piše u kod.
+             */
+            trial_offer?: {
+                plan: {
+                    code: string;
+                    name: string;
+                };
+                days: number;
+                limits: {
+                    parcels: number | null;
+                    area_ha: number | null;
+                };
+            };
         };
         AdminUser: {
             user: components["schemas"]["User"];
@@ -2288,7 +2304,18 @@ export interface operations {
                      *       },
                      *       "ends_at": null,
                      *       "source": null,
-                     *       "renews": false
+                     *       "renews": false,
+                     *       "trial_offer": {
+                     *         "plan": {
+                     *           "code": "cuvar",
+                     *           "name": "Čuvar"
+                     *         },
+                     *         "days": 30,
+                     *         "limits": {
+                     *           "parcels": null,
+                     *           "area_ha": 50
+                     *         }
+                     *       }
                      *     }
                      */
                     "application/json": components["schemas"]["PlanStatus"];
