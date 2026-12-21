@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 
 import { Auth } from '../../core/auth/auth';
 import { type Billing, type Offer, WebCheckout } from '../../core/billing/web-checkout';
@@ -9,6 +10,7 @@ const period: Record<Billing, string> = { year: 'godišnje', month: 'mesečno' }
 /** Izbor paketa i plaćanja; samo prozor za plaćanje je Paddle-ov, paket stiže iz `GET /me/plan`. */
 @Component({
   selector: 'noro-plan-purchase',
+  imports: [RouterLink],
   template: `
     <h3>Pretplata</h3>
     <fieldset class="noro-radio-group">
@@ -32,6 +34,10 @@ const period: Record<Billing, string> = { year: 'godišnje', month: 'mesečno' }
       </ul>
       @if (failed()) { <p role="alert">Plaćanje nije otvoreno. Proveri vezu i pokušaj ponovo.</p> }
       <p class="noro-caption">Plaćanje obrađuje Paddle. Cena uključuje porez za tvoju zemlju.</p>
+      <p class="noro-caption">
+        Pre kupovine pročitaj <a routerLink="/terms" target="_blank">uslove korišćenja</a>
+        i <a routerLink="/privacy" target="_blank">politiku privatnosti</a>.
+      </p>
     } @else if (offers.error()) {
       <p role="alert">Cene nisu učitane.</p>
       <button type="button" class="noro-button" (click)="offers.reload()">Pokušaj ponovo</button>
@@ -45,6 +51,7 @@ const period: Record<Billing, string> = { year: 'godišnje', month: 'mesečno' }
     h3 { font: var(--noro-panel-title); }
     ul { display: grid; gap: var(--noro-gap-stack); margin: 0; padding: 0; list-style: none; }
     li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--noro-gap-inline); font: var(--noro-label); }
+    a { color: var(--noro-action); }
     .price { color: var(--noro-text-muted); font-variant-numeric: tabular-nums; }
     button { margin-inline-start: auto; }
   `,

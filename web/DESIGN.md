@@ -44,6 +44,10 @@ Paleta komandi prikazuje tip zemljišta i mesto uz naziv parcele. Pretraga traž
 
 Kontrole koriste [Lucide za Angular](https://lucide.dev/guide/angular) iz paketa `@lucide/angular`. Obaveštenja koriste `@defer (on immediate)` samo oko ikona. Tekst i dugme za zatvaranje dostupni su odmah, a rezervisan prostor sprečava pomeranje sadržaja. Za zajednički skup u `ui/icon.ts` uvozi se svaka potrebna ikona po imenu i dodeljuje joj se uloga tipa `IconName`. Šabloni koriste `<noro-icon name="search" />`. Komponenta vezuje izabranu ikonu preko `<svg [lucideIcon]="icons[name()]">` i `LucideDynamicIcon`. Boja prati `currentColor`, a potez se skalira sa ikonom. Popunjena zvezdica označava sačuvan izbor. Znak aplikacije, ilustracije i geometrija parcela ostaju zasebni. Ikone su dekorativne, a pristupačan naziv nosi kontrola. Otvaranje palete koristi `--noro-motion-feedback`, a mobilni paneli `--noro-motion-panel`. Uz smanjeno kretanje prikazuju se odmah.
 
+### Pravne stranice
+
+`/privacy` i `/terms` su javne i nemaju navigaciju aplikacije. Tekst je širok najviše `--noro-document-width`, a široke tabele se pomeraju vodoravno u svom okviru. Iznad teksta stoji upozorenje da je nacrt dok ga advokat ne pregleda. Šabloni `privacy.html` i `terms.html` nastaju iz `docs/pravno` komandom `npm run legal` i ne menjaju se ručno.
+
 ## Mapa parcela
 
 Mapa zauzima slobodan prostor između zaglavlja aplikacije i vremenske trake. Glavna navigacija je prvobitno sklopljena. Dugmad „Parcele” i „Detalji” nezavisno otvaraju bočne panele. Kada je raspoloživa širina manja od 62 rem, isti sadržaj otvara se u nativnom dijalogu pri dnu ekrana. Escape zatvara dijalog. Pretraga bez rezultata zadržava poslednji izbor i mapu.

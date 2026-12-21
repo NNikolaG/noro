@@ -16,7 +16,7 @@ form { display: grid; gap: var(--noro-gap-stack); }
   justify-content: space-between;
   gap: var(--noro-gap-inline);
 }
-.hint { color: var(--noro-text-muted); font: var(--noro-caption); }
+.hint { margin: 0; color: var(--noro-text-muted); font: var(--noro-caption); }
 
 [type='submit'] {
   inline-size: 100%;

@@ -17,6 +17,21 @@ export const routes: Routes = [
     loadChildren: () => import('./gallery/gallery.routes').then(m => m.galleryRoutes),
   },
   {
+    // Javne stranice, i za posetioca i za prijavljenog korisnika.
+    path: '',
+    loadComponent: () => import('./features/legal/legal-frame').then(m => m.LegalFrame),
+    children: [
+      {
+        path: 'privacy', title: 'Politika privatnosti · Noro',
+        loadComponent: () => import('./features/legal/privacy').then(m => m.Privacy),
+      },
+      {
+        path: 'terms', title: 'Uslovi korišćenja · Noro',
+        loadComponent: () => import('./features/legal/terms').then(m => m.Terms),
+      },
+    ],
+  },
+  {
     // Ekrani bez prijave.
     // Putanje reset-password i verify-email su u linkovima iz emaila (API, WEB_URL).
     path: '',

@@ -4,6 +4,10 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ## [Neobjavljeno]
 
+### Dodato
+
+- Politika privatnosti (`/privacy`) i uslovi korišćenja (`/terms`) otvaraju se i bez prijave, sa linkovima pri registraciji. Oba teksta su vidljivo označena kao nacrt.
+
 ### Ispravljeno
 
 - Na detaljima naloga u administraciji svaka radnja ima svoj red. Ikone su poravnate sa tekstom, a fokus tastature ostaje vidljiv pri pregledu izmena.

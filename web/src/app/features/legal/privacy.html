@@ -1,0 +1,143 @@
+<!-- Napravljeno iz docs/pravno/politika-privatnosti.md komandom npm run legal; ne menja se ručno. -->
+<h1>Politika privatnosti za Noro</h1>
+<p>Važi od: <span class="field">[DATUM OBJAVE]</span><br>
+Verzija: 0.1 (nacrt)</p>
+<h2>1. Ko smo i kako da nas kontaktiraš</h2>
+<p>Rukovalac tvojim podacima o ličnosti je:</p>
+<ul>
+<li><span class="field">[NAZIV]</span></li>
+<li><span class="field">[PRAVNA FORMA]</span></li>
+<li><span class="field">[ADRESA SEDIŠTA]</span></li>
+<li>Matični broj: <span class="field">[MB]</span>, PIB: <span class="field">[PIB]</span></li>
+<li>Email za pitanja o privatnosti: <span class="field">[EMAIL ZA PRIVATNOST]</span></li>
+</ul>
+<p>U ovoj politici &quot;Noro&quot;, &quot;mi&quot; i &quot;nas&quot; označavaju tog rukovaoca. &quot;Ti&quot; si osoba koja koristi Noro na vebu ili u mobilnoj aplikaciji.</p>
+<p>Nismo dužni da imenujemo lice za zaštitu podataka o ličnosti, jer naša osnovna delatnost nije praćenje ljudi niti obrada posebnih vrsta podataka u velikom obimu. Za sva pitanja piši na gornju adresu.</p>
+<h2>2. Na koje propise se oslanjamo</h2>
+<ul>
+<li>Zakon o zaštiti podataka o ličnosti Republike Srbije (&quot;Službeni glasnik RS&quot;, br. 87/2018), u daljem tekstu ZZPL.</li>
+<li>Opšta uredba o zaštiti podataka EU 2016/679 (GDPR), za korisnike u Evropskoj uniji i Evropskom ekonomskom prostoru, jer Noro nudimo i njima (na primer dijaspori koja ima imanje u Srbiji).</li>
+<li>Zakon o elektronskim komunikacijama Republike Srbije, za ono što aplikacija čuva u tvom pregledaču.</li>
+</ul>
+<h2>3. Šta je Noro</h2>
+<p>Noro prati parcele koje sam uneseš (šume, voćnjake, njive, livade, placeve) pomoću besplatnih satelitskih snimaka programa Copernicus (Sentinel-1 i Sentinel-2) i javlja ti kad se na parceli nešto promeni, na primer seča, požar ili gubitak vegetacije. Satelitski snimci imaju rezoluciju od 10 metara ili grublju, pa na njima nije moguće prepoznati ljude, vozila ni tablice. Noro ne prati ljude.</p>
+<h2>4. Koje podatke obrađujemo, zašto i na kom osnovu</h2>
+<div class="table" role="region" tabindex="0" aria-label="4. Koje podatke obrađujemo, zašto i na kom osnovu">
+<table>
+<thead><tr><th scope="col">Podaci</th><th scope="col">Odakle</th><th scope="col">Zašto</th><th scope="col">Pravni osnov</th></tr></thead>
+<tbody>
+<tr><td><strong>Nalog:</strong> ime, email adresa, lozinka (čuvamo samo heš, nikad samu lozinku), da li je email potvrđen, datum otvaranja naloga</td><td>Od tebe pri registraciji</td><td>Otvaranje i vođenje naloga, prijava, slanje poruka o nalogu</td><td>Izvršenje ugovora (ZZPL čl. 12 st. 1 tač. 2; GDPR čl. 6(1)(b))</td></tr>
+<tr><td><strong>Sesije:</strong> vrsta klijenta (veb, iOS, Android), naziv uređaja izveden iz pregledača i sistema (npr. &quot;Chrome na macOS-u&quot;), vreme prijave i poslednjeg korišćenja, heš tokena za pristup</td><td>Iz tvog pregledača ili aplikacije pri prijavi</td><td>Da ostaneš prijavljen, da vidiš i odjaviš svoje uređaje, da otkrijemo krađu sesije</td><td>Izvršenje ugovora; legitimni interes za bezbednost naloga (čl. 12 st. 1 tač. 6; GDPR čl. 6(1)(f))</td></tr>
+<tr><td><strong>IP adresa</strong></td><td>Iz zahteva pri registraciji, prijavi, potvrdi emaila i promeni lozinke</td><td>Ograničenje broja pokušaja (zaštita od pogađanja lozinke i zloupotrebe). IP adresu ne upisujemo u bazu, nego samo kao privremeni brojač</td><td>Legitimni interes za bezbednost</td></tr>
+<tr><td><strong>Linkovi iz emaila:</strong> heš jednokratnog linka i adresa na koju je poslat (potvrda emaila, nova lozinka, promena emaila)</td><td>Nastaju kad zatražiš radnju</td><td>Da link radi samo jednom i samo za tebe</td><td>Izvršenje ugovora</td></tr>
+<tr><td><strong>Parcele:</strong> naziv, vrsta zemljišta, granice (koordinate), površina, mesto (opština iz OpenStreetMap granica), da li je praćenje uključeno</td><td>Od tebe: crtanjem na mapi ili otpremanjem KML, KMZ ili GeoJSON fajla. Fajl ne čuvamo, samo granice koje izabereš</td><td>Praćenje parcela, što je osnovna usluga</td><td>Izvršenje ugovora</td></tr>
+<tr><td><strong>Satelitska merenja po parceli:</strong> za svaki snimak statistika indeksa (NDVI, NBR, radar VV i VH), udeo upotrebljivih piksela i slično</td><td>Računa ih Copernicus Data Space Ecosystem po granicama tvoje parcele</td><td>Otkrivanje promena</td><td>Izvršenje ugovora</td></tr>
+<tr><td><strong>Upozorenja:</strong> vrsta i vreme promene, zona promene na parceli, da li je promena moguća, potvrđena ili odbačena, i tvoj odgovor (&quot;tačno&quot;, &quot;lažna uzbuna&quot;, &quot;moja seča&quot;) ako ga daš</td><td>Nastaju u Noro-u; odgovor daješ ti</td><td>Da te obavestimo o promeni; tvoj odgovor koristimo i da merimo i poboljšavamo tačnost otkrivanja</td><td>Izvršenje ugovora; za poboljšanje otkrivanja legitimni interes</td></tr>
+<tr><td><strong>Paket i pretplata:</strong> koji paket imaš, odakle je (probni period, ručno dodeljen, Paddle, kasnije App Store i Google Play), od kad do kad važi, stanje (aktivna, otkazana, istekla, vraćen novac), broj pretplate kod prodavca</td><td>Iz Noro-a i iz obaveštenja koja šalje prodavac (Paddle)</td><td>Da znamo šta ti pripada i koliko parcela možemo da pratimo</td><td>Izvršenje ugovora</td></tr>
+<tr><td><strong>Obaveštenja prodavca o plaćanju:</strong> neizmenjen zapis događaja koji Paddle šalje (pretplata, obnova, otkazivanje, povraćaj novca). Može da sadrži broj kupca kod Paddle-a, zemlju, iznose, valutu i tvoj Noro identifikator</td><td>Od Paddle-a</td><td>Da tačno vodimo pretplatu, da ispravimo greške i rešimo sporove, knjigovodstvo</td><td>Izvršenje ugovora; zakonska obaveza (čl. 12 st. 1 tač. 3; GDPR čl. 6(1)(c)); legitimni interes za rešavanje sporova</td></tr>
+<tr><td><strong>Poruke koje nam pošalješ</strong> (email, odgovor na naše poruke)</td><td>Od tebe</td><td>Da ti odgovorimo</td><td>Legitimni interes; izvršenje ugovora</td></tr>
+<tr><td><strong>Zapis pristupa administratora:</strong> ko je od nas otvorio podatke korisnika ili pretplate i kada</td><td>Nastaje u Noro-u</td><td>Kontrola da se podacima pristupa samo kad treba</td><td>Legitimni interes za bezbednost i odgovornost</td></tr>
+</tbody>
+</table>
+</div>
+<p>Ne obrađujemo posebne vrste podataka (zdravlje, verska ili politička uverenja i slično) i ne donosimo odluke koje proizvode pravno dejstvo na tebe samo automatskom obradom. Automatsko otkrivanje promene na parceli služi tome da ti javi šta se desilo; ono ne odlučuje ništa o tebi.</p>
+<p><strong>Podaci o plaćanju.</strong> Broj kartice, adresu za račun i slične podatke unosiš direktno kod Paddle-a. Mi ih ne vidimo i ne čuvamo. Vidi tačku 6.</p>
+<p><strong>Šta ne radimo.</strong> Ne prodajemo tvoje podatke. Ne koristimo ih za oglase. Ne pratimo te po drugim sajtovima. U Noro-u trenutno nema alata za analitiku posećenosti ni oglasnih kolačića.</p>
+<h2>5. Mejlovi koje ti šaljemo</h2>
+<p>Šaljemo samo poruke koje su deo usluge: potvrda emaila, link za novu lozinku, potvrda promene emaila i obaveštenje na staru adresu, obaveštenje da je nalog obrisan, obaveštenje da je praćenje nekih parcela pauzirano jer je paket istekao, i upozorenje o potvrđenoj promeni na parceli. Ne šaljemo reklamne poruke. Ako ih budemo slali, tražićemo tvoju saglasnost unapred i svaka poruka će imati link za odjavu.</p>
+<h2>6. Ko još dobija tvoje podatke</h2>
+<p>Podatke ne dajemo nikome osim firmama ispod, i samo onoliko koliko im treba.</p>
+<p><strong>Obrađivači</strong> (rade za nas, po našim uputstvima i po ugovoru o obradi):</p>
+<div class="table" role="region" tabindex="0" aria-label="6. Ko još dobija tvoje podatke">
+<table>
+<thead><tr><th scope="col">Ko</th><th scope="col">Šta dobija</th><th scope="col">Zašto</th><th scope="col">Gde</th></tr></thead>
+<tbody>
+<tr><td><span class="field">[Oracle Corporation / Oracle Cloud Infrastructure]</span></td><td>Sve podatke iz baze, jer na njegovim serverima radi Noro</td><td>Hosting servera i baze</td><td><span class="field">[REGION]</span></td></tr>
+<tr><td><span class="field">[SERVIS ZA SLANJE EMAILA]</span></td><td>Ime, email adresa i sadržaj poruke</td><td>Isporuka mejlova iz tačke 5</td><td><span class="field">[ZEMLJA]</span></td></tr>
+<tr><td><span class="field">[SERVIS ZA REZERVNE KOPIJE]</span></td><td>Šifrovana kopija baze</td><td>Rezervna kopija</td><td><span class="field">[ZEMLJA]</span></td></tr>
+<tr><td>Copernicus Data Space Ecosystem (operateri za Evropsku komisiju i ESA)</td><td>Samo granice parcele (koordinate) i period snimaka, bez tvog imena, emaila ili broja naloga</td><td>Računanje satelitskih merenja za parcelu</td><td>EU</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Samostalni rukovaoci</strong> (sami odlučuju o podacima i za njih važe njihove politike):</p>
+<ul>
+<li><strong>Paddle</strong> (Paddle.com Market Limited, London, Ujedinjeno Kraljevstvo, i povezana društva). Na vebu pretplatu prodaje Paddle u svoje ime, kao zvanični prodavac (merchant of record). Kad kreneš da kupuješ, Noro šalje Paddle-u tvoju email adresu i tvoj Noro identifikator, da bi pretplata bila vezana za pravi nalog. Paddle zatim od tebe prikuplja podatke za plaćanje i račun, obračunava porez, izdaje račun i obrađuje povraćaje. Za to važi Paddle-ova politika privatnosti: <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener">https://www.paddle.com/legal/privacy</a>. Paddle-ov prozor za plaćanje učitava se sa Paddle-ovih servera i može da koristi svoje kolačiće.</li>
+<li><strong>OpenStreetMap Foundation</strong> (Ujedinjeno Kraljevstvo). Podloga mape u veb aplikaciji učitava se direktno sa servera OpenStreetMap-a, pa oni vide tvoju IP adresu, pregledač i koji deo mape gledaš, kao pri svakom učitavanju slike sa interneta. Za to važi njihova politika: <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">https://osmfoundation.org/wiki/Privacy_Policy</a>.</li>
+<li><strong>Apple i Google</strong>, kad počnemo da prodajemo pretplate u mobilnim aplikacijama: kupovinu obrađuje App Store ili Google Play po svojim pravilima, a mi dobijamo samo podatke o pretplati iz tačke 4.</li>
+</ul>
+<p><strong>Državni organi.</strong> Podatke dajemo sudu, policiji ili drugom organu samo kad nas na to obavezuje zakon i samo u obimu u kom to zakon traži.</p>
+<p><strong>Promena vlasnika.</strong> Ako se Noro proda ili prenese na drugo lice, podaci prelaze na novog vlasnika pod istim uslovima, a o tome te obaveštavamo unapred.</p>
+<h2>7. Prenos podataka iz Srbije i EU</h2>
+<p>Noro vodimo iz Srbije. Podaci se čuvaju na serverima u <span class="field">[REGION HOSTINGA]</span>. Kad podaci idu u drugu zemlju:</p>
+<ul>
+<li><strong>Države članice EU i EEP i Ujedinjeno Kraljevstvo:</strong> po ZZPL-u (čl. 64) smatra se da obezbeđuju primereni nivo zaštite, kao članice Konvencije Saveta Evrope 108. Evropska komisija je takođe donela odluku o primerenosti za Ujedinjeno Kraljevstvo.</li>
+<li><strong>Srbija, za korisnike iz EU:</strong> Evropska komisija nije donela odluku o primerenosti za Srbiju. Prenos tvojih podataka nama u Srbiju je neophodan da bismo ti pružili uslugu koju si zatražio, a štitimo ih na nivou koji traži GDPR.</li>
+<li><strong>SAD ili druge zemlje:</strong> ako neki obrađivač iz tačke 6 obrađuje podatke tamo, koristimo standardne ugovorne klauzule ili drugi osnov koji zakon dozvoljava.</li>
+</ul>
+<h2>8. Koliko dugo čuvamo podatke</h2>
+<div class="table" role="region" tabindex="0" aria-label="8. Koliko dugo čuvamo podatke">
+<table>
+<thead><tr><th scope="col">Podaci</th><th scope="col">Koliko</th></tr></thead>
+<tbody>
+<tr><td>Nalog, parcele, merenja, upozorenja, pretplate</td><td>Dok imaš nalog. Kad obrišeš nalog, brišu se odmah (vidi tačku 9)</td></tr>
+<tr><td>Prijavljena sesija</td><td>Ističe posle 60 dana nekorišćenja, a najkasnije godinu dana od prijave. Završena sesija se briše 30 dana posle završetka</td></tr>
+<tr><td>Linkovi iz emaila</td><td>Ističu brzo; zapis se briše 30 dana posle isteka</td></tr>
+<tr><td>IP adresa u brojaču pokušaja</td><td>Najduže sat vremena</td></tr>
+<tr><td>Obaveštenja prodavca o plaćanju (Paddle)</td><td>Dok traju zakonski rokovi za knjigovodstvene isprave i rok za eventualne sporove, najduže <span class="field">[BROJ]</span> godina. Ostaju i posle brisanja naloga, jer se odnose na promet koji smo dužni da evidentiramo</td></tr>
+<tr><td>Zapis pristupa administratora</td><td><span class="field">[ROK]</span></td></tr>
+<tr><td>Rezervne kopije baze</td><td>Najduže <span class="field">[BROJ]</span> dana; posle toga se preko njih prepisuje nova kopija</td></tr>
+<tr><td>Prepiska sa tobom</td><td>Dok traje razlog za nju, najduže <span class="field">[BROJ]</span> godine posle poslednje poruke</td></tr>
+</tbody>
+</table>
+</div>
+<h2>9. Tvoja prava i kako ih ostvaruješ</h2>
+<p>Imaš pravo:</p>
+<ol>
+<li><strong>Da znaš i dobiješ kopiju</strong> podataka koje obrađujemo (pravo na pristup).</li>
+<li><strong>Da ispraviš</strong> netačne podatke.</li>
+<li><strong>Da obrišeš</strong> podatke (&quot;pravo na zaborav&quot;).</li>
+<li><strong>Na prenosivost:</strong> da dobiješ podatke u uobičajenom mašinski čitljivom formatu.</li>
+<li><strong>Da ograničiš</strong> obradu, na primer dok proveravamo da li su podaci tačni.</li>
+<li><strong>Na prigovor</strong> obradi koja se zasniva na legitimnom interesu. Tada prestajemo, osim ako postoje jači opravdani razlozi ili ako nam podaci trebaju za pravni zahtev.</li>
+<li><strong>Da povučeš saglasnost</strong>, ako smo te za nešto tražili saglasnost. Povlačenje ne utiče na ono što je urađeno pre toga.</li>
+<li><strong>Na pritužbu nadzornom organu.</strong> U Srbiji je to Poverenik za informacije od javnog značaja i zaštitu podataka o ličnosti, Bulevar kralja Aleksandra 15, 11120 Beograd, www.poverenik.rs. Ako živiš u EU, možeš se obratiti i nadzornom organu u svojoj zemlji.</li>
+</ol>
+<p>Većinu ovoga možeš sam, u aplikaciji:</p>
+<ul>
+<li><strong>Pristup i prenosivost:</strong> Podešavanja &gt; Nalog &gt; Tvoji podaci &gt; <strong>Preuzmi moje podatke</strong>. Dobijaš JSON fajl sa podacima naloga, paketom, aktivnim sesijama, parcelama sa granicama i upozorenjima.</li>
+<li><strong>Ispravka:</strong> ime, email i lozinku menjaš u Podešavanja &gt; Nalog; parcele menjaš na mapi.</li>
+<li><strong>Brisanje:</strong> Podešavanja &gt; Nalog &gt; Brisanje naloga &gt; <strong>Trajno obriši nalog</strong>, uz lozinku. Nalog, parcele, merenja, upozorenja, sesije i pretplate brišu se odmah i ne mogu da se vrate. Na email dobijaš potvrdu. Iz rezervnih kopija nestaju kad kopije isteknu (tačka 8). Obaveštenja prodavca o plaćanju ostaju koliko zakon traži. <strong>Brisanje naloga ne otkazuje plaćenu pretplatu kod Paddle-a</strong>; otkaži je pre brisanja preko linka iz Paddle-ovog mejla o kupovini ili nam piši.</li>
+<li><strong>Odjava uređaja:</strong> Podešavanja &gt; Nalog &gt; Uređaji; možeš da odjaviš pojedinačan uređaj ili <strong>Odjavi sve ostale uređaje</strong>.</li>
+</ul>
+<p>Za sve ostalo piši na <span class="field">[EMAIL ZA PRIVATNOST]</span>. Odgovaramo bez odlaganja, a najkasnije u roku od 30 dana. Taj rok možemo produžiti za još 60 dana kad je zahtev složen, i tada ti javljamo zašto. Ako ne možemo da utvrdimo da zahtev šalješ ti, tražićemo da nam pišeš sa email adrese naloga. Ostvarivanje prava je besplatno, osim ako su zahtevi očigledno neosnovani ili preterani.</p>
+<h2>10. Kako štitimo podatke</h2>
+<ul>
+<li>Sav saobraćaj ide šifrovano (HTTPS).</li>
+<li>Lozinke čuvamo kao heš (bcrypt), a tokene za prijavu i linkove iz emaila samo kao heš, pa ni neko ko dođe do baze ne može da ih upotrebi.</li>
+<li>Na vebu je prijava u kolačićima koji su nedostupni skriptama (HttpOnly), vezani za naš domen i šalju se samo preko HTTPS-a. Token za pristup važi 15 minuta i obnavlja se; ponovna upotreba starog tokena gasi sesiju.</li>
+<li>Ograničavamo broj pokušaja prijave i drugih osetljivih radnji.</li>
+<li>Promena lozinke odjavljuje druge uređaje, a promena emaila traži potvrdu na novoj adresi i obaveštava staru.</li>
+<li>Brisanje naloga traži lozinku.</li>
+<li>Podacima korisnika pristupa samo administrator sa izričitom dozvolom za tu vrstu podataka, i svaki takav pristup se beleži.</li>
+<li>Obaveštenja Paddle-a primamo samo ako nose ispravan potpis.</li>
+<li>Ključevi i lozinke servisa nisu u kodu nego u podešavanjima servera.</li>
+</ul>
+<p>Nijedan sistem nije potpuno bezbedan. Ako dođe do povrede podataka koja može da ugrozi tvoja prava, obavestićemo Poverenika u roku od 72 sata od saznanja, a tebe bez nepotrebnog odlaganja kad to zakon traži.</p>
+<h2>11. Šta Noro čuva u tvom pregledaču</h2>
+<p>Veb aplikacija koristi samo ono što je neophodno za rad ili što si sam izabrao:</p>
+<div class="table" role="region" tabindex="0" aria-label="11. Šta Noro čuva u tvom pregledaču">
+<table>
+<thead><tr><th scope="col">Naziv</th><th scope="col">Vrsta</th><th scope="col">Čemu služi</th><th scope="col">Koliko traje</th></tr></thead>
+<tbody>
+<tr><td><code>__Host-noro_access</code></td><td>Kolačić, HttpOnly</td><td>Prijava: kratkotrajni token za pristup</td><td>Do isteka tokena (15 minuta) ili odjave</td></tr>
+<tr><td><code>__Host-noro_refresh</code></td><td>Kolačić, HttpOnly</td><td>Prijava: obnova pristupa bez ponovnog unosa lozinke</td><td>Do isteka sesije ili odjave</td></tr>
+<tr><td><code>noro-theme</code></td><td>Lokalno skladište</td><td>Svetla ili tamna tema koju si izabrao</td><td>Dok ga ne obrišeš u pregledaču</td></tr>
+<tr><td>širina panela</td><td>Lokalno skladište</td><td>Širina bočnog panela koju si podesio</td><td>Dok je ne obrišeš u pregledaču</td></tr>
+</tbody>
+</table>
+</div>
+<p>Ovo je neophodno za uslugu koju si zatražio ili čuva tvoj izbor, pa za to ne tražimo posebnu saglasnost. Nemamo kolačiće za analitiku ni oglase. Kad otvoriš plaćanje, Paddle-ov prozor može da postavi svoje kolačiće, a podloga mape se učitava sa OpenStreetMap servera (tačka 6). Ako jednom uvedemo analitiku ili druge kolačiće koji nisu neophodni, prvo ćemo tražiti tvoju saglasnost.</p>
+<h2>12. Deca</h2>
+<p>Noro je namenjen punoletnim osobama. Ne otvaramo svesno naloge licima mlađim od 18 godina. Ako saznamo da nalog pripada maloletniku, obrisaćemo ga. Roditelj ili staratelj koji misli da je dete otvorilo nalog može da nam piše na <span class="field">[EMAIL ZA PRIVATNOST]</span>.</p>
+<h2>13. Izmene ove politike</h2>
+<p>Politiku menjamo kad Noro počne da obrađuje nove podatke, kad uvede novu firmu iz tačke 6 ili kad se promene propisi. Datum i verziju menjamo na vrhu. O važnim izmenama obaveštavamo te mejlom ili u aplikaciji pre nego što počnu da važe. Prethodne verzije čuvamo i šaljemo na zahtev.</p>

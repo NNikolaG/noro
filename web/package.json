@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "api:types": "npx -y openapi-typescript@7.13.0 ../contracts/openapi.yaml -o src/app/core/api/schema.ts"
+    "api:types": "npx -y openapi-typescript@7.13.0 ../contracts/openapi.yaml -o src/app/core/api/schema.ts",
+    "legal": "node scripts/legal.mjs"
   },
   "private": true,
   "packageManager": "npm@11.12.1",

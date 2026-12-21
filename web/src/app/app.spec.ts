@@ -102,6 +102,26 @@ describe('App', () => {
     }
   });
 
+  it('opens the draft legal pages without signing in and without internal notes', async () => {
+    const current = vi.spyOn(TestBed.inject(Auth), 'current').mockResolvedValue(null);
+    try {
+      const fixture = TestBed.createComponent(App);
+      const root: HTMLElement = fixture.nativeElement;
+      const router = TestBed.inject(Router);
+      for (const [path, title] of [['/privacy', 'Politika privatnosti'], ['/terms', 'Uslovi korišćenja']]) {
+        await router.navigateByUrl(path);
+        await fixture.whenStable();
+        expect(router.url).toBe(path);
+        expect(root.querySelector('h1')?.textContent).toContain(title);
+        expect(root.querySelector('main .noro-alert')?.textContent).toContain('nacrt');
+        expect(root.textContent).not.toMatch(/ADVOKAT|KNJIGOVOĐA|predlog:/);
+      }
+      expect(root.querySelector('noro-terms a[href="/privacy"]')).toBeTruthy();
+    } finally {
+      current.mockRestore();
+    }
+  });
+
   it('preserves old workspace links including filters and fragments', async () => {
     const router = TestBed.inject(Router);
     for (const path of ['/alerts?parcel=forest', '/parcels?id=meadow&day=2026-10-15#map', '/account/plan']) {

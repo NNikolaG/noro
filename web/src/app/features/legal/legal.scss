@@ -1,0 +1,20 @@
+// Dug tekst za čitanje: politika privatnosti i uslovi korišćenja.
+:host { display: block; font: var(--noro-body); overflow-wrap: break-word; }
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1 { font: var(--noro-display); }
+h2 { margin-block-start: var(--noro-gap-section); font: var(--noro-heading); }
+h3 { margin-block-start: var(--noro-gap-panel); font: var(--noro-panel-title); }
+p, ul, ol, .table { margin-block-start: var(--noro-gap-stack); }
+ul, ol { padding-inline-start: var(--noro-gap-panel); }
+li + li { margin-block-start: var(--noro-gap-inline); }
+a { color: var(--noro-action); overflow-wrap: anywhere; }
+
+// Podatak koji u nacrtu još nije popunjen.
+.field { color: var(--noro-text-muted); }
+
+.table { overflow-x: auto; border: 1px solid var(--noro-divider); border-radius: var(--noro-control-radius); }
+table { inline-size: 100%; min-inline-size: 36rem; border-collapse: collapse; font: var(--noro-label); font-weight: 400; }
+th, td { padding: var(--noro-gap-control); text-align: start; vertical-align: top; }
+th { color: var(--noro-table-heading); font-weight: 600; }
+tbody tr { border-block-start: 1px solid var(--noro-divider); }

@@ -23,6 +23,10 @@
     <span class="noro-field-error" [id]="password.errorId">{{ password.message() }}</span>
     <span class="hint" id="password-hint">Bar 8 znakova. Može i rečenica, sa razmacima.</span>
   </div>
+  <p class="hint">
+    Pre otvaranja naloga pročitaj <a routerLink="/terms" target="_blank">uslove korišćenja</a>
+    i <a routerLink="/privacy" target="_blank">politiku privatnosti</a>.
+  </p>
   <button class="noro-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
     {{ form().submitting() ? 'Pravljenje naloga…' : 'Napravi nalog' }}
   </button>
