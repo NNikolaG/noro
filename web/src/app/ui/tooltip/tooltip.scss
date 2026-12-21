@@ -7,7 +7,12 @@
   background: var(--noro-tooltip-surface);
   color: var(--noro-tooltip-text);
   box-shadow: var(--noro-popup-shadow);
-  font: var(--noro-label);
+  font: var(--noro-caption);
+
+  &:not(.instant) {
+    transition: opacity var(--noro-motion-popup);
+    @starting-style { opacity: 0; }
+  }
 }
 
 [role='tooltip'] kbd {

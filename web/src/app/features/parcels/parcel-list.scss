@@ -7,9 +7,6 @@
   &:has([aria-current]) { background: var(--noro-row-selected); }
   .noro-list-item { background: transparent; min-inline-size: 0; }
   noro-action-menu { color: var(--noro-metadata); }
-  @media (prefers-reduced-motion: no-preference) {
-    noro-action-menu { transition: opacity var(--noro-motion-feedback); }
-  }
   @media (hover: hover) and (pointer: fine) {
     &:not(:has([aria-current])):hover { background: var(--noro-hover); }
     /* Meni stoji preko desne ivice reda, pa mu ne treba prazna kolona. */

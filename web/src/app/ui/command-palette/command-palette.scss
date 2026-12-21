@@ -13,12 +13,8 @@ dialog {
   box-shadow: var(--noro-popup-shadow);
   border-color: var(--noro-divider);
   overscroll-behavior: contain;
-  @media (prefers-reduced-motion: no-preference) {
-    &[open] {
-      transition: opacity var(--noro-motion-feedback), transform var(--noro-motion-feedback);
-      @starting-style { opacity: 0; transform: translateY(calc(-1 * var(--noro-gap-tight))); }
-    }
-  }
+  /* Otvara se prečicom mnogo puta dnevno, pa se pojavljuje odmah. */
+  &[open], &[open]::backdrop { transition: none; }
 }
 
 .search {

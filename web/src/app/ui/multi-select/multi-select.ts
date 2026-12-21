@@ -1,11 +1,12 @@
 import { Listbox, Option } from '@angular/aria/listbox';
 import { Component, computed, input, model, output } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
+import { Icon } from '../icon';
 import type { SelectOption } from '../select/select';
 
 @Component({
   selector: 'noro-multi-select',
-  imports: [Listbox, Option],
+  imports: [Icon, Listbox, Option],
   template: `
     <label class="field">
       {{ label() }}
@@ -13,7 +14,7 @@ import type { SelectOption } from '../select/select';
         [attr.aria-label]="label() + ' ' + summary()"
         [popoverTargetElement]="panel">
         <span>{{ summary() }}</span>
-        <span class="chevron" aria-hidden="true"></span>
+        <noro-icon name="down" class="chevron" />
       </button>
     </label>
     <div #panel popover="auto" class="noro-popover"
@@ -22,7 +23,7 @@ import type { SelectOption } from '../select/select';
         [(value)]="value" [disabled]="disabled()" [attr.aria-label]="label()">
         @for (option of options(); track option.value) {
           <div ngOption [value]="option.value" [label]="option.label">
-            {{ option.label }} <span class="check" aria-hidden="true">✓</span>
+            {{ option.label }} <noro-icon name="check" class="check" />
           </div>
         }
       </div>

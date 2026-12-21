@@ -4,6 +4,8 @@ import { CdkConnectedOverlay } from '@angular/cdk/overlay';
 import { afterRenderEffect, Component, computed, input, model, output, signal, viewChild } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 
+import { Icon } from '../icon';
+
 export interface SelectOption {
   readonly value: string;
   readonly label: string;
@@ -11,7 +13,7 @@ export interface SelectOption {
 
 @Component({
   selector: 'noro-select',
-  imports: [Combobox, ComboboxPopup, ComboboxWidget, Listbox, Option, CdkConnectedOverlay],
+  imports: [Combobox, ComboboxPopup, ComboboxWidget, Icon, Listbox, Option, CdkConnectedOverlay],
   templateUrl: './select.html',
   styleUrl: './select.scss',
 })

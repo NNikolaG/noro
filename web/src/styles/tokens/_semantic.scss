@@ -9,8 +9,9 @@
   --noro-selected: color-mix(in srgb, var(--noro-action) 9%, var(--noro-surface));
   --noro-panel-title: 600 var(--noro-ref-type-md)/1.4 var(--noro-ref-font-sans);
   --noro-caption: 400 var(--noro-ref-type-xs)/1.5 var(--noro-ref-font-sans);
-  --noro-motion-panel: var(--noro-ref-duration-panel) cubic-bezier(.2, .8, .2, 1);
-  --noro-motion-spin: var(--noro-ref-duration-loop) linear;
+  --noro-motion-panel: var(--noro-ref-duration-panel) cubic-bezier(.32, .72, 0, 1);
+  --noro-motion-popup: var(--noro-ref-duration-popup) cubic-bezier(.23, 1, .32, 1);
+  --noro-motion-spin: var(--noro-ref-duration-spin) linear;
   --noro-compact-height: 1.5rem;
   --noro-target-size: var(--noro-ref-space-6);
   --noro-icon-weight: 2;
@@ -37,7 +38,7 @@
   --noro-command-width: 30rem;
   --noro-segment-track: color-mix(in srgb, var(--noro-text) 7%, transparent);
   --noro-segment-inset: 2px;
-  --noro-segment-selected: light-dark(var(--noro-ref-gray-0), var(--noro-ref-gray-750));
+  --noro-segment-selected: light-dark(var(--noro-ref-gray-0), var(--noro-ref-gray-700));
   --noro-segment-shadow: 0 1px 2px rgb(0 0 0 / .07);
   --noro-popover-width: 18rem;
   --noro-progress-track: var(--noro-pressed);

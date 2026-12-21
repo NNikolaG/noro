@@ -3,6 +3,7 @@ button[aria-expanded='true'] { background: var(--noro-pressed); color: var(--nor
 
 [ngMenu] {
   position: absolute;
+  transform-origin: top right;
   z-index: 1;
   inset-inline-end: 0;
   inset-block-start: calc(100% + var(--noro-gap-tight));
@@ -23,6 +24,7 @@ button[aria-expanded='true'] { background: var(--noro-pressed); color: var(--nor
 
 [ngMenu].context {
   position: fixed;
+  transform-origin: top left;
   position-anchor: auto;
   position-try-fallbacks: none;
   margin: 0;

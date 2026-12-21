@@ -1,3 +1,5 @@
+@use 'popup';
+
 .noro-mark {
   display: inline-block;
   flex: none;
@@ -116,11 +118,13 @@
   box-shadow: var(--noro-popup-shadow);
 
   @media (prefers-reduced-motion: no-preference) {
-    &[open] { animation: noro-slide-in var(--noro-motion-panel); }
+    &[open] {
+      transition: transform var(--noro-motion-panel);
+      @starting-style { opacity: 1; scale: 1; transform: translateX(100%); }
+    }
   }
 }
 html:has(dialog.noro-drawer[open]) { overflow: hidden; }
-@keyframes noro-slide-in { from { transform: translateX(100%); } }
 
 .noro-icon {
   inline-size: var(--noro-icon-size);
@@ -267,6 +271,7 @@ textarea.noro-input { resize: vertical; min-block-size: calc(2 * var(--noro-cont
   border-radius: var(--noro-panel-radius);
   box-shadow: var(--noro-popup-shadow);
   font: var(--noro-label);
+  @include popup.enter(top left);
 
   &[data-visible='false'] { display: none; }
 }

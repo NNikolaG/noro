@@ -116,6 +116,17 @@ import { DayPipe } from '../../ui/day';
     button { color: var(--noro-metadata); }
     button[aria-expanded="true"] noro-icon { transform: rotate(90deg); }
     noro-alert-preview { grid-column: 1 / -1; }
+    button noro-icon, noro-alert-preview { transition: none; }
+    /* Kretanje strelicama ostaje trenutno; prelaz je samo za klik. */
+    @media (prefers-reduced-motion: no-preference) {
+      li:not(:has(:focus-visible)) {
+        button noro-icon { transition: transform var(--noro-motion-popup); }
+        noro-alert-preview {
+          transition: opacity var(--noro-motion-popup);
+          @starting-style { opacity: 0; }
+        }
+      }
+    }
     a.noro-list-item {
       grid-column: 1 / -2;
       text-decoration: none;

@@ -78,6 +78,8 @@ dialog {
   margin: auto auto 0;
   padding: 0 0 var(--noro-gap-stack);
   inline-size: min(100%, var(--noro-command-width));
+  /* Pregledač dijalogu ostavlja marginu; donji panel ide do ivica ekrana. */
+  max-inline-size: 100%;
   max-block-size: 85dvh;
   border: 1px solid var(--noro-divider);
   border-radius: var(--noro-panel-radius) var(--noro-panel-radius) 0 0;
@@ -99,7 +101,7 @@ dialog {
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
     transition: transform var(--noro-motion-panel);
-    @starting-style { transform: translateY(var(--noro-gap-panel)); }
+    @starting-style { opacity: 1; scale: 1; transform: translateY(100%); }
   }
   .notice noro-icon[name='next'] { transition: transform var(--noro-motion-feedback); }
   @media (hover: hover) and (pointer: fine) {

@@ -1,3 +1,5 @@
+@use 'popup';
+
 .noro-button, .noro-input, .noro-select {
   min-block-size: var(--noro-control-height);
   padding: var(--noro-gap-tight) var(--noro-control-padding);
@@ -78,6 +80,14 @@
   inline-size: 100%;
   &[type='search']::-webkit-search-cancel-button { appearance: none; }
   &::placeholder { color: var(--noro-text-muted); opacity: 1; }
+  /* Fokus je na samoj ivici polja, bez drugog okvira oko nje. */
+  &:focus-visible { outline-offset: -1px; }
+  /* Popunjeno polje zadržava boje teme umesto plave podloge pregledača. */
+  &:autofill {
+    -webkit-text-fill-color: var(--noro-text);
+    caret-color: var(--noro-text);
+    box-shadow: inset 0 0 0 100vmax var(--noro-surface);
+  }
   &[aria-invalid='true'], &:not([aria-invalid='false']):user-invalid { border-color: var(--noro-error); }
 }
 
@@ -154,6 +164,17 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
   box-shadow: var(--noro-popup-shadow);
 
   &::backdrop { background: var(--noro-overlay); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[open] {
+      transition: opacity var(--noro-motion-popup), scale var(--noro-motion-popup);
+      @starting-style { opacity: 0; scale: .98; }
+    }
+    &[open]::backdrop {
+      transition: opacity var(--noro-motion-popup);
+      @starting-style { opacity: 0; }
+    }
+  }
 }
 
 .noro-tab-list {
@@ -336,6 +357,26 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
   border-radius: calc(var(--noro-control-radius) + var(--noro-segment-inset));
   background: var(--noro-segment-track);
 
+  /* Podloga izbora klizi do nove opcije; bez CSS sidra ostaje na samoj opciji. */
+  @supports (anchor-scope: --segment) {
+    position: relative;
+    isolation: isolate;
+    anchor-scope: --segment;
+    label:has(:checked) { anchor-name: --segment; background: transparent; box-shadow: none; }
+    &:has(:checked)::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      position-anchor: --segment;
+      inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+      border-radius: var(--noro-control-radius);
+      background: var(--noro-segment-selected);
+      box-shadow: var(--noro-segment-shadow);
+      @media (prefers-reduced-motion: no-preference) { transition: inset var(--noro-motion-popup); }
+      @media (forced-colors: active) { display: none; }
+    }
+  }
+
   label {
     position: relative;
     flex: 1;
@@ -388,6 +429,7 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
   border: 1px solid var(--noro-divider);
   border-radius: var(--noro-panel-radius);
   box-shadow: var(--noro-popup-shadow);
+  @include popup.enter;
 
   @supports (position-area: bottom) and (position-try-fallbacks: flip-block) {
     inset: auto;

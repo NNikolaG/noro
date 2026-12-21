@@ -20,7 +20,17 @@
   box-shadow: var(--noro-popup-shadow);
   font: var(--noro-label);
   overflow-wrap: anywhere;
-  animation: appear var(--noro-motion-feedback);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--noro-motion-panel), transform var(--noro-motion-panel);
+    @starting-style { opacity: 0; transform: translateY(100%); }
+    /* Izlazi istim putem, ali brže. */
+    &.leaving {
+      opacity: 0;
+      transform: translateY(50%);
+      transition: opacity var(--noro-motion-popup), transform var(--noro-motion-popup);
+    }
+  }
 
   &[data-tone='error'] {
     padding-inline-end: var(--noro-gap-tight);
@@ -34,8 +44,4 @@
   block-size: var(--noro-icon-size);
   inline-size: var(--noro-icon-size);
   color: var(--noro-success);
-}
-
-@keyframes appear {
-  from { opacity: 0; transform: translateY(var(--noro-gap-tight)); }
 }

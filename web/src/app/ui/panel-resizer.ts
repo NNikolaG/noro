@@ -48,7 +48,7 @@ import { Component, computed, input, output } from '@angular/core';
         background: var(--noro-outline);
         border-radius: var(--noro-pill-radius);
         /* Uz miš se hvataljka pokazuje tek kad zatreba; na dodir je uvek tu. */
-        @media (hover: hover) and (pointer: fine) { opacity: 0; }
+        @media (hover: hover) and (pointer: fine) { opacity: 0; transition: opacity var(--noro-motion-feedback); }
       }
     }
     .steps {
@@ -65,6 +65,8 @@ import { Component, computed, input, output } from '@angular/core';
       }
     }
     :host(:not(:hover):not(:focus-within)) .steps, .handle:active + .steps { visibility: hidden; }
+    /* Kratko zadržavanje, da se dugmad ne pojave kad miš samo pređe preko ivice. */
+    :host(:hover:not(:focus-within)) .steps { transition: visibility 0s .3s; }
     :host(:is(:hover, :focus-within)) .handle::after { background: var(--noro-action); opacity: 1; }
   `,
 })

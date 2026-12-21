@@ -6,9 +6,9 @@ import { Component, DestroyRef, ElementRef, inject, input, signal } from '@angul
   imports: [CdkConnectedOverlay],
   template: `
     <ng-content />
-    <ng-template [cdkConnectedOverlay]="{origin, positions, usePopover: 'inline', push: true}"
+    <ng-template [cdkConnectedOverlay]="{origin, positions, usePopover: 'inline', push: true, viewportMargin: 8}"
       [cdkConnectedOverlayOpen]="visible()" (detach)="hide()" (overlayOutsideClick)="hide()">
-      <div role="tooltip" (pointerenter)="show()" (pointerleave)="leave()">
+      <div role="tooltip" [class.instant]="instant()" (pointerenter)="show()" (pointerleave)="leave()">
         {{ noroTooltip() }}
         @if (noroTooltipShortcut(); as shortcut) { <kbd aria-hidden="true">{{ shortcut }}</kbd> }
       </div>
@@ -35,6 +35,8 @@ export class Tooltip {
   readonly noroTooltipShortcut = input<string>();
   protected readonly origin = inject<ElementRef<HTMLButtonElement>>(ElementRef);
   protected readonly visible = signal(false);
+  /** Prvi opis se blago pojavi; sledeći u nizu i opis na fokus tastature stižu odmah. */
+  protected readonly instant = signal(false);
   protected readonly positions: ConnectedPosition[] = [
     { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
     { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
@@ -45,13 +47,13 @@ export class Tooltip {
   }
 
   protected focus() {
-    if (this.origin.nativeElement.matches(':focus-visible')) this.show();
+    if (this.origin.nativeElement.matches(':focus-visible')) this.show(true);
   }
 
   protected enter(event: PointerEvent) {
     if (event.pointerType === 'touch') return;
     clearTimeout(this.timer);
-    if (Tooltip.current || Date.now() - Tooltip.lastClosed < 300) this.show();
+    if (Tooltip.current || Date.now() - Tooltip.lastClosed < 300) this.show(true);
     else this.timer = setTimeout(() => this.show(), 400);
   }
 
@@ -62,8 +64,9 @@ export class Tooltip {
     }
   }
 
-  protected show() {
+  protected show(instant = false) {
     clearTimeout(this.timer);
+    if (!this.visible()) this.instant.set(instant);
     if (this.origin.nativeElement.getAttribute('aria-expanded') === 'true') return;
     if (Tooltip.current !== this) Tooltip.current?.hide();
     Tooltip.current = this;

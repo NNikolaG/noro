@@ -1,0 +1,13 @@
+/* Ulazak menija, birača i oblačića: raste od okidača. Izlazak je trenutan.
+   Kad korisnik radi tastaturom, `:has(:focus-visible)` gasi prelaz da se radnja ne čeka. */
+@mixin enter($origin: top) {
+  transform-origin: $origin;
+  /* Izričito, jer samo `none` prekida prelaz koji je već počeo pre nego što fokus uđe u meni. */
+  transition: none;
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(:has(:focus-visible)) {
+      transition: opacity var(--noro-motion-popup), scale var(--noro-motion-popup);
+      @starting-style { opacity: 0; scale: .97; }
+    }
+  }
+}

@@ -42,7 +42,7 @@ Moguća promena (odluka 0017) je tiha oznaka, a ne uzbuna. Ima naslov „Moguća
 
 Paleta komandi prikazuje tip zemljišta i mesto uz naziv parcele. Pretraga traži sve unete reči u nazivu i dopunskim podacima, bez obzira na redosled i dijakritike. Enter bira aktivan rezultat. Otvoren dijalog blokira prečicu za navigaciju u pozadini. Klik izvan palete ili mobilnog panela zatvara ga, kao i Escape.
 
-Kontrole koriste [Lucide za Angular](https://lucide.dev/guide/angular) iz paketa `@lucide/angular`. Obaveštenja koriste `@defer (on immediate)` samo oko ikona. Tekst i dugme za zatvaranje dostupni su odmah, a rezervisan prostor sprečava pomeranje sadržaja. Za zajednički skup u `ui/icon.ts` uvozi se svaka potrebna ikona po imenu i dodeljuje joj se uloga tipa `IconName`. Šabloni koriste `<noro-icon name="search" />`. Komponenta vezuje izabranu ikonu preko `<svg [lucideIcon]="icons[name()]">` i `LucideDynamicIcon`. Boja prati `currentColor`, a potez se skalira sa ikonom. Popunjena zvezdica označava sačuvan izbor. Znak aplikacije, ilustracije i geometrija parcela ostaju zasebni. Ikone su dekorativne, a pristupačan naziv nosi kontrola. Otvaranje palete koristi `--noro-motion-feedback`, a mobilni paneli `--noro-motion-panel`. Uz smanjeno kretanje prikazuju se odmah.
+Kontrole koriste [Lucide za Angular](https://lucide.dev/guide/angular) iz paketa `@lucide/angular`. Obaveštenja koriste `@defer (on immediate)` samo oko ikona. Tekst i dugme za zatvaranje dostupni su odmah, a rezervisan prostor sprečava pomeranje sadržaja. Za zajednički skup u `ui/icon.ts` uvozi se svaka potrebna ikona po imenu i dodeljuje joj se uloga tipa `IconName`. Šabloni koriste `<noro-icon name="search" />`. Komponenta vezuje izabranu ikonu preko `<svg [lucideIcon]="icons[name()]">` i `LucideDynamicIcon`. Boja prati `currentColor`, a potez se skalira sa ikonom. Popunjena zvezdica označava sačuvan izbor. Znak aplikacije, ilustracije i geometrija parcela ostaju zasebni. Ikone su dekorativne, a pristupačan naziv nosi kontrola. Paleta se otvara bez prelaza, a mobilni paneli koriste `--noro-motion-panel`. Uz smanjeno kretanje prikazuju se odmah.
 
 ### Izvor podataka i granice paketa
 
@@ -96,6 +96,12 @@ Visina kontrole je 1,75 rem uz miš i 2,75 rem na dodir. Tekst u spiskovima kori
 
 U spisku parcela naziv je u prvom redu, a tip, mesto i površina u drugom. Uz miš meni reda zauzima mesto površine i oznake dok je red pod pokazivačem ili u fokusu. Spisak upozorenja ide od ivice do ivice radnog prostora.
 
+## Kretanje
+
+Učestalost određuje da li se nešto pomera. Paleta komandi, kretanje kroz liste i sve što pokreće tastatura prikazuje se odmah. Meni, birač i oblačić otvoreni mišem rastu od svog okidača za `--noro-motion-popup` (140 ms), a zatvaraju se bez prelaza. Zajednički ulazak je u `styles/_popup.scss`. Dijalog se blago pojavi, a bočni i donji paneli ulaze sa svoje ivice za `--noro-motion-panel` (220 ms). Podloga u `.noro-segments` klizi do nove opcije gde pregledač podržava CSS sidra.
+
+Koriste se prelazi sa `@starting-style`, a ne ključni kadrovi, da mogu da se prekinu. Pomeranje je uvek unutar `prefers-reduced-motion: no-preference`. Potvrda (`noro-toast`) ulazi i izlazi istim putem, izlazak je brži, a ne nestaje dok je kartica pregledača u pozadini. Prvi opis dugmeta se pojavi blago, a sledeći u nizu odmah. Kvačice i strelice birača su Lucide ikone.
+
 ## Ugovor tokena
 
 | Sloj | Izvor | Kada ga koristiti |
@@ -113,7 +119,7 @@ Za novu komponentu prvo izaberi postojeću ulogu. Ako značenje može nezavisno 
 | `button.noro-button` | Navedi tip dugmeta. Primarna akcija dobija `data-variant="primary"`. Za nepovratnu radnju koristi `data-variant="danger"` sa jasnim glagolom i opisom posledica. Pauziranje je povratno i koristi `ghost`. Enter i razmak aktiviraju dugme. Atribut `disabled` isključuje aktiviranje i fokus. |
 | `button.noro-button[data-icon-only]` | Kvadratno dugme prati visinu kontrole. Ikona koristi `--noro-icon-size` i `aria-hidden="true"`. Obavezno imenuj radnju preko `aria-label`. Za sporedne radnje uz sadržaj koristi `data-variant="ghost"`. |
 | `input.noro-input` | Poveži polje sa vidljivom oznakom kroz `label.noro-field`. Koristi nativne uslove validacije. Kod aplikativne greške postavi `aria-invalid="true"` i poveži uputstvo za ispravku kroz `aria-describedby`. |
-| `noro-select` | Birač jedne vrednosti koristi Angular Aria combobox i listbox. Vidljiva oznaka imenuje kontrolu. Kontura ističe aktivnu stavku, a kvačica označava potvrđenu vrednost. Escape zatvara listu. |
+| `noro-select` | Birač jedne vrednosti koristi Angular Aria combobox i listbox. Vidljiva oznaka imenuje kontrolu. Podloga ističe aktivnu stavku, pri radu tastaturom i kontura, a kvačica označava potvrđenu vrednost. Escape zatvara listu. |
 | `label.noro-check` | U oznaku smesti nativni checkbox i naziv izbora. Klik na tekst i razmak na fokusiranom okviru menjaju izbor. |
 | `details.noro-disclosure` | Prvo dete je `summary` sa nazivom sadržaja. Enter ili razmak otvaraju i zatvaraju detalje. |
 

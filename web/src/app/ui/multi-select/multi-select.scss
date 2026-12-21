@@ -7,6 +7,7 @@
   margin: 0;
   padding: 0;
   border: 0;
+  box-shadow: none;
   max-block-size: 35dvh;
 
   &:focus-visible { outline: none; }
@@ -15,5 +16,5 @@
 .noro-button {
   margin-block-start: var(--noro-gap-tight);
   inline-size: 100%;
-  text-align: start;
+  justify-content: start;
 }

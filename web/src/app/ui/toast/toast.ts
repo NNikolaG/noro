@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, DOCUMENT, inject, signal } from '@angular/core';
 import { Icon } from '../icon';
 
 export type ToastTone = 'success' | 'error';
@@ -9,7 +9,7 @@ export type ToastTone = 'success' | 'error';
   template: `
     <div role="status" aria-atomic="true">
       @if (tone() === 'success' && message()) {
-        <div class="notice">
+        <div class="notice" animate.leave="leaving">
           @defer (on immediate) { <noro-icon name="checkedCircle" /> }
           @placeholder { <span class="noro-icon" aria-hidden="true"></span> }
           {{ message() }}
@@ -18,7 +18,7 @@ export type ToastTone = 'success' | 'error';
     </div>
     <div role="alert" aria-atomic="true">
       @if (tone() === 'error' && message()) {
-        <div class="notice" data-tone="error">
+        <div class="notice" data-tone="error" animate.leave="leaving">
           @defer (on immediate) { <noro-icon name="warning" /> }
           @placeholder { <span class="noro-icon" aria-hidden="true"></span> }
           {{ message() }}
@@ -38,16 +38,22 @@ export class Toast {
   protected readonly tone = signal<ToastTone>('success');
   private timer?: ReturnType<typeof setTimeout>;
 
+  private readonly document = inject(DOCUMENT);
+
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
   }
 
-  /** Potvrda nestaje posle četiri sekunde; greška ostaje dok je korisnik ne zatvori ili ne stigne nova poruka. */
+  /** Potvrda nestaje posle četiri sekunde, ali ne dok je kartica pregledača u pozadini; greška ostaje dok je korisnik ne zatvori ili ne stigne nova poruka. */
   show(message: string, tone: ToastTone = 'success') {
     clearTimeout(this.timer);
     this.tone.set(tone);
     this.message.set(message);
-    if (tone === 'success') this.timer = setTimeout(() => this.message.set(''), 4000);
+    if (tone === 'success') this.expire();
+  }
+
+  private expire() {
+    this.timer = setTimeout(() => this.document.hidden ? this.expire() : this.message.set(''), 4000);
   }
 
   dismiss() {

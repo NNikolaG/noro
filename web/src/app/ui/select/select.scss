@@ -18,14 +18,7 @@ button.noro-select {
   text-align: start;
 }
 
-.chevron {
-  flex: none;
-  inline-size: var(--noro-gap-inline);
-  block-size: var(--noro-gap-inline);
-  border-inline-end: 1px solid currentColor;
-  border-block-end: 1px solid currentColor;
-  transform: translateY(-25%) rotate(45deg);
-}
+.chevron { color: var(--noro-text-muted); }
 
 [ngListbox] {
   inline-size: 100%;
@@ -40,6 +33,13 @@ button.noro-select {
   background: var(--noro-surface);
   color: var(--noro-text);
   font: var(--noro-label);
+  @media (prefers-reduced-motion: no-preference) {
+    :host(:not(:has(:focus-visible))) & {
+      transform-origin: top;
+      transition: opacity var(--noro-motion-popup), scale var(--noro-motion-popup);
+      @starting-style { opacity: 0; scale: .97; }
+    }
+  }
 }
 
 [ngOption] {
@@ -54,8 +54,6 @@ button.noro-select {
   overflow-wrap: anywhere;
 
   &[data-active='true'] {
-    outline: var(--noro-focus-width) solid var(--noro-focus);
-    outline-offset: calc(-1 * var(--noro-focus-width));
     background: var(--noro-hover);
   }
 
@@ -64,6 +62,12 @@ button.noro-select {
   }
 
   &[aria-selected='false'] .check { visibility: hidden; }
+}
+
+/* Kontura prati aktivnu stavku samo pri radu tastaturom; uz miš je dovoljna podloga. */
+:host(:has(:focus-visible)) [ngOption][data-active='true'] {
+  outline: var(--noro-focus-width) solid var(--noro-focus);
+  outline-offset: calc(-1 * var(--noro-focus-width));
 }
 
 .check { color: var(--noro-action); }

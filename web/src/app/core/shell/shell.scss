@@ -64,7 +64,7 @@ nav a .noro-icon, .chevron { color: var(--noro-metadata); }
 .recent-heading { padding: var(--noro-gap-tight) var(--noro-gap-inline); }
 .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .date { white-space: nowrap; }
-nav span:not(.name) { margin-inline-start: auto; font: var(--noro-code); color: var(--noro-text-muted); }
+nav span:not(.name) { margin-inline-start: auto; font: var(--noro-caption); font-variant-numeric: tabular-nums; color: var(--noro-text-muted); }
 footer {
   display: grid;
   justify-items: start;
@@ -145,7 +145,7 @@ main {
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
     transition: transform var(--noro-motion-panel);
-    @starting-style { transform: translateX(calc(-1 * var(--noro-gap-panel))); }
+    @starting-style { opacity: 1; scale: 1; transform: translateX(-100%); }
   }
   .chevron { transition: transform var(--noro-motion-feedback); }
   .brand[aria-expanded='true'] .chevron { transform: rotate(180deg); }

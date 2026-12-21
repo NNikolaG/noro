@@ -4,7 +4,7 @@
     [id]="triggerId" [disabled]="disabled()" [softDisabled]="false" [(expanded)]="expanded"
     [attr.aria-label]="label()" (blur)="touch.emit()">
     <span>{{ selected()?.label ?? 'Izaberite' }}</span>
-    <span class="chevron" aria-hidden="true"></span>
+    <noro-icon name="down" class="chevron" />
   </button>
 </div>
 
@@ -20,7 +20,7 @@
       @for (option of options(); track option.value) {
         <div ngOption [value]="option.value" [label]="option.label" (click)="closeAfterSelection()">
           <span>{{ option.label }}</span>
-          <span class="check" aria-hidden="true">✓</span>
+          <noro-icon name="check" class="check" />
         </div>
       }
     </div>

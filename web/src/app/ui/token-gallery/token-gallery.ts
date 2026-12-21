@@ -101,6 +101,7 @@ export class TokenGallery {
       kind: 'motion',
       samples: [
         { label: 'Pritisak', token: '--noro-motion-feedback' },
+        { label: 'Otvaranje menija', token: '--noro-motion-popup' },
         { label: 'Otvaranje panela', token: '--noro-motion-panel' },
         { label: 'Obrada', token: '--noro-motion-spin' },
         { label: 'Napredak', token: '--noro-motion-progress' },
