@@ -79,7 +79,7 @@ export class AuthApi {
   }
 
   verifyEmail(token: string): Observable<void> {
-    return this.http.post<void>(`${apiBase}/auth/email/verify`, { token }, { context: notify('Email je potvrđen.') });
+    return this.http.post<void>(`${apiBase}/auth/email/verify`, { token });
   }
 
   updateName(name: string): Observable<User> {

@@ -9,7 +9,7 @@ import type { User } from './core/auth/auth-api';
 import { PlanApi } from './core/billing/plan-api';
 import { PlanStore } from './core/billing/plan-store';
 import { ParcelsApi } from './core/parcels/parcels-api';
-import { sampleAlerts, sampleDay, sampleParcels } from './core/parcels/sample';
+import { sampleAlerts, sampleCheck, sampleDay, sampleParcels } from './core/parcels/sample';
 import { of, throwError } from 'rxjs';
 import { Theme } from './core/theme';
 
@@ -37,7 +37,7 @@ describe('App', () => {
           parcelsLeft: 7, areaLeft: 45, endsAt: '2027-01-11T12:00:00Z', source: 'manual', renews: false,
           radar: true, intervalDays: 3,
         }) } satisfies Partial<PlanApi> },
-        { provide: ParcelsApi, useValue: { list: () => of(sampleParcels), alerts: () => of(sampleAlerts) } satisfies Partial<ParcelsApi> },
+        { provide: ParcelsApi, useValue: { list: () => of(sampleParcels), alerts: () => of(sampleAlerts), check: () => of(sampleCheck) } satisfies Partial<ParcelsApi> },
       ],
     })
       .compileComponents();

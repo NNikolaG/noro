@@ -1,13 +1,15 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
+import { Auth } from '../../core/auth/auth';
 import { EmailReminder } from '../../core/auth/email-reminder';
+import { readDraft } from '../../core/parcels/parcel-draft';
 import { FilePicker } from '../../ui/file-picker/file-picker';
 import { boundaryFormats } from './boundary-formats';
 
 @Component({
   selector: 'noro-first-parcel',
-  imports: [EmailReminder, FilePicker],
+  imports: [EmailReminder, FilePicker, RouterLink],
   template: `
     <section aria-labelledby="first-title">
       <svg viewBox="0 0 224 96" aria-hidden="true">
@@ -22,12 +24,13 @@ import { boundaryFormats } from './boundary-formats';
       </svg>
       <header aria-live="polite">
         <h2 id="first-title">Dodaj prvu parcelu</h2>
-        <p>Uvezi granice iz datoteke, proveri ih na mapi i daj parceli ime. Praćenje počinje kad sačuvaš parcelu.</p>
+        <p>Nacrtaj granicu na mapi, a mi ti javimo kad se na parceli nešto promeni.</p>
       </header>
-      <noro-file-picker label="Izaberi datoteku" [accept]="formats" (fileChange)="open($event)" />
+      <a class="noro-button" data-variant="primary" routerLink="/parcels/new">{{ started ? 'Nastavi crtanje' : 'Nacrtaj na mapi' }}</a>
       <details>
-        <summary>Nemam datoteku sa granicama</summary>
-        <p>Od geometra zatraži granicu parcele u formatu KML, KMZ ili GeoJSON. Ako dobiješ shapefile, spakuj njegove delove u jednu ZIP datoteku. Fotografija plana ili broj parcele nisu dovoljni za uvoz.</p>
+        <summary>Uvezi iz datoteke</summary>
+        <p>Primamo KML, KMZ, GeoJSON i shapefile spakovan u jednu ZIP datoteku. Fotografija plana ili broj parcele nisu dovoljni za uvoz.</p>
+        <noro-file-picker label="Izaberi datoteku" [accept]="formats" (fileChange)="open($event)" />
       </details>
       <noro-email-reminder />
     </section>
@@ -36,6 +39,7 @@ import { boundaryFormats } from './boundary-formats';
 })
 export class FirstParcel {
   private readonly router = inject(Router);
+  protected readonly started = readDraft(inject(Auth).user()?.id) !== null;
   protected readonly formats = boundaryFormats;
 
   protected open(file: File | null) {

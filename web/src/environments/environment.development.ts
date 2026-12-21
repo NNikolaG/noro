@@ -2,6 +2,7 @@ import type { Environment } from './environment-config';
 
 /** Razvoj: Paddle sandbox. Probna kartica 4242 4242 4242 4242, bilo koji budući datum, CVC 100. */
 export const environment: Environment = {
+  imagery: null,
   paddle: {
     environment: 'sandbox',
     token: 'test_1313ab487151612c224db45b4f5',

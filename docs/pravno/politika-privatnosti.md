@@ -146,6 +146,7 @@ Veb aplikacija koristi samo ono što je neophodno za rad ili što si sam izabrao
 | `__Host-noro_access` | Kolačić, HttpOnly | Prijava: kratkotrajni token za pristup | Do isteka tokena (15 minuta) ili odjave |
 | `__Host-noro_refresh` | Kolačić, HttpOnly | Prijava: obnova pristupa bez ponovnog unosa lozinke | Do isteka sesije ili odjave |
 | `noro-theme` | Lokalno skladište | Svetla ili tamna tema koju si izabrao | Dok ga ne obrišeš u pregledaču |
+| `noro-parcel-draft` | Lokalno skladište | Nacrt nove parcele (granica, ime i vrsta zemljišta), da ga ne izgubiš dok potvrđuješ email ili ako zatvoriš stranicu | Dok ne sačuvaš parcelu, obrišeš nacrt, odjaviš se ili obrišeš nalog |
 | širine panela | Lokalno skladište | Širine spiska parcela i panela sa detaljima koje si podesio | Dok je ne obrišeš u pregledaču |
 
 Ovo je neophodno za uslugu koju si zatražio ili čuva tvoj izbor, pa za to ne tražimo posebnu saglasnost. Nemamo kolačiće za analitiku ni oglase. Paddle-ov kod se učitava kad otvoriš ekran Paket sa ponudom, a njegov prozor za plaćanje može da postavi svoje kolačiće. Podloga mape se učitava sa OpenStreetMap servera (tačka 6). Ako jednom uvedemo analitiku ili druge kolačiće koji nisu neophodni, prvo ćemo tražiti tvoju saglasnost.

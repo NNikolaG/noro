@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 
-import { Auth, homeUrl } from '../../core/auth/auth';
+import { Auth, newParcelUrl } from '../../core/auth/auth';
 import { FieldFeedback } from '../../ui/field-feedback';
 import { PasswordField } from '../../ui/password-field';
 import { fieldErrors, focusFirstError } from './account-form';
@@ -33,7 +33,7 @@ export class Register {
         action: async field => {
           try {
             await this.auth.register(field().value());
-            await this.router.navigateByUrl(homeUrl);
+            await this.router.navigateByUrl(newParcelUrl);
             return undefined;
           } catch (error) {
             return fieldErrors(error, { name: field.name, email: field.email, password: field.password });

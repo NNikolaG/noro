@@ -4,16 +4,19 @@ import { firstValueFrom } from 'rxjs';
 
 import { ApiError, hasProblem } from '../http/problem';
 import { Notices } from '../notices';
+import { clearDraft } from '../parcels/parcel-draft';
 import { AuthApi, type Credentials, type Registration, type User } from './auth-api';
 
 export type RefreshResult = 'refreshed' | 'ended';
 
 /** Gde aplikacija počinje posle prijave. */
 export const homeUrl = '/parcels';
+/** Nov nalog nema parcela, pa počinje od mape, a ne od praznog spiska. */
+export const newParcelUrl = '/parcels/new';
 
 function isWorkspaceUrl(url: string): boolean {
   if (/^\/admin(?:\/(?:audit-log|(?:users|subscriptions)(?:\/[\da-fA-F-]+)?))?(?:[?#]|$)/.test(url)) return true;
-  return /^\/(?:parcels(?:\/import)?|alerts|account(?:\/(?:appearance|plan))?)(?:[?#]|$)/.test(url);
+  return /^\/(?:parcels(?:\/(?:import|new))?|alerts|account(?:\/(?:appearance|plan))?)(?:[?#]|$)/.test(url);
 }
 
 /**
@@ -72,6 +75,7 @@ export class Auth {
       // Sesija je već gotova; odjava i dalje uspeva.
       if (!hasProblem(error, 'unauthenticated')) throw error;
     }
+    clearDraft();
     this.clear();
     await this.router.navigateByUrl('/login');
   }
@@ -79,6 +83,7 @@ export class Auth {
   /** Nalog je obrisan i svi uređaji odjavljeni: nazad na prijavu. */
   async deleteAccount(password: string): Promise<void> {
     await firstValueFrom(this.api.deleteAccount(password));
+    clearDraft();
     this.clear();
     this.notices.success('Nalog je obrisan. Potvrda stiže na email.');
     await this.router.navigateByUrl('/login');

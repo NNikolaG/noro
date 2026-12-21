@@ -1,13 +1,28 @@
 import {
-  afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, input, output, signal, untracked, viewChild,
+  afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, input, linkedSignal, output, signal, untracked,
+  viewChild,
 } from '@angular/core';
 import type { GeoJSONSource, Map as LibreMap } from 'maplibre-gl';
 
 import { ChangeControl } from './change-control';
 import { Tooltip } from '../tooltip/tooltip';
 import { bounds, grid, mapData, mapPoints, scaleStep, type MapParcel, type Point } from './map-data';
+import { IMAGERY } from './imagery';
 import { mapStyle } from './map-style';
 import { Icon } from '../icon';
+
+export interface MapView {
+  readonly center: Point;
+  readonly zoom: number;
+}
+
+/** Srbija; početak kad nema ni izabrane parcele ni zadatog prikaza. */
+const country: MapView = { center: [20.8, 44.1], zoom: 6 };
+
+/** Jedna pločica sme da izostane; tek ovoliko grešaka u istom prikazu znači da podloga ne radi. */
+const failedTiles = 4;
+
+type Backdrop = 'sketch' | 'streets' | 'satellite';
 
 @Component({
   selector: 'noro-parcel-map',
@@ -17,19 +32,35 @@ import { Icon } from '../icon';
 })
 export class ParcelMap {
   readonly parcels = input.required<readonly MapParcel[]>();
-  readonly selected = input.required<MapParcel>();
+  /** null: mapa bez izabrane parcele, za nalaženje mesta i crtanje nove. */
+  readonly selected = input.required<MapParcel | null>();
+  /** Zadat prikaz; svaka nova vrednost pomera mapu. */
+  readonly view = input<MapView | null>(null);
+  /** Prikaz posle svakog pomeranja mape. */
+  readonly viewed = output<MapView>();
   protected readonly hasChanges = computed(() => this.parcels().some(parcel => parcel.change));
   readonly changeSummary = input<string>();
   readonly draft = input<Point[] | null>(null);
   readonly activeVertex = input<number | null>(null);
+  /** Tačka koju treba pomeriti jer granica prelazi preko sebe. */
+  readonly invalidVertex = input<number | null>(null);
+  /** Dodir na mapu ne dodaje tačku: na telefonu je bira nišan, jer prst zaklanja mesto. */
+  readonly aim = input(false);
+  /** Tačka prevučena na novo mesto. */
+  readonly dragged = output<{ index: number; point: Point }>();
   readonly placed = output<Point>();
   readonly vertex = output<number>();
   readonly available = output<void>();
   private readonly revision = signal(0);
+  private readonly drag = signal<{ index: number; point: Point } | null>(null);
+  /** Pregledač posle prevlačenja šalje i klik, a on ne sme da izabere tačku. */
+  private dragEnded = false;
   protected readonly handles = computed(() => {
     this.revision();
     const map = this.map;
-    return map && this.ready() ? this.draft()?.map(point => map.project(point)) ?? [] : [];
+    const drag = this.drag();
+    return map && this.ready()
+      ? this.draft()?.map((point, index) => map.project(drag?.index === index ? drag.point : point)) ?? [] : [];
   });
   protected readonly path = computed(() => this.handles().map(p => p.x + ',' + p.y).join(' '));
   readonly picked = output<string>();
@@ -43,7 +74,11 @@ export class ParcelMap {
   protected readonly failed = signal(false);
   protected readonly boundaries = signal(true);
   protected readonly changes = signal(true);
-  protected readonly streets = signal(false);
+  private readonly locating = computed(() => this.selected() === null);
+  protected readonly imagery = inject(IMAGERY);
+  /** Bez izabrane parcele prazna mreža ne govori gde si, pa mapa počinje od podloge. */
+  protected readonly backdrop = linkedSignal<Backdrop>(() => this.imagery ? 'satellite' : this.locating() ? 'streets' : 'sketch');
+  private failures = 0;
   protected readonly offline = signal(false);
   protected readonly scale = signal({ width: 0, text: '' });
   protected readonly labels = computed(() => {
@@ -55,7 +90,7 @@ export class ParcelMap {
     const { clientWidth: width, clientHeight: height } = map.getContainer();
     const rem = this.rem;
     // Izbor ima prednost, pa se susedni nazivi koji bi ga prekrili izostavljaju.
-    for (const parcel of [selected, ...this.parcels()]) {
+    for (const parcel of selected ? [selected, ...this.parcels()] : this.parcels()) {
       const name = parcel.name ?? parcel.place;
       if (!name) continue;
       const { x, y } = map.project(parcel.center);
@@ -72,32 +107,46 @@ export class ParcelMap {
 
   constructor() {
     afterNextRender(() => void this.initialize());
-    const selectedId = computed(() => this.selected().id);
+    const selectedId = computed(() => this.selected()?.id);
     effect(() => {
       const map = this.map;
       if (!this.ready() || !map) return;
-      const selected = this.selected();
+      const id = this.selected()?.id ?? '';
       void map.getSource<GeoJSONSource>('land')?.setData(mapData(this.parcels()));
       void map.getSource<GeoJSONSource>('points')?.setData(mapPoints(this.parcels()));
-      for (const id of ['active', 'halo']) {
-        map.setFilter(id, ['all', ['==', 'kind', 'parcel'], ['==', 'id', selected.id]]);
+      for (const layer of ['active', 'halo']) {
+        map.setFilter(layer, ['all', ['==', 'kind', 'parcel'], ['==', 'id', id]]);
       }
-      map.setFilter('focus', ['==', 'id', selected.id]);
+      map.setFilter('focus', ['==', 'id', id]);
     });
     effect(() => {
       if (!this.ready()) return;
       selectedId();
       // fitBounds sinhrono emituje move. Oznake mesta ne smeju ponovo da centriraju mapu.
-      untracked(() => this.fit(false));
+      untracked(() => {
+        if (this.selected()) this.fit(false);
+      });
+    });
+    effect(() => {
+      const view = this.view();
+      if (!this.ready() || !view) return;
+      this.framing = 'manual';
+      untracked(() => this.map?.jumpTo({ center: view.center, zoom: view.zoom }));
     });
     effect(() => {
       const map = this.map;
       if (!this.ready() || !map) return;
-      map.getCanvas().style.cursor = this.draft() ? 'crosshair' : '';
+      const drawing = this.draft() !== null;
+      map.getCanvas().style.cursor = drawing && !this.aim() ? 'crosshair' : '';
+      // Dvoklik bi uz dve tačke i uvećao mapu.
+      if (drawing) map.doubleClickZoom.disable();
+      else map.doubleClickZoom.enable();
       for (const id of ['land', 'edges', 'halo', 'active', 'pins', 'focus']) this.visible(id, this.boundaries());
       for (const id of ['change', 'hatch', 'rim']) this.visible(id, this.changes());
-      this.visible('streets', this.streets());
-      this.visible('grid', !this.streets());
+      const backdrop = this.backdrop();
+      this.visible('streets', backdrop === 'streets');
+      if (this.imagery) this.visible('satellite', backdrop === 'satellite');
+      this.visible('grid', backdrop === 'sketch');
     });
   }
 
@@ -116,16 +165,19 @@ export class ParcelMap {
       const container = this.container().nativeElement;
       setWorkerUrl(new URL('maplibre/maplibre-gl-worker.mjs', document.baseURI).href);
       this.rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const selected = this.selected();
+      const start = this.view() ?? (selected ? { center: selected.center, zoom: 15 } : country);
       const map = this.map = new Map({
-        container, style: mapStyle(this.parcels(), this.selected()),
-        center: this.selected().center, zoom: 15, minZoom: 6, maxZoom: 19,
+        container, style: mapStyle(this.parcels(), selected, start.center, this.imagery),
+        center: start.center, zoom: start.zoom, minZoom: 6, maxZoom: 19,
         attributionControl: false, dragRotate: false, pitchWithRotate: false,
         locale: { 'Map.Title': 'Mapa parcela' },
       });
       this.destroyRef.onDestroy(() => map.remove());
       map.on('error', () => {
-        if (this.streets()) {
-          this.streets.set(false);
+        if (this.ready() && this.backdrop() !== 'sketch') {
+          if (++this.failures < failedTiles) return;
+          this.backdrop.set('sketch');
           this.offline.set(true);
         } else if (!this.ready()) this.failed.set(true);
       });
@@ -137,13 +189,16 @@ export class ParcelMap {
       map.on('resize', () => {
         if (this.ready() && this.framing !== 'manual') this.fit(this.framing === 'all');
       });
-      map.on('moveend', () => this.updateGrid(map));
+      map.on('moveend', () => {
+        this.failures = 0;
+        this.updateGrid(map);
+        this.emitView(map);
+      });
       map.on('move', () => this.updateView(map));
       const enter = (event: KeyboardEvent) => {
         if (event.key !== 'Enter' || !this.draft()) return;
         event.preventDefault();
-        const { lng, lat } = map.getCenter();
-        this.placed.emit([lng, lat]);
+        this.placeCenter();
       };
       const canvas = map.getCanvas();
       canvas.addEventListener('keydown', enter);
@@ -151,13 +206,13 @@ export class ParcelMap {
       map.on('click', event => {
         if (!this.ready()) return;
         if (this.draft()) {
-          this.placed.emit([event.lngLat.lng, event.lngLat.lat]);
+          if (!this.aim()) this.placed.emit([event.lngLat.lng, event.lngLat.lat]);
           return;
         }
         const hit = map.queryRenderedFeatures(event.point, { layers: ['focus', 'pins', 'land', 'change'] })[0];
         if (!hit) return;
         const id = hit.properties['id'];
-        if (id === this.selected().id) this.fit(false);
+        if (id === this.selected()?.id) this.fit(false);
         this.picked.emit(id);
       });
       map.once('load', () => {
@@ -166,6 +221,7 @@ export class ParcelMap {
         this.ready.set(true);
         this.available.emit();
         this.updateView(map);
+        this.emitView(map);
         const observer = new MutationObserver(() => this.colors());
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         const scheme = matchMedia('(prefers-color-scheme: dark)');
@@ -179,6 +235,57 @@ export class ParcelMap {
     } catch {
       this.failed.set(true);
     }
+  }
+
+  /** Tačka u sredini mape: dugme na telefonu i Enter na tastaturi. */
+  placeCenter() {
+    const center = this.map?.getCenter();
+    if (center && this.ready()) this.placed.emit([center.lng, center.lat]);
+  }
+
+  /** Kadrira zadatu granicu, npr. kad se korisnik vrati na započeto crtanje. */
+  show(boundary: Point[]) {
+    this.framing = 'manual';
+    if (boundary.length > 1) this.frame([{ boundary }]);
+    else if (boundary.length) this.map?.jumpTo({ center: boundary[0], zoom: 16 });
+  }
+
+  protected grab(event: PointerEvent, index: number) {
+    if (event.button !== 0) return;
+    this.dragEnded = false;
+    const handle = event.currentTarget as HTMLElement;
+    const start = { x: event.clientX, y: event.clientY };
+    handle.setPointerCapture(event.pointerId);
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    handle.addEventListener('pointermove', move => {
+      const map = this.map;
+      // Mali pomak je i dalje klik.
+      if (!map || (!this.drag() && Math.hypot(move.clientX - start.x, move.clientY - start.y) < 4)) return;
+      const frame = map.getContainer().getBoundingClientRect();
+      const { lng, lat } = map.unproject([move.clientX - frame.left, move.clientY - frame.top]);
+      this.drag.set({ index, point: [lng, lat] });
+    }, { signal });
+    const end = (save: boolean) => {
+      listeners.abort();
+      const drag = this.drag();
+      this.drag.set(null);
+      if (!drag) return;
+      this.dragEnded = true;
+      if (save) this.dragged.emit(drag);
+    };
+    handle.addEventListener('pointerup', () => end(true), { signal });
+    handle.addEventListener('pointercancel', () => end(false), { signal });
+  }
+
+  protected chooseVertex(index: number) {
+    if (this.dragEnded) this.dragEnded = false;
+    else this.vertex.emit(index);
+  }
+
+  private emitView(map: LibreMap) {
+    const { lng, lat } = map.getCenter();
+    this.viewed.emit({ center: [lng, lat], zoom: map.getZoom() });
   }
 
   private updateView(map: LibreMap) {
@@ -247,12 +354,12 @@ export class ParcelMap {
   protected pickLabel(id: string) {
     this.closeLayers();
     this.map?.getCanvas().focus({ preventScroll: true });
-    if (id === this.selected().id) this.fit(false);
+    if (id === this.selected()?.id) this.fit(false);
     this.picked.emit(id);
   }
 
   protected inspectChange() {
-    const boundary = this.parcels().find(parcel => parcel.id === this.selected().id)?.change;
+    const boundary = this.parcels().find(parcel => parcel.id === this.selected()?.id)?.change;
     if (!boundary) return;
     this.closeLayers();
     this.changes.set(true);
@@ -261,8 +368,11 @@ export class ParcelMap {
   }
 
   protected fit(all: boolean) {
+    const selected = this.selected();
+    const shapes = all ? this.parcels() : selected ? [selected] : [];
+    if (!shapes.length) return;
     this.framing = all ? 'all' : 'selected';
-    this.frame(all ? this.parcels() : [this.selected()]);
+    this.frame(shapes);
   }
 
   private frame(shapes: readonly Pick<MapParcel, 'boundary'>[]) {
@@ -289,8 +399,9 @@ export class ParcelMap {
     if (layers?.open) layers.open = false;
   }
 
-  protected toggleStreets() {
+  protected toggle(backdrop: Backdrop) {
     this.offline.set(false);
-    this.streets.update(on => !on);
+    this.failures = 0;
+    this.backdrop.update(current => current === backdrop ? 'sketch' : backdrop);
   }
 }

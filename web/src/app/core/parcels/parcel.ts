@@ -72,6 +72,35 @@ export interface ParcelAlert extends AlertRecord {
   readonly parcel: Parcel;
 }
 
+/**
+ * Promena od pre dodavanja parcele (odluka 0018). Pitanje vlasniku, ne upozorenje: nema je u listi
+ * upozorenja ni u broju u navigaciji.
+ */
+export interface EarlierChange {
+  readonly id: string;
+  readonly kind: string;
+  /** Poslednji čist snimak pre promene i snimak na kome se vidi, YYYY-MM-DD; mogu biti isti dan. */
+  readonly from: string;
+  readonly to: string;
+  readonly area: number | null;
+  readonly location: string;
+  readonly feedback: AlertFeedback | null;
+}
+
+/** Šta je na parceli do sada pregledano. Dok nije `completed`, ne sme se tvrditi da promena nema. */
+export interface ParcelCheck {
+  readonly status: components['schemas']['ParcelCheck']['status'];
+  /** ISO vreme poslednjeg pregleda. */
+  readonly checkedAt: string | null;
+  readonly images: number;
+  /** Dani snimaka, YYYY-MM-DD. */
+  readonly firstImage: string | null;
+  readonly lastImage: string | null;
+  /** O periodu pre ovog dana se ne tvrdi ništa. */
+  readonly comparedFrom: string | null;
+  readonly earlier: readonly EarlierChange[];
+}
+
 /** Granica pročitana iz datoteke, pre čuvanja. */
 export interface ImportedBoundary {
   /** Ime iz datoteke; null kad ga nema. */

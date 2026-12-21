@@ -1,16 +1,23 @@
 import type { StyleSpecification } from 'maplibre-gl';
-import { grid, mapData, mapPoints, type MapParcel } from './map-data';
+import type { ImageryConfig } from '../../../environments/environment-config';
+import { grid, mapData, mapPoints, type MapParcel, type Point } from './map-data';
 
-export function mapStyle(parcels: readonly MapParcel[], selected: MapParcel): StyleSpecification {
+export function mapStyle(
+  parcels: readonly MapParcel[], selected: MapParcel | null, center: Point, imagery: ImageryConfig | null,
+): StyleSpecification {
+  const id = selected?.id ?? '';
   return {
     version: 8,
     sources: {
-      grid: { type: 'geojson', data: grid(selected.center) },
+      grid: { type: 'geojson', data: grid(center) },
       land: { type: 'geojson', data: mapData(parcels) },
       points: { type: 'geojson', data: mapPoints(parcels) },
       streets: {
         type: 'raster', tileSize: 256, maxzoom: 19,
         tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      },
+      ...imagery && {
+        satellite: { type: 'raster' as const, tileSize: imagery.tileSize, maxzoom: imagery.maxZoom, tiles: [imagery.tiles] },
       },
     },
     layers: [
@@ -19,6 +26,9 @@ export function mapStyle(parcels: readonly MapParcel[], selected: MapParcel): St
         id: 'grid', source: 'grid', type: 'line',
         paint: { 'line-opacity': ['case', ['get', 'major'], 0.23, 0.085] },
       },
+      ...imagery ? [{
+        id: 'satellite', type: 'raster' as const, source: 'satellite', layout: { visibility: 'none' as const },
+      }] : [],
       { id: 'streets', type: 'raster', source: 'streets', layout: { visibility: 'none' } },
       {
         id: 'land', type: 'fill', source: 'land', filter: ['==', 'kind', 'parcel'],
@@ -41,11 +51,11 @@ export function mapStyle(parcels: readonly MapParcel[], selected: MapParcel): St
         paint: { 'line-width': 1.25 },
       },
       {
-        id: 'halo', type: 'line', source: 'land', filter: ['all', ['==', 'kind', 'parcel'], ['==', 'id', selected.id]],
+        id: 'halo', type: 'line', source: 'land', filter: ['all', ['==', 'kind', 'parcel'], ['==', 'id', id]],
         paint: { 'line-width': 5, 'line-opacity': 0.85 },
       },
       {
-        id: 'active', type: 'line', source: 'land', filter: ['all', ['==', 'kind', 'parcel'], ['==', 'id', selected.id]],
+        id: 'active', type: 'line', source: 'land', filter: ['all', ['==', 'kind', 'parcel'], ['==', 'id', id]],
         paint: { 'line-width': 2.5 },
       },
       {
@@ -53,7 +63,7 @@ export function mapStyle(parcels: readonly MapParcel[], selected: MapParcel): St
         paint: { 'circle-radius': 5, 'circle-stroke-width': 2 },
       },
       {
-        id: 'focus', type: 'circle', source: 'points', maxzoom: 14, filter: ['==', 'id', selected.id],
+        id: 'focus', type: 'circle', source: 'points', maxzoom: 14, filter: ['==', 'id', id],
         paint: { 'circle-radius': 8, 'circle-stroke-width': 2 },
       },
     ],

@@ -68,9 +68,21 @@ Vremenska traka koristi datume upozorenja svih parcela. „Do” uključuje izab
 
 `noro-parcel-map` u `ui/parcel-map` učitava MapLibre GL JS na zahtev. Prima `parcels` i `selected`, a događaj `picked` vraća identifikator parcele. Mreža lokalne skice prati razmeru i položaj mape. Bez WebGL-a ostaje statična skica. Uključivanje OpenStreetMap podloge šalje zahteve za prikazano područje na `tile.openstreetmap.org`. Izvor je naveden na mapi. Pri grešci se vraća lokalna skica. Vremenska traka ne menja uličnu podlogu.
 
+## Nova parcela
+
+`/parcels/new` ima tri koraka nad istom mapom: mesto, crtanje, ime i vrsta. Tok i tekstovi su u `docs/prvih-5-minuta.md`. Novi nalog počinje ovde, a ne od praznog spiska. Naselja, koordinate i „Moja lokacija” samo pomeraju mapu. Crtanje se nudi tek kad se na mapi razlikuju putevi i međe.
+
+Prva tačka zatvara ispravnu granicu. Ostale tačke se prevlače, ili se biraju za pomeranje i uklanjanje. Kad se linije seku, označena je tačka koju treba pomeriti. Na ekranu na dodir tačka se dodaje dugmetom, na mestu nišana u sredini mape. Nacrt se čuva u pregledaču, vezan za nalog, dok parcela ne bude sačuvana ili se korisnik ne odjavi. Link za potvrdu emaila vraća na započeti nacrt.
+
+Satelitska podloga se podešava u `environments/` (`imagery`). Dok provajder nije izabran, crtanje počinje od ulične mape, a sloj „Satelitska slika” se ne prikazuje.
+
+## Prvi pregled
+
+Detalji parcele kažu šta je do sada pregledano. „Nema zabeleženih upozorenja” piše tek kad je važeća granica upoređena sa prethodnim godinama. Ranija promena je pitanje vlasniku i ne ulazi u upozorenja. Na uskom ekranu ispod mape stoji red koji otvara detalje dok pregled nije gotov ili pitanje čeka odgovor.
+
 ## Uvoz parcela
 
-Kada je spisak uspešno učitan i prazan, prvi ekran nudi izbor datoteke i uputstvo kako doći do granica. Izbor vodi na pregled preko prolaznog `NavigationExtras.info`. Datoteka se ne čuva u URL-u ni istoriji. Čuvanje počinje samo na potvrdu korisnika. Dok nema parcela, podsetnik za potvrdu emaila stoji uz prvi uvoz. Posle čuvanja prelazi u navigaciju.
+Kada je spisak uspešno učitan i prazan, prvi ekran nudi crtanje na mapi, a ispod njega izbor datoteke. Izbor vodi na pregled preko prolaznog `NavigationExtras.info`. Datoteka se ne čuva u URL-u ni istoriji. Čuvanje počinje samo na potvrdu korisnika. Dok nema parcela, podsetnik za potvrdu emaila stoji uz prvi uvoz. Posle čuvanja prelazi u navigaciju.
 
 Strelica u zaglavlju vraća na poslednju parcelu i datum. U redu za uvoz polje za potvrdu bira parcelu za čuvanje. Skica otvara zaseban pregled na mapi sa svim ispravnim granicama iz datoteke, uključujući odvojene delove i unutrašnje prstenove. Promena prikazane parcele ne menja izbor za čuvanje. Escape zatvara pregled i vraća fokus na skicu.
 

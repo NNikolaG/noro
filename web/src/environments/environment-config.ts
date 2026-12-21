@@ -14,7 +14,20 @@ export interface PaddleConfig {
   readonly plans: readonly PaddlePlan[];
 }
 
+/** Satelitska podloga kao rasterske pločice. Ključ u adresi je javan, pa mora biti ograničen na naš domen. */
+export interface ImageryConfig {
+  /** Adresa pločica sa {z}, {x} i {y}. */
+  readonly tiles: string;
+  readonly tileSize: number;
+  readonly maxZoom: number;
+  /** Obavezan navod provajdera i stranica sa uslovima. */
+  readonly attribution: string;
+  readonly attributionUrl: string;
+}
+
 export interface Environment {
+  /** null: provajder satelitske podloge još nije izabran. */
+  readonly imagery: ImageryConfig | null;
   /** null: kupovina na vebu se ne nudi (produkcijski nalog kod Paddle-a još ne postoji). */
   readonly paddle: PaddleConfig | null;
 }

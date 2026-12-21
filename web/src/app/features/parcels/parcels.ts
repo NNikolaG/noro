@@ -2,8 +2,9 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, linkedSignal, signal, viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { catchError, EMPTY, expand, of, switchMap, timer } from 'rxjs';
 
 import { FirstParcel } from './first-parcel';
 import { ParcelList } from './parcel-list';
@@ -13,7 +14,8 @@ import { Icon } from '../../ui/icon';
 import { SeasonNotice } from '../../core/billing/season-notice';
 import { SatelliteSource } from '../../ui/satellite-source';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
-import type { Parcel, ParcelAlert } from '../../core/parcels/parcel';
+import type { EarlierChange, Parcel, ParcelAlert } from '../../core/parcels/parcel';
+import { ParcelsApi } from '../../core/parcels/parcels-api';
 import { CollectionStatus } from '../../ui/collection-status';
 import { Workspace } from '../../core/shell/workspace';
 import { PageToolbarContent } from '../../core/shell/page-toolbar';
@@ -22,6 +24,8 @@ import { ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { BoundaryDraft } from './boundary';
 import { outerRings } from '../../core/parcels/sketch';
 import { BoundaryEditor } from './boundary-editor';
+import { checkState, checkTitles, unfinished } from './check-state';
+import { ParcelCheckCard } from './parcel-check';
 import { ParcelTimeline } from './parcel-timeline';
 import { DayPipe } from '../../ui/day';
 import { Notices } from '../../core/notices';
@@ -33,13 +37,16 @@ function staleZone(alert: ParcelAlert) {
   return Date.parse(alert.createdAt) < Date.parse(alert.parcel.geometryUpdatedAt);
 }
 
+/** Koliko često se pita za nezavršen pregled dok je ekran otvoren. */
+const checkInterval = 60_000;
+
 type Panel = 'list' | 'details';
 
 @Component({
   selector: 'noro-parcels',
   imports: [
     FirstParcel, CollectionStatus, ParcelList, PanelResizer, Icon, NgTemplateOutlet, RouterLink, ParcelMap,
-    ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent, DayPipe,
+    ParcelCheckCard, ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent, DayPipe,
     SatelliteSource, SeasonNotice,
   ],
   templateUrl: './parcels.html',
@@ -50,6 +57,7 @@ export class Parcels {
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
   private readonly closeSheet = viewChild.required<ElementRef<HTMLButtonElement>>('closeSheet');
+  private readonly api = inject(ParcelsApi);
   protected readonly store = inject(ParcelsStore);
   protected readonly parcels = this.store.all;
   protected readonly data = this.store.parcels;
@@ -122,6 +130,33 @@ export class Parcels {
     const share = alert.parcel.area > 0 ? ' · ' + percent.format(alert.area / alert.parcel.area) : '';
     return formatHectares(alert.area) + share;
   });
+  /** Pregled izabrane parcele. Ponovo se čita kad se promeni granica ili pauza, i dok ne bude završen. */
+  protected readonly check = rxResource({
+    params: () => {
+      const parcel = this.selected();
+      return parcel && { id: parcel.id, version: parcel.geometryUpdatedAt, paused: parcel.pausedBy !== null };
+    },
+    stream: ({ params }) => this.api.check(params.id).pipe(
+      expand(check => {
+        const parcel = this.store.find(params.id);
+        if (!parcel || !unfinished(parcel, check)) return EMPTY;
+        return timer(checkInterval).pipe(switchMap(() => this.api.check(params.id)), catchError(() => of(check)));
+      }),
+    ),
+  });
+  /** null dok pregled nije učitan: tada se ne tvrdi ni da je parcela pregledana ni da nije. */
+  protected readonly review = computed(() => {
+    const parcel = this.selected();
+    if (!parcel || !this.check.hasValue()) return null;
+    const check = this.check.value();
+    const state = checkState(parcel, check, this.current().some(alert => alert.parcel.id === parcel.id));
+    return {
+      check, state, title: checkTitles[state],
+      /** Izostanak upozorenja nešto znači tek posle poređenja ove granice. */
+      compared: state === 'earlier' || state === 'clear' || state === 'reviewed',
+      open: state === 'earlier' ? check.earlier.some(change => change.feedback === null) : state !== 'clear' && state !== 'reviewed',
+    };
+  });
   protected readonly parcelDays = computed(() => {
     const id = this.selected()?.id;
     return new Set(this.current().filter(a => a.parcel.id === id).map(a => a.date));
@@ -177,6 +212,12 @@ export class Parcels {
       const state = panel === 'list' ? this.showList : this.showDetails;
       state.update(value => !value);
     }
+  }
+
+  protected answered(change: EarlierChange) {
+    this.check.update(check => check && {
+      ...check, earlier: check.earlier.map(item => item.id === change.id ? change : item),
+    });
   }
 
   protected edit() {

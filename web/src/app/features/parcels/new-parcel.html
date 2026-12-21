@@ -1,0 +1,104 @@
+<ng-template noroPageToolbar>
+  <div class="noro-inline">
+    <a class="noro-button" data-variant="ghost" data-icon-only [routerLink]="back()"
+      aria-label="Nazad na parcele" title="Nazad na parcele"><noro-icon name="back" /></a>
+    <h1>Nova parcela</h1>
+  </div>
+</ng-template>
+
+<noro-parcel-map [parcels]="parcels()" [selected]="null" [view]="view()" [aim]="aim"
+  [draft]="step() === 'draw' ? draft.points() : null" [activeVertex]="draft.active()" [invalidVertex]="draft.conflict()"
+  (available)="showSaved()" (viewed)="moved($event)" (placed)="place($event)" (vertex)="choose($event)"
+  (dragged)="draft.move($event.index, $event.point)" />
+
+<section class="panel noro-stack" aria-labelledby="new-parcel-title">
+  @switch (step()) {
+    @case ('place') {
+      <h2 #heading id="new-parcel-title" tabindex="-1">Gde je tvoja parcela?</h2>
+      <noro-place-finder (found)="view.set({ center: $event.center, zoom: $event.zoom })" />
+      <p class="noro-caption" role="status">
+        {{ close() ? 'Kad prepoznaš svoju parcelu, počni crtanje.' : 'Približi mapu dok ne prepoznaš svoju parcelu.' }}
+      </p>
+      <div class="noro-inline">
+        @if (close()) {
+          <button type="button" class="noro-button" data-variant="primary" (click)="step.set('draw')">Počni crtanje</button>
+        }
+        <a class="noro-button" data-variant="ghost" routerLink="/parcels/import">Uvezi iz datoteke</a>
+      </div>
+    }
+    @case ('draw') {
+      <h2 #heading id="new-parcel-title" tabindex="-1">Nacrtaj granicu</h2>
+      <p role="status">{{ instruction() }}</p>
+      @if (area(); as value) { <strong class="area">oko {{ value | hectares }}</strong> }
+      @if (small()) {
+        <p class="noro-caption">Parcela je mala za satelit. Videćemo samo promenu na celoj parceli, ne na njenom delu.</p>
+      }
+      <div class="noro-inline">
+        @if (aim) {
+          <button type="button" class="noro-button" (click)="addPoint()">{{ draft.active() === null ? 'Dodaj tačku' : 'Pomeri tačku' }}</button>
+        }
+        @if (draft.active() !== null) {
+          <button type="button" class="noro-button" (click)="draft.remove()">Ukloni tačku</button>
+        }
+        <button type="button" class="noro-button" [disabled]="!draft.canUndo()" (click)="draft.undo()">Poništi</button>
+        <button type="button" class="noro-button" [disabled]="!draft.points().length" (click)="draft.replace([])">Kreni ispočetka</button>
+        <button type="button" class="noro-button" data-variant="primary" [disabled]="!draft.result()" (click)="finish()">Gotovo</button>
+      </div>
+      <p class="noro-caption">Granica služi samo za praćenje i ne mora da bude precizna kao u katastru.</p>
+      <button type="button" class="noro-button" data-variant="ghost" (click)="step.set('place')">Nađi drugo mesto</button>
+    }
+    @case ('details') {
+      <h2 #heading id="new-parcel-title" tabindex="-1">Kako je zoveš?</h2>
+      <form [formRoot]="form" class="noro-stack">
+        <div class="noro-field">
+          <label for="new-parcel-name">Ime parcele</label>
+          <input id="new-parcel-name" class="noro-input" autocomplete="off" [formField]="form.name" #name="noroField">
+          <span class="noro-field-error" [id]="name.errorId">{{ name.message() }}</span>
+        </div>
+        <fieldset class="noro-radio-group">
+          <legend>Vrsta zemljišta</legend>
+          <div class="noro-segments">
+            @for (type of landTypes; track type.value) {
+              <label><input type="radio" [value]="type.value" [formField]="form.landType"> {{ type.label }}</label>
+            }
+          </div>
+        </fieldset>
+        @if (!forest()) {
+          <p class="noro-caption" role="status">Upozorenja su proverena na šumi. Na drugom zemljištu žetva ili košenje mogu da izgledaju kao promena.</p>
+        }
+        @if (area(); as value) { <p>Površina: oko {{ value | hectares }}</p> }
+        @if (small()) {
+          <p class="noro-caption">Parcela je mala za satelit. Videćemo samo promenu na celoj parceli, ne na njenom delu.</p>
+        }
+        @if (failure(); as message) { <p class="noro-field-error" role="alert">{{ message }}</p> }
+        @if (overPlan(); as over) {
+          <div class="noro-stack limit" role="status">
+            @if (over.unverified) {
+              <p>
+                Parcela ima oko {{ area()! | hectares }} i ne staje u paket {{ over.plan.name }}, koji važi dok ne potvrdiš email.
+                Potvrdi {{ user()?.email }} i dobijaš 30 dana paketa Čuvar, za parcele do 50 ha ukupno.
+              </p>
+              <div class="noro-inline">
+                <button type="button" class="noro-button" [attr.aria-disabled]="checking()" (click)="confirmed()">Potvrdio sam</button>
+                <button type="button" class="noro-button" data-variant="ghost" [attr.aria-disabled]="checking()" (click)="resend()">Pošalji link ponovo</button>
+              </div>
+            } @else {
+              <p>
+                Parcela ima oko {{ area()! | hectares }} i ne staje u paket {{ over.plan.name }}.
+                @if (over.plan.areaLeft !== null) { Slobodno je još {{ over.plan.areaLeft | hectares }}. }
+                @if (over.plan.parcelsLeft === 0) { Dostignut je broj parcela u paketu. }
+              </p>
+              <a class="noro-button" routerLink="/account/plan">Pogledaj pakete</a>
+            }
+            <p class="noro-caption">Nacrt je sačuvan u ovom pregledaču, pa možeš da nastaviš kasnije.</p>
+          </div>
+        }
+        <div class="noro-inline">
+          <button type="submit" class="noro-button" data-variant="primary"
+            [attr.aria-disabled]="form().submitting() || overPlan() !== null">{{ form().submitting() ? 'Čuvanje…' : 'Prati ovu parcelu' }}</button>
+          <button type="button" class="noro-button" data-variant="ghost" [disabled]="form().submitting()" (click)="step.set('draw')">Izmeni granicu</button>
+        </div>
+      </form>
+    }
+  }
+</section>

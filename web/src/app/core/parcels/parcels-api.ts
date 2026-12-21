@@ -5,9 +5,12 @@ import { EMPTY, expand, map, type Observable, reduce } from 'rxjs';
 
 import type { components } from '../api/schema';
 import { apiBase } from '../http/problem';
+import { quietly } from '../http/problem-interceptor';
 import type { Point } from '../../ui/parcel-map/map-data';
 import { landTypes } from './parcel';
-import type { AlertFeedback, AlertRecord, AlertStatus, ImportedBoundary, NewParcel, Parcel, ParcelImport } from './parcel';
+import type {
+  AlertFeedback, AlertRecord, AlertStatus, EarlierChange, ImportedBoundary, NewParcel, Parcel, ParcelCheck, ParcelImport,
+} from './parcel';
 import { sketchShape } from './sketch';
 
 type Schemas = components['schemas'];
@@ -85,6 +88,28 @@ function toAlert(alert: Schemas['Alert']): AlertRecord {
   };
 }
 
+const day = (value: string | null) => value?.slice(0, 10) ?? null;
+
+function toEarlier(alert: Schemas['Alert']): EarlierChange {
+  const { id, area, location, feedback } = toAlert(alert);
+  return {
+    id, kind: alert.kind, area, location, feedback,
+    from: alert.observed_from.slice(0, 10), to: alert.observed_to.slice(0, 10),
+  };
+}
+
+function toCheck(check: Schemas['ParcelCheck']): ParcelCheck {
+  return {
+    status: check.status,
+    checkedAt: check.checked_at,
+    images: check.images_count,
+    firstImage: day(check.first_image_at),
+    lastImage: day(check.last_image_at),
+    comparedFrom: day(check.compared_from),
+    earlier: check.earlier_changes.map(toEarlier),
+  };
+}
+
 function toImported(item: Schemas['ImportedParcel']): ImportedBoundary {
   return {
     name: item.name,
@@ -113,6 +138,12 @@ export class ParcelsApi {
   create(parcel: NewParcel): Observable<Parcel> {
     const body: Schemas['CreateParcelRequest'] = { name: parcel.name, land_type: parcel.landType, geometry: parcel.geometry };
     return this.http.post<Schemas['Parcel']>(`${apiBase}/parcels`, body).pipe(map(toParcel));
+  }
+
+  /** Prvi pregled parcele i ranije promene. Grešku prikazuje kartica pregleda, jer se pita i u pozadini. */
+  check(id: string): Observable<ParcelCheck> {
+    return this.http.get<Schemas['ParcelCheck']>(`${apiBase}/parcels/${encodeURIComponent(id)}/check`, { context: quietly() })
+      .pipe(map(toCheck));
   }
 
   /** Granice iz KML, KMZ, GeoJSON ili zipovanog shapefile-a; ništa se ne čuva. */

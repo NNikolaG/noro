@@ -6,7 +6,10 @@ import { of, throwError } from 'rxjs';
 
 import { Auth } from '../../core/auth/auth';
 import { AuthApi, type User } from '../../core/auth/auth-api';
+import { PlanApi } from '../../core/billing/plan-api';
 import { ApiError } from '../../core/http/problem';
+import { Notices } from '../../core/notices';
+import { saveDraft } from '../../core/parcels/parcel-draft';
 import { VerifyEmail } from './verify-email';
 
 @Component({ template: '' })
@@ -20,14 +23,30 @@ function setup(verifyEmail: AuthApi['verifyEmail'], me: () => ReturnType<AuthApi
       provideRouter([
         { path: 'verify-email', component: VerifyEmail },
         { path: 'parcels', component: Stub },
+        { path: 'parcels/new', component: Stub },
         { path: 'login', component: Stub },
       ]),
       { provide: AuthApi, useValue: { verifyEmail, me } satisfies Partial<AuthApi> },
+      { provide: PlanApi, useValue: { plan: () => of({
+        name: 'Čuvar', parcels: 0, area: 0, parcelLimit: null, areaLimit: 50, parcelsLeft: null, areaLeft: 50,
+        endsAt: '2199-01-21T12:00:00Z', source: 'trial', renews: false, radar: true, intervalDays: 3,
+      }) } satisfies Partial<PlanApi> },
     ],
   });
 }
 
 describe('VerifyEmail', () => {
+  afterEach(() => localStorage.clear());
+
+  it('returns to the unfinished parcel and says how long the trial lasts', async () => {
+    saveDraft(old.id, { points: [[19.8, 43.8]], name: 'Šuma', landType: 'forest', closed: false });
+    setup(() => of(undefined), () => of(old));
+    await RouterTestingHarness.create('/verify-email?token=noro_ev_abc');
+    await vi.waitFor(() => expect(TestBed.inject(Notices).current()?.message)
+      .toBe('Email je potvrđen. Paket Čuvar je uključen do 21. januara 2199.'));
+    expect(TestBed.inject(Router).url).toBe('/parcels/new');
+  });
+
   it('shows the new address after confirming an email change while signed in', async () => {
     const changed: User = { ...old, email: 'petar.novi@example.com' };
     const me = vi.fn().mockReturnValueOnce(of(old)).mockReturnValueOnce(of(changed));

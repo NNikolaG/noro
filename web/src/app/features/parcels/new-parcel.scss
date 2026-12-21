@@ -1,0 +1,24 @@
+/* Samo raspored; izgled ovih ekrana određuje dizajn (docs/prvih-5-minuta.md). */
+:host {
+  display: grid;
+  grid-template-columns: 21rem minmax(0, 1fr);
+  block-size: 100%;
+  min-block-size: var(--noro-map-min-height);
+}
+noro-parcel-map { grid-area: 1 / 2; }
+.panel {
+  grid-area: 1 / 1;
+  padding: var(--noro-gap-stack);
+  overflow-y: auto;
+  font: var(--noro-label);
+}
+h1, h2 { margin: 0; font: var(--noro-panel-title); }
+h2:focus { outline: none; }
+p { margin: 0; overflow-wrap: anywhere; }
+.area { font-variant-numeric: tabular-nums; }
+@media (max-width: 52rem) {
+  :host { grid-template: minmax(12rem, 1fr) auto / minmax(0, 1fr); }
+  noro-parcel-map { grid-area: 1 / 1; }
+  .panel { grid-area: 2 / 1; max-block-size: 55dvh; gap: var(--noro-gap-inline); padding: var(--noro-gap-control); }
+}
+a.noro-button { text-decoration: none; }

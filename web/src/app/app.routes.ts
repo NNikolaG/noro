@@ -69,6 +69,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/parcels/parcels').then(m => m.Parcels),
       },
       {
+        path: 'parcels/new', title: 'Nova parcela · Noro',
+        loadComponent: () => import('./features/parcels/new-parcel').then(m => m.NewParcel),
+      },
+      {
         path: 'parcels/import', title: 'Uvoz parcela · Noro',
         loadComponent: () => import('./features/parcels/parcel-import').then(m => m.ParcelImport),
       },

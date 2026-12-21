@@ -11,7 +11,7 @@ import { PlanStore } from './core/billing/plan-store';
 import { ApiError } from './core/http/problem';
 import type { AlertRecord, Parcel } from './core/parcels/parcel';
 import { ParcelsApi } from './core/parcels/parcels-api';
-import { sampleAlerts, sampleDay, sampleParcels } from './core/parcels/sample';
+import { sampleAlerts, sampleCheck, sampleDay, sampleParcels } from './core/parcels/sample';
 import type { Point } from './ui/parcel-map/map-data';
 import { ParcelsStore } from './core/parcels/parcels-store';
 import { Workspace } from './core/shell/workspace';
@@ -49,6 +49,7 @@ describe('Workspace navigation', () => {
         useValue: {
           list: () => of(sampleParcels),
           alerts: () => of(sampleAlerts),
+          check: () => of(sampleCheck),
           updateBoundary: () => of(sampleParcels[0]),
           setMonitoring: () => of(sampleParcels[0]),
           setFeedback: (id, feedback) => of({ ...sampleAlerts.find(alert => alert.id === id)!, feedback }),
@@ -127,7 +128,7 @@ describe('Workspace navigation', () => {
     await harness.fixture.whenStable();
     expect(root.querySelector('noro-alert-preview')).toBe(preview);
     await harness.navigateByUrl('/alerts?parcel=field');
-    expect(root.textContent).toContain('Nema upozorenja za izabranu parcelu');
+    expect(root.textContent).toContain('Ovde stižu upozorenja za izabranu parcelu');
   });
 
   it('moves an open preview with the keyboard and closes it without leaving the row', async () => {

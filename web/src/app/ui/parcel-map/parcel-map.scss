@@ -143,3 +143,4 @@ summary {
   .tools { grid-auto-flow: column; }
   .tools hr { display: none; }
 }
+.vertex[data-invalid]::before { border-color: var(--noro-warning); background: var(--noro-warning); }

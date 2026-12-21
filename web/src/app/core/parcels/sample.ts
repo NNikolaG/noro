@@ -1,7 +1,7 @@
 import type { MultiPolygon } from 'geojson';
 
 import type { Point } from '../../ui/parcel-map/map-data';
-import type { AlertRecord, LandType, Parcel } from './parcel';
+import type { AlertRecord, LandType, Parcel, ParcelCheck } from './parcel';
 import { sketch } from './sketch';
 
 // Primer parcela i upozorenja za testove, u obliku koji daje ParcelsApi.
@@ -57,6 +57,12 @@ function zone(id: string, ring: Point[]) {
 /** Dan u oktobru tekuće godine (YYYY-MM-DD), da prikaz ne dobije godinu. */
 export const sampleDay = (day: number) => `${new Date().getFullYear()}-10-${String(day).padStart(2, '0')}`;
 const year = new Date().getFullYear();
+
+/** Završen pregled bez ranijih promena, posle poslednje izmene granice. */
+export const sampleCheck: ParcelCheck = {
+  status: 'completed', checkedAt: `${year}-10-22T06:00:00Z`, images: 143,
+  firstImage: `${year - 2}-01-03`, lastImage: `${year}-10-21`, comparedFrom: `${year - 1}-01-05`, earlier: [],
+};
 
 /** Najnovija prvo, kao iz API-ja. */
 export const sampleAlerts: readonly AlertRecord[] = [

@@ -71,10 +71,10 @@ import { DayPipe } from '../../ui/day';
                 <strong role="status">Ovde ćeš videti promene na parcelama koje pratiš.</strong>
                 <a class="noro-button" routerLink="/parcels">Dodaj prvu parcelu</a>
               } @else if (filter()) {
-                <strong role="status">Nema upozorenja za izabranu parcelu.</strong>
+                <strong role="status">Ovde stižu upozorenja za izabranu parcelu. Da li je već pregledana, piše u njenim detaljima.</strong>
                 <button type="button" class="noro-button" (click)="filterBy('all')">Prikaži sve parcele</button>
               } @else {
-                <strong role="status">Nema zabeleženih upozorenja.</strong>
+                <strong role="status">Ovde stižu upozorenja o novim promenama. Da li je parcela već pregledana, piše u njenim detaljima.</strong>
                 <a class="noro-button" [routerLink]="workspace.map()">Otvori mapu</a>
               }
             </div>

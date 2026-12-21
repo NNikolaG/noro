@@ -2,14 +2,18 @@
   <div #container class="canvas"></div>
   @if (failed()) {
     <div class="fallback noro-empty">
-      <span class="noro-caption">Interaktivna mapa nije dostupna. Prikazana je skica.</span>
-      <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="selected().outline"/></svg>
+      @if (selected(); as parcel) {
+        <span class="noro-caption">Interaktivna mapa nije dostupna. Prikazana je skica.</span>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="parcel.outline"/></svg>
+      } @else {
+        <span class="noro-caption" role="alert">Mapa nije dostupna u ovom pregledaču.</span>
+      }
     </div>
   } @else if (!ready()) {
     <div class="fallback noro-empty" role="status">Učitavanje mape…</div>
   } @else {
     @for (label of labels(); track label.id) {
-      <button type="button" class="place noro-caption" [attr.aria-current]="label.id === selected().id"
+      <button type="button" class="place noro-caption" [attr.aria-current]="label.id === selected()?.id"
         [style.left.px]="label.x" [style.top.px]="label.y" (click)="pickLabel(label.id)">{{ label.name }}</button>
     }
     @if (draft()) {
@@ -19,8 +23,9 @@
       <span aria-hidden="true" class="crosshair"></span>
       @for (point of handles(); track $index) {
         <button type="button" class="vertex" [style.left.px]="point.x" [style.top.px]="point.y"
-          [attr.aria-pressed]="activeVertex() === $index" [attr.aria-label]="'Tačka ' + ($index + 1)"
-          (click)="vertex.emit($index)"></button>
+          [attr.aria-pressed]="activeVertex() === $index" [attr.data-invalid]="invalidVertex() === $index ? '' : null"
+          [attr.aria-label]="'Tačka ' + ($index + 1) + (invalidVertex() === $index ? ', granica se ovde seče' : '')"
+          style="touch-action: none" (pointerdown)="grab($event, $index)" (click)="chooseVertex($index)"></button>
       }
     }
     @if (!draft() && changeSummary(); as summary) {
@@ -33,19 +38,26 @@
       <button type="button" class="noro-button" data-variant="ghost" data-icon-only noroTooltip="Umanji mapu" (click)="zoom(-1)">
         <noro-icon name="minus" />
       </button>
-      <hr class="noro-separator">
-      <button type="button" class="noro-button" data-variant="ghost" data-icon-only noroTooltip="Centriraj parcelu" (click)="fit(false)">
-        <noro-icon name="center" />
-      </button>
-      <button type="button" class="noro-button" data-variant="ghost" data-icon-only noroTooltip="Prikaži sve parcele" (click)="fit(true)">
-        <noro-icon name="fit" />
-      </button>
+      @if (selected()) {
+        <hr class="noro-separator">
+        <button type="button" class="noro-button" data-variant="ghost" data-icon-only noroTooltip="Centriraj parcelu" (click)="fit(false)">
+          <noro-icon name="center" />
+        </button>
+        <button type="button" class="noro-button" data-variant="ghost" data-icon-only noroTooltip="Prikaži sve parcele" (click)="fit(true)">
+          <noro-icon name="fit" />
+        </button>
+      }
     </div>
     <div class="key noro-caption">
       <span [style.width.px]="scale().width">{{ scale().text }}</span>
     </div>
-    @if (streets()) {
-      <a class="credit noro-caption" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+    @switch (backdrop()) {
+      @case ('streets') {
+        <a class="credit noro-caption" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+      }
+      @case ('satellite') {
+        <a class="credit noro-caption" [href]="imagery?.attributionUrl" target="_blank" rel="noopener">{{ imagery?.attribution }}</a>
+      }
     }
   }
 </div>
@@ -60,8 +72,11 @@
       @if (hasChanges()) {
         <label class="noro-check"><input type="checkbox" [checked]="changes()" (change)="changes.set(!changes())">Promene<span class="sample"></span></label>
       }
-      <label class="noro-check"><input type="checkbox" role="switch" [checked]="streets()" (change)="toggleStreets()">OpenStreetMap</label>
+      @if (imagery) {
+        <label class="noro-check"><input type="checkbox" role="switch" [checked]="backdrop() === 'satellite'" (change)="toggle('satellite')">Satelitska slika</label>
+      }
+      <label class="noro-check"><input type="checkbox" role="switch" [checked]="backdrop() === 'streets'" (change)="toggle('streets')">OpenStreetMap</label>
     </div>
   </details>
 }
-@if (offline()) { <div class="noro-alert" data-tone="warning" role="status">Ulična podloga nije dostupna. Vraćena je skica.</div> }
+@if (offline()) { <div class="noro-alert" data-tone="warning" role="status">Podloga mape nije dostupna. Vraćena je skica.</div> }

@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { type Observable, of, throwError } from 'rxjs';
 
 import { type Plan, PlanApi } from '../../core/billing/plan-api';
 import { PlanStore } from '../../core/billing/plan-store';
 import { ParcelsApi } from '../../core/parcels/parcels-api';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
-import type { AlertRecord } from '../../core/parcels/parcel';
-import { sampleAlerts, sampleParcels } from '../../core/parcels/sample';
+import type { AlertRecord, ParcelCheck } from '../../core/parcels/parcel';
+import { sampleAlerts, sampleCheck, sampleParcels } from '../../core/parcels/sample';
 import { Workspace } from '../../core/shell/workspace';
 import { ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { Parcels } from './parcels';
@@ -19,12 +19,14 @@ const plan: Plan = {
 };
 
 describe('Parcels', () => {
-  async function open(parcels = sampleParcels, alerts: readonly AlertRecord[] = sampleAlerts, response = of(plan)) {
+  const setFeedback = vi.fn();
+
+  async function open(parcels = sampleParcels, alerts: readonly AlertRecord[] = sampleAlerts, response = of(plan), check: () => Observable<ParcelCheck> = () => of(sampleCheck)) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]), Workspace, ParcelsStore, PlanStore,
         { provide: PlanApi, useValue: { plan: () => response } satisfies Partial<PlanApi> },
-        { provide: ParcelsApi, useValue: { list: () => of(parcels), alerts: () => of(alerts) } },
+        { provide: ParcelsApi, useValue: { list: () => of(parcels), alerts: () => of(alerts), check, setFeedback } },
       ],
     });
     const fixture = TestBed.createComponent(Parcels);
@@ -46,7 +48,7 @@ describe('Parcels', () => {
     const { fixture, map } = await open();
     expect(map.changeSummary()).toContain('0,12');
     const marked = fixture.debugElement.queryAll(By.css('.dates .event'));
-    expect(marked.length).toBe(new Set(sampleAlerts.filter(a => a.parcelId === map.selected().id).map(a => a.date)).size);
+    expect(marked.length).toBe(new Set(sampleAlerts.filter(a => a.parcelId === map.selected()!.id).map(a => a.date)).size);
   });
 
   it('does not present the whole parcel as the change zone when the zone was not measured', async () => {
@@ -69,6 +71,45 @@ describe('Parcels', () => {
     expect(text).toContain('Nema zabeleženih upozorenja');
     if (expected) expect(text).toContain(expected);
     else expect(text).not.toContain('od oktobra');
+  });
+
+  const earlier = {
+    id: 'before', kind: 'vegetation_loss', from: '2025-08-03', to: '2025-08-13', area: 0.4, location: 'Severni deo', feedback: null,
+  };
+  it.each<[string, Partial<ParcelCheck>, string]>([
+    ['nothing was checked yet', { status: 'pending', checkedAt: null, images: 0, firstImage: null, lastImage: null, comparedFrom: null }, 'Prvi pregled još traje'],
+    ['there is nothing to compare with', { status: 'insufficient', comparedFrom: null }, 'Još nema dovoljno snimaka'],
+    ['the boundary changed after the check', { checkedAt: '2020-01-01T00:00:00Z', earlier: [earlier] }, 'Čeka se pregled nove granice'],
+  ])('does not claim a quiet parcel when %s', async (_name, change, title) => {
+    const { fixture } = await open(sampleParcels, [], of(plan), () => of({ ...sampleCheck, ...change }));
+    const text: string = fixture.nativeElement.textContent;
+    expect(text).toContain(title);
+    expect(text).not.toContain('Nema zabeleženih upozorenja');
+    expect(text).not.toContain('Nismo našli');
+    expect(text).not.toContain('nestao deo rastinja');
+  });
+
+  it('claims nothing about the check when it could not be loaded', async () => {
+    const { fixture } = await open(sampleParcels, [], of(plan), () => throwError(() => new Error('offline')));
+    expect(fixture.nativeElement.textContent).toContain('Stanje pregleda nije učitano');
+    expect(fixture.nativeElement.textContent).not.toContain('Nema zabeleženih upozorenja');
+  });
+
+  it('asks about an earlier change and keeps the saved answer', async () => {
+    const { fixture } = await open(sampleParcels, [], of(plan), () => of({ ...sampleCheck, earlier: [earlier] }));
+    const card: HTMLElement = fixture.nativeElement.querySelector('noro-parcel-check');
+    expect(card.textContent).toContain('Između 3. i 13. avgusta 2025.');
+    const option = (label: string) => Array.from(card.querySelectorAll('label'))
+      .find(item => item.textContent?.trim() === label)!.querySelector('input')!;
+    setFeedback.mockReturnValueOnce(throwError(() => new Error('offline')));
+    option('Nije tačno').click();
+    await fixture.whenStable();
+    expect(card.querySelector('input:checked')).toBeNull();
+    setFeedback.mockReturnValueOnce(of({ ...sampleAlerts[0], id: earlier.id, feedback: 'confirmed' }));
+    option('Nisam znao').click();
+    await fixture.whenStable();
+    expect(setFeedback).toHaveBeenLastCalledWith('before', 'confirmed');
+    expect(option('Nisam znao').checked).toBe(true);
   });
 
   it('does not offer single-ring editing when a parcel has a hole', async () => {

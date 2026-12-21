@@ -64,6 +64,7 @@ export class Shell {
       value: '/parcels?id=' + parcel.id, label: parcel.name,
       detail: [parcel.type, parcel.place].filter(Boolean).join(' · '), icon: this.links()[0].icon, group: 'Parcele',
     })),
+    { value: '/parcels/new', label: 'Nacrtaj novu parcelu', group: 'Radni prostor' },
     { value: '/parcels/import', label: 'Uvezi parcele iz datoteke (KML, KMZ, GeoJSON, shapefile)', group: 'Radni prostor' },
     { value: 'refresh', label: 'Osveži parcele i upozorenja', group: 'Radni prostor' },
     ...this.theme.options

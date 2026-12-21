@@ -14,20 +14,35 @@ function intersects(a: Point, b: Point, c: Point, d: Point) {
   return turn(a, b, c) * turn(a, b, d) <= 0 && turn(c, d, a) * turn(c, d, b) <= 0;
 }
 
-export function geometry(points: Point[]) {
+/**
+ * Tačka koju treba pomeriti: kraj prve ivice koja seče neku raniju ili ponavlja prethodnu tačku.
+ * Zatvaranje granice niko nije nacrtao, pa se umesto prve tačke pokazuje poslednja.
+ */
+export function conflict(points: readonly Point[]): number | null {
   const n = points.length;
   if (n < 3) return null;
+  const end = (edge: number) => edge === n - 1 ? edge : edge + 1;
+  for (let j = 0; j < n; j++) {
+    const c = points[j];
+    const d = points[(j + 1) % n];
+    if (c[0] === d[0] && c[1] === d[1]) return end(j);
+    for (let i = 0; i < j - 1; i++) {
+      if (i === 0 && j === n - 1) continue;
+      if (intersects(points[i], points[i + 1], c, d)) return end(j);
+    }
+  }
+  return null;
+}
+
+export function geometry(points: Point[]) {
+  const n = points.length;
+  if (n < 3 || conflict(points) !== null) return null;
   let twiceArea = 0;
   for (let i = 0; i < n; i++) {
     const a = points[i];
     const b = points[(i + 1) % n];
     if (!Number.isFinite(a[0]) || !Number.isFinite(a[1]) || Math.abs(a[0]) > 180 || Math.abs(a[1]) > 85) return null;
-    if (a[0] === b[0] && a[1] === b[1]) return null;
     twiceArea += turn(points[0], a, b);
-    for (let j = i + 2; j < n; j++) {
-      if (i === 0 && j === n - 1) continue;
-      if (intersects(a, b, points[j], points[(j + 1) % n])) return null;
-    }
   }
 
   const xs = points.map(([x]) => x);
@@ -49,18 +64,26 @@ export class BoundaryDraft {
   readonly points = signal<Point[]>([]);
   readonly active = signal<number | null>(null);
   readonly result = computed(() => geometry(this.points()));
+  /** Redni broj tačke koju treba pomeriti da granica ne prelazi preko sebe. */
+  readonly conflict = computed(() => conflict(this.points()));
   readonly canUndo = computed(() => this.history().length > 0);
 
-  constructor(boundary: Point[]) {
+  /** Zatvoren prsten postojeće granice; bez njega crtanje počinje od nule. */
+  constructor(boundary: readonly Point[] = []) {
     this.points.set(boundary.slice(0, -1));
   }
 
   place(point: Point) {
-    const points = [...this.points()];
     const index = this.active();
-    if (index === null) points.push(point);
-    else points[index] = point;
-    this.replace(points);
+    if (index !== null) return this.move(index, point);
+    const last = this.points().at(-1);
+    // Dvoklik stiže kao dva klika na istom mestu.
+    if (last && last[0] === point[0] && last[1] === point[1]) return;
+    this.replace([...this.points(), point]);
+  }
+
+  move(index: number, point: Point) {
+    this.replace(this.points().map((item, at) => at === index ? point : item));
   }
 
   replace(points: Point[]) {
