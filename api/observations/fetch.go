@@ -27,8 +27,26 @@ type Area struct {
 	Pixels      int // broj piksela same parcele na toj rezoluciji
 }
 
-// Sensors su serije koje se mere za svaku parcelu.
-var Sensors = []string{SensorS2, SensorS1Asc, SensorS1Desc}
+// sensors su serije koje se mere za parcelu: optika uvek, a radar (oba prolaza) kad ga paket
+// vlasnika daje (plans.radar). Radar se meri i dok je otvorena moguća promena koju je video samo
+// radar: kad paket istekne usred provere, ona se tako potvrdi ili odbaci umesto da zauvek čeka.
+func sensors(ctx context.Context, parcelID int64) ([]string, error) {
+	radar, err := db.SelectOne[bool](ctx, `
+		select b.radar or exists (
+			select 1 from alerts a
+			where a.parcel_id = p.id and a.status = 'candidate' and a.radar and not a.optical
+		)
+		from parcels p cross join lateral billing_status(p.user_id) b
+		where p.id = ?`, parcelID)
+	if err != nil {
+		return nil, err
+	}
+	if !radar {
+		return []string{SensorS2}, nil
+	}
+
+	return []string{SensorS2, SensorS1Asc, SensorS1Desc}, nil
+}
 
 const (
 	// historyYears: osnovica detektora je isto doba prethodnih godina, pa nova parcela dobija
@@ -46,7 +64,7 @@ var resolutions = []int{10, 20, 30, 60, 120}
 
 // Fetch dopunjuje merenja parcele do danas: za novu parcelu od 1. januara pre dve godine, a
 // posle od poslednjeg merenja svakog senzora. Kad se granica promeni, stara merenja su za
-// drugu površinu, pa se brišu i preuzimaju ispočetka.
+// drugu površinu, pa se brišu i preuzimaju ispočetka. Koji se senzori mere zavisi od paketa.
 func Fetch(ctx context.Context, p Provider, parcelID int64) error {
 	type parcel struct {
 		GeoJSON            string
@@ -83,8 +101,12 @@ func Fetch(ctx context.Context, p Provider, parcelID int64) error {
 	}
 	area.Pixels = max(1, int(x.AreaM2/float64(area.ResolutionM*area.ResolutionM)+0.5))
 
+	measured, err := sensors(ctx, parcelID)
+	if err != nil {
+		return err
+	}
 	today := date.Now(ctx).UTC().Truncate(24 * time.Hour)
-	for _, sensor := range Sensors {
+	for _, sensor := range measured {
 		from := time.Date(today.Year()-historyYears, 1, 1, 0, 0, 0, 0, time.UTC)
 		last, err := db.SelectOne[*time.Time](ctx, "select max(acquired)::timestamptz from observations where parcel_id = ? and sensor = ?", parcelID, sensor)
 		if err != nil {

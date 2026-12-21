@@ -17,6 +17,7 @@ type PlanResponse = Omit<PlanStatus, 'source'> & { source: string | null };
 const status = {
   plan: { code: 'cuvar', name: 'Čuvar' },
   limits: { parcels: 10, area_ha: 50 },
+  monitoring: { radar: true, interval_days: 3 },
   usage: { parcels: 3, area_ha: 4.5 },
   ends_at: '2027-01-11T12:00:00Z',
   source: 'google_play',

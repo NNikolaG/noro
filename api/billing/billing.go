@@ -23,20 +23,24 @@ var ErrLimitExceeded = problem.New(http.StatusForbidden, "plan-limit-exceeded", 
 
 // Status je paket korisnika i njegova potrošnja (funkcija baze billing_status).
 type Status struct {
-	PlanCode           string
-	PlanName           string
-	MaxParcels         *int
-	MaxAreaHa          *float64
-	EndsAt             *time.Time
-	Source             *string
-	SubscriptionStatus *string
-	Parcels            int
-	AreaHa             float64
+	PlanCode   string
+	PlanName   string
+	MaxParcels *int
+	MaxAreaHa  *float64
+	// Radar i MonitoringIntervalDays: šta paket meri (radar uz optiku) i na koliko dana.
+	Radar                  bool
+	MonitoringIntervalDays int
+	EndsAt                 *time.Time
+	Source                 *string
+	SubscriptionStatus     *string
+	Parcels                int
+	AreaHa                 float64
 }
 
 func StatusOf(ctx context.Context, userID int64) (Status, error) {
 	return db.SelectOne[Status](ctx, `
-		select plan_code, plan_name, max_parcels, max_area_ha::float8 as max_area_ha, ends_at,
+		select plan_code, plan_name, max_parcels, max_area_ha::float8 as max_area_ha, radar,
+		       monitoring_interval_days, ends_at,
 		       source, status as subscription_status, parcels, area_ha::float8 as area_ha
 		from billing_status(?)`, userID)
 }
@@ -212,6 +216,9 @@ func FitMonitoring(ctx context.Context, user *models.User) error {
 		if err := Lock(ctx, user.ID); err != nil {
 			return err
 		}
+		if err := catchUpRadar(ctx, user.ID); err != nil {
+			return err
+		}
 		paused, err := db.Select[string](ctx,
 			"select parcel_name from billing_fit_monitoring(?) where new_status = 'paused' order by parcel_name", user.ID)
 		if err != nil || len(paused) == 0 {
@@ -230,6 +237,22 @@ func FitMonitoring(ctx context.Context, user *models.User) error {
 				user.Name, s.PlanName, s.limitsText(), strings.Join(paused, "\n- ")),
 		})
 	})
+}
+
+// catchUpRadar stavlja na red za preuzimanje parcele kojima paket sada daje radar, a skorih
+// radarskih merenja nemaju (prelaz sa besplatnog paketa), da ne čekaju redovan termin. Istoriju
+// dopunjuje observations.Fetch.
+func catchUpRadar(ctx context.Context, userID int64) error {
+	_, err := db.Exec(ctx, `
+		update parcels p set observations_queued_at = null
+		where p.user_id = ? and p.observations_queued_at is not null
+			and (select radar from billing_status(p.user_id))
+			and not exists (
+				select 1 from observations o
+				where o.parcel_id = p.id and o.sensor <> 's2' and o.acquired > current_date - 14
+			)`, userID)
+
+	return err
 }
 
 // FitAllMonitoring usklađuje nadzor svima kojima paket više ne pokriva parcele koje se prate
@@ -273,12 +296,13 @@ func (s Status) limitsText() string {
 
 // View je PlanStatus iz ugovora.
 type View struct {
-	Plan   PlanRef    `json:"plan"`
-	Limits Limits     `json:"limits"`
-	Usage  Usage      `json:"usage"`
-	EndsAt *time.Time `json:"ends_at"`
-	Source *string    `json:"source"`
-	Renews bool       `json:"renews"`
+	Plan       PlanRef    `json:"plan"`
+	Limits     Limits     `json:"limits"`
+	Monitoring Monitoring `json:"monitoring"`
+	Usage      Usage      `json:"usage"`
+	EndsAt     *time.Time `json:"ends_at"`
+	Source     *string    `json:"source"`
+	Renews     bool       `json:"renews"`
 }
 
 type PlanRef struct {
@@ -291,6 +315,11 @@ type Limits struct {
 	AreaHa  *float64 `json:"area_ha"`
 }
 
+type Monitoring struct {
+	Radar        bool `json:"radar"`
+	IntervalDays int  `json:"interval_days"`
+}
+
 type Usage struct {
 	Parcels int     `json:"parcels"`
 	AreaHa  float64 `json:"area_ha"`
@@ -298,11 +327,12 @@ type Usage struct {
 
 func NewView(s Status) View {
 	v := View{
-		Plan:   PlanRef{Code: s.PlanCode, Name: s.PlanName},
-		Limits: Limits{Parcels: s.MaxParcels, AreaHa: s.MaxAreaHa},
-		Usage:  Usage{Parcels: s.Parcels, AreaHa: s.AreaHa},
-		Source: clientSource(s.Source),
-		Renews: s.renews(),
+		Plan:       PlanRef{Code: s.PlanCode, Name: s.PlanName},
+		Limits:     Limits{Parcels: s.MaxParcels, AreaHa: s.MaxAreaHa},
+		Monitoring: Monitoring{Radar: s.Radar, IntervalDays: s.MonitoringIntervalDays},
+		Usage:      Usage{Parcels: s.Parcels, AreaHa: s.AreaHa},
+		Source:     clientSource(s.Source),
+		Renews:     s.renews(),
 	}
 	if s.EndsAt != nil {
 		t := s.EndsAt.UTC()

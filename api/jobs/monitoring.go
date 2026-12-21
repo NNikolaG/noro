@@ -48,8 +48,8 @@ func (j MonitorParcel) Handle(ctx context.Context) error {
 }
 
 // DispatchMonitoring stavlja u red parcele pod nadzorom kojima su merenja starija od
-// Monitoring.IntervalDays (i nove, koje ih nemaju), samo za naloge iz Monitoring.OnlyEmails
-// kad taj spisak nije prazan. Isključen nadzor ne radi ništa.
+// intervala iz paketa vlasnika (i nove, koje ih nemaju), samo za naloge iz
+// Monitoring.OnlyEmails kad taj spisak nije prazan. Isključen nadzor ne radi ništa.
 func DispatchMonitoring(ctx context.Context) error {
 	m := services.From(ctx).Monitoring
 	if !m.Enabled {
@@ -69,14 +69,14 @@ func DispatchMonitoring(ctx context.Context) error {
 		due, err = db.Select[int64](ctx, fmt.Sprintf(`
 			update parcels set observations_queued_at = now()
 			where id in (
-				select p.id from parcels p
+				select p.id from parcels p cross join lateral billing_status(p.user_id) b
 				where p.monitoring_status = 'active' and %s
-					and (p.observations_queued_at is null or p.observations_queued_at < now() - interval '%d days')
+					and (p.observations_queued_at is null or p.observations_queued_at < now() - make_interval(days => b.monitoring_interval_days))
 				order by p.observations_queued_at nulls first, p.id
 				limit 500
-				for update skip locked
+				for update of p skip locked
 			)
-			returning id`, only, m.IntervalDays), args...)
+			returning id`, only), args...)
 		if err != nil {
 			return err
 		}

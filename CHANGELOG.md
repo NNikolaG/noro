@@ -16,6 +16,10 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Besplatan paket prati parcelu samo na optičkim snimcima, jednom nedeljno, pa od oktobra do aprila nema upozorenja. Čuvar (i probni period) i Imanje koriste i radar tokom cele godine, sa proverom na 3 dana. Kad pređeš na plaćeni paket, preuzima se i radarska istorija parcele.
+
+- Mejl o promeni na parceli navodi izvor satelitskih podataka, a uslovi korišćenja objašnjavaju koje Copernicus podatke koristimo i kako.
+
 - Ako imaš pretplatu koja se obnavlja, forma za brisanje naloga kaže da brisanje ne otkazuje pretplatu i gde da je prvo otkažeš. Na ekranu Paket za pretplatu sa veba piše da se njome upravlja preko linka iz Paddle-ovog mejla.
 
 - Satelit sada pokazuje moguću promenu na parceli već posle prvog sumnjivog snimka. Ona je samo u aplikaciji, označena satom i tekstom „čeka potvrdu”, bez obaveštenja i bez broja u navigaciji. Ako je sledeći snimak ne potvrdi, ostaje samo u istoriji parcele kao „nije potvrđeno”. Upozorenje slabe pouzdanosti umesto „Moguć …” sada glasi „…, proveri na terenu”.

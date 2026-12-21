@@ -830,6 +830,18 @@ export interface components {
                 /** @description Najviše hektara ukupno pod nadzorom; `null` je bez ograničenja */
                 area_ha: number | null;
             };
+            /** @description Šta paket meri i koliko često. Isto važi za sve parcele naloga pod nadzorom. */
+            monitoring: {
+                /**
+                 * @description Da li se uz optiku (Sentinel-2) meri i radar (Sentinel-1). Optika daje upozorenja
+                 *     samo od maja do septembra i ne vidi kroz oblake; radar radi cele godine. Kad je
+                 *     `false`, klijent jasno kaže da od oktobra do aprila nema upozorenja, da vlasnik
+                 *     izostanak upozorenja ne shvati kao da je parcela mirna.
+                 */
+                radar: boolean;
+                /** @description Na koliko dana se traže novi snimci */
+                interval_days: number;
+            };
             usage: {
                 parcels: number;
                 area_ha: number;
@@ -2164,6 +2176,10 @@ export interface operations {
                      *       "limits": {
                      *         "parcels": 1,
                      *         "area_ha": 10
+                     *       },
+                     *       "monitoring": {
+                     *         "radar": false,
+                     *         "interval_days": 7
                      *       },
                      *       "usage": {
                      *         "parcels": 1,

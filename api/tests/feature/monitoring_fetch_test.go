@@ -1,15 +1,19 @@
 package feature_test
 
 import (
+	"context"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"go.laravel.com/db"
 	"go.laravel.com/httpclienttest"
 	"go.laravel.com/queuetest"
 
 	"app/jobs"
+	"app/observations"
 	"app/services"
 	"app/sources/cdse"
 	"app/tests"
@@ -129,4 +133,106 @@ func TestMonitoringFetchesFromCDSEWithinTheMonthlyQuota(t *testing.T) {
 	if len(api.Sent()) != sent {
 		t.Errorf("posle mesečne granice ne sme da ode nijedan zahtev")
 	}
+}
+
+// Besplatan paket meri samo optiku jednom nedeljno. Kad vlasnik pređe na plaćeni paket, parcela
+// odmah ide na red i dobija celu radarsku istoriju, a posle toga se meri na 3 dana. Kad paket
+// istekne, radar staje, osim dok ne razreši moguću promenu koju je sam otvorio.
+func TestThePlanDecidesWhatIsMeasuredAndHowOften(t *testing.T) {
+	client := tests.New(t)
+	queued := queuetest.New(client, queuetest.Only(jobs.MonitorParcel{}))
+	as := freeOwner(client, "besplatan@example.com")
+	createParcel(t, as, "Bukva", rectangle(19.84, 45.15, 0.002, 0.002))
+	ctx := client.Context()
+	source := &recordingSource{}
+	monitoring := &services.From(ctx).Monitoring
+	monitoring.Enabled = true
+	monitoring.Source = source
+
+	exec := func(query string) {
+		t.Helper()
+		if _, err := db.Exec(ctx, query); err != nil {
+			t.Fatal(err)
+		}
+	}
+	queuedAfter := func(days int) bool {
+		t.Helper()
+		before := len(queued.Pushed[jobs.MonitorParcel]())
+		exec(fmt.Sprintf("update parcels set observations_queued_at = now() - interval '%d days'", days))
+		if err := jobs.DispatchMonitoring(ctx); err != nil {
+			t.Fatal(err)
+		}
+		return len(queued.Pushed[jobs.MonitorParcel]()) > before
+	}
+	// run dopunjuje merenja i vraća od kog dana je tražen svaki senzor.
+	run := func() map[string]string {
+		t.Helper()
+		source.from = map[string]string{}
+		if err := queued.Pushed[jobs.MonitorParcel]()[0].Job.Handle(ctx); err != nil {
+			t.Fatal(err)
+		}
+		return source.from
+	}
+
+	if err := jobs.DispatchMonitoring(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if len(queued.Pushed[jobs.MonitorParcel]()) != 1 {
+		t.Fatal("nova parcela ide na red odmah")
+	}
+	if got := myPlan(as).Monitoring; got.Radar || got.IntervalDays != 7 {
+		t.Errorf("besplatan paket: %+v", got)
+	}
+	history := fmt.Sprintf("%d-01-01", time.Now().UTC().Year()-2)
+	if got := run(); len(got) != 1 || got["s2"] != history {
+		t.Errorf("besplatan paket meri samo optiku, a traženo je %v", got)
+	}
+	if queuedAfter(4) || !queuedAfter(8) {
+		t.Error("besplatan paket se dopunjuje jednom nedeljno")
+	}
+
+	client.Command("billing:grant --plan=cuvar --email=besplatan@example.com").AssertSuccessful()
+	if got := myPlan(as).Monitoring; !got.Radar || got.IntervalDays != 3 {
+		t.Errorf("Čuvar: %+v", got)
+	}
+	before := len(queued.Pushed[jobs.MonitorParcel]())
+	if err := jobs.DispatchMonitoring(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if len(queued.Pushed[jobs.MonitorParcel]()) != before+1 {
+		t.Error("posle prelaska na plaćeni paket parcela ne čeka redovan termin")
+	}
+	if got := run(); len(got) != 3 || got["s1-asc"] != history || got["s1-desc"] != history || got["s2"] == history {
+		t.Errorf("radar dobija celu istoriju, a optika samo dopunu; traženo je %v", got)
+	}
+	if queuedAfter(2) || !queuedAfter(4) {
+		t.Error("Čuvar se dopunjuje na 3 dana")
+	}
+
+	exec("update subscriptions set starts_at = now() - interval '2 days', ends_at = now() - interval '1 day'")
+	exec(`insert into alerts (parcel_id, kind, status, confidence, optical, radar, zone, geometry, position, observed_from, observed_to)
+		select id, 'vegetation_loss', 'candidate', 'low', false, true, 'parcel', geometry, 'center', now(), now() from parcels`)
+	if got := run(); len(got) != 3 {
+		t.Errorf("otvorena moguća promena sa radara traži radar i posle isteka paketa; traženo je %v", got)
+	}
+	// Lažni izvor nema sumnjivih snimaka, pa je detektor odbacio moguću promenu.
+	if got := run(); len(got) != 1 {
+		t.Errorf("posle razrešenja se meri samo optika; traženo je %v", got)
+	}
+}
+
+// recordingSource daje po jedno merenje za poslednji traženi dan i pamti prvi dan po senzoru.
+type recordingSource struct{ from map[string]string }
+
+func (s *recordingSource) Samples(_ context.Context, sensor string, area observations.Area, from, to time.Time) ([]observations.Sample, error) {
+	if _, seen := s.from[sensor]; !seen {
+		s.from[sensor] = from.Format(time.DateOnly)
+	}
+	index, value := "vh", -15.0
+	if sensor == observations.SensorS2 {
+		index, value = "ndvi", 0.8
+	}
+
+	return []observations.Sample{{Sensor: sensor, Acquired: to, Index: index, Mean: &value, P50: &value,
+		Pixels: area.Pixels, ValidFraction: 1, ResolutionM: area.ResolutionM}}, nil
 }

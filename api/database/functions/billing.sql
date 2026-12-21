@@ -6,13 +6,16 @@
 -- paket. Od dve pretplate na isti paket važi ona koja duže traje. Pretplata važi u svom
 -- periodu, osim kad je izvor javio da je istekla ili da je novac vraćen. U potrošnju ulaze
 -- samo parcele pod nadzorom; pauzirana parcela ne troši paket. source i status su od važeće
--- pretplate; za podrazumevani paket su null.
+-- pretplate; za podrazumevani paket su null. radar i monitoring_interval_days kažu šta paket
+-- meri i koliko često.
 create or replace function billing_status(user_id bigint)
 returns table (
     plan_code text,
     plan_name text,
     max_parcels integer,
     max_area_ha numeric,
+    radar boolean,
+    monitoring_interval_days smallint,
     ends_at timestamptz,
     source text,
     status text,
@@ -23,7 +26,8 @@ language sql
 stable
 as $$
     with current_plan as (
-        select p.code, p.name, p.max_parcels, p.max_area_ha, p.rank, s.ends_at, s.source, s.status
+        select p.code, p.name, p.max_parcels, p.max_area_ha, p.radar, p.monitoring_interval_days, p.rank,
+            s.ends_at, s.source, s.status
         from subscriptions s
         join plans p on p.id = s.plan_id
         where s.user_id = billing_status.user_id
@@ -31,13 +35,15 @@ as $$
           and s.starts_at <= now()
           and (s.ends_at is null or s.ends_at > now())
         union all
-        select p.code, p.name, p.max_parcels, p.max_area_ha, p.rank, null, null, null
+        select p.code, p.name, p.max_parcels, p.max_area_ha, p.radar, p.monitoring_interval_days, p.rank,
+            null, null, null
         from plans p
         where p.is_default
         order by rank desc, ends_at desc nulls first
         limit 1
     )
-    select c.code, c.name, c.max_parcels, c.max_area_ha, c.ends_at, c.source, c.status, u.parcels, u.area_ha
+    select c.code, c.name, c.max_parcels, c.max_area_ha, c.radar, c.monitoring_interval_days,
+        c.ends_at, c.source, c.status, u.parcels, u.area_ha
     from current_plan c
     cross join (
         select count(*) as parcels, coalesce(sum(p.area_ha), 0) as area_ha

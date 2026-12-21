@@ -915,6 +915,9 @@ paths:
                 limits:
                   parcels: 1
                   area_ha: 10
+                monitoring:
+                  radar: false
+                  interval_days: 7
                 usage:
                   parcels: 1
                   area_ha: 7.25
@@ -1700,7 +1703,7 @@ components:
             $ref: '#/components/schemas/Alert'
     PlanStatus:
       type: object
-      required: [plan, limits, usage, ends_at, source, renews]
+      required: [plan, limits, monitoring, usage, ends_at, source, renews]
       properties:
         plan:
           type: object
@@ -1726,6 +1729,22 @@ components:
               type: [number, 'null']
               exclusiveMinimum: 0
               description: Najviše hektara ukupno pod nadzorom; `null` je bez ograničenja
+        monitoring:
+          type: object
+          description: Šta paket meri i koliko često. Isto važi za sve parcele naloga pod nadzorom.
+          required: [radar, interval_days]
+          properties:
+            radar:
+              type: boolean
+              description: |
+                Da li se uz optiku (Sentinel-2) meri i radar (Sentinel-1). Optika daje upozorenja
+                samo od maja do septembra i ne vidi kroz oblake; radar radi cele godine. Kad je
+                `false`, klijent jasno kaže da od oktobra do aprila nema upozorenja, da vlasnik
+                izostanak upozorenja ne shvati kao da je parcela mirna.
+            interval_days:
+              type: integer
+              minimum: 1
+              description: Na koliko dana se traže novi snimci
         usage:
           type: object
           required: [parcels, area_ha]

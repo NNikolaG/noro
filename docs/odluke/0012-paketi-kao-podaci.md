@@ -72,6 +72,18 @@ Korisnik može da ostane preko paketa kad mu istekne pretplata ili probni period
   - posle nove pretplate odmah;
   - posle isteka iz rasporeda, jednom na sat (`commands/schedule.go`, servis `scheduler`).
 
+**Radar i učestalost po paketu (odlučeno 22. 12. 2026):**
+
+| Paket | Izvori (`plans.radar`) | Novi snimci (`plans.monitoring_interval_days`) |
+| --- | --- | --- |
+| Besplatno | samo optika (Sentinel-2) | jednom nedeljno |
+| Čuvar (i probni period), Imanje | optika i radar (Sentinel-1, oba prolaza) | na 3 dana |
+
+- Razlog je kvota izvora: računica je u `analysis/RESULTS.md`, deo "Kapacitet besplatne kvote".
+- Optika daje upozorenja samo od maja do septembra, pa besplatan paket od oktobra do aprila nema upozorenja. Klijent to jasno kaže (`PlanStatus.monitoring`), da izostanak upozorenja ne izgleda kao da je parcela mirna.
+- Prelaz na paket sa radarom odmah stavlja parcele na red, a radarska istorija se preuzima cela. Promena koja se tada otkrije u propuštenom periodu, posle dodavanja parcele, šalje se kao upozorenje sa svojim datumom.
+- Kad paket istekne, radar se meri još samo dok ne razreši moguću promenu koju je sam otvorio.
+
 **Otvoreno:**
 
 - Svako novo pravo iz tabele iznad dodaje se kao kolona u `plans`, zajedno sa kodom koji ga proverava, kad dođe njegova funkcija.

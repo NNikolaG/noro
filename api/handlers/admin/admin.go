@@ -59,6 +59,7 @@ const subscriptionFrom = ` from subscriptions s join users u on u.id=s.user_id j
 const user = `jsonb_build_object('user',` + account + `,'plan',
  (select jsonb_build_object('plan',jsonb_build_object('name',b.plan_name,'code',b.plan_code),
  'limits',jsonb_build_object('parcels',b.max_parcels,'area_ha',b.max_area_ha),
+ 'monitoring',jsonb_build_object('radar',b.radar,'interval_days',b.monitoring_interval_days),
  'usage',jsonb_build_object('parcels',b.parcels,'area_ha',b.area_ha),
  'source',case when b.source='paddle' then 'web' else b.source end,'ends_at',b.ends_at,
  'renews',coalesce(b.status in ('active','grace_period') and b.source not in ('manual','trial'),false))

@@ -26,6 +26,10 @@ type planBody struct {
 		Parcels *int     `json:"parcels"`
 		AreaHa  *float64 `json:"area_ha"`
 	} `json:"limits"`
+	Monitoring struct {
+		Radar        bool `json:"radar"`
+		IntervalDays int  `json:"interval_days"`
+	} `json:"monitoring"`
 	Usage struct {
 		Parcels int     `json:"parcels"`
 		AreaHa  float64 `json:"area_ha"`
