@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { PlanStore } from '../../core/billing/plan-store';
+import { SeasonNotice } from '../../core/billing/season-notice';
 import { Workspace } from '../../core/shell/workspace';
 import { HectaresPipe } from '../../ui/hectares';
 import { Icon } from '../../ui/icon';
@@ -9,7 +10,7 @@ import { PlanPurchase } from './plan-purchase';
 
 @Component({
   selector: 'noro-plan-settings',
-  imports: [HectaresPipe, Icon, PlanPurchase, RouterLink],
+  imports: [HectaresPipe, Icon, PlanPurchase, RouterLink, SeasonNotice],
   template: `
     @if (plan.current(); as item) {
       <header>
@@ -31,7 +32,22 @@ import { PlanPurchase } from './plan-purchase';
             <dd class="track"><meter aria-label="Površina u hektarima" [max]="item.areaLimit" [value]="item.area"></meter></dd>
           }
         </div>
+        <div>
+          <dt>Satelitski snimci</dt>
+          <dd>{{ item.radar ? 'Optika i radar' : 'Samo optika' }}</dd>
+        </div>
+        <div>
+          <dt>Provera novih snimaka</dt>
+          <dd>Na {{ item.intervalDays }} {{ item.intervalDays % 10 === 1 && item.intervalDays % 100 !== 11 ? 'dan' : 'dana' }}</dd>
+        </div>
       </dl>
+      <noro-season-notice />
+      @if (item.radar && item.source === 'trial') {
+        <p class="noro-caption">
+          Radar je deo probnog perioda i prestaje kad proba istekne, ako do tada ne kupiš paket.
+          Posle toga koristimo samo optičke snimke, pa od oktobra do aprila nema upozorenja o novim promenama.
+        </p>
+      }
       <p class="noro-caption">
         @if (item.areaLeft === 0 || item.parcelsLeft === 0) { Paket je popunjen. }
         Pauzirane parcele ne zauzimaju mesto u paketu.

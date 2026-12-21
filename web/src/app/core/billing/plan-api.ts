@@ -21,6 +21,10 @@ export interface Plan {
   readonly source: PlanSource;
   /** Pretplata se sama obnavlja na kraju `endsAt`, pa je to kraj perioda, a ne paketa. */
   readonly renews: boolean;
+  /** Uz optiku se meri i radar; bez njega od oktobra do aprila nema upozorenja. */
+  readonly radar: boolean;
+  /** Na koliko dana se traže novi snimci. */
+  readonly intervalDays: number;
 }
 
 /** Odakle je pretplata; null je besplatan paket. API može dodati nove vrednosti, pa se ne pretpostavlja da su ovo sve. */
@@ -45,6 +49,8 @@ export class PlanApi {
       endsAt: status.ends_at,
       source: status.source,
       renews: status.renews,
+      radar: status.monitoring.radar,
+      intervalDays: status.monitoring.interval_days,
     })));
   }
 }

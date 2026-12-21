@@ -80,9 +80,10 @@
       </span>
       <noro-icon name="next" />
     </a>
-    <p class="sources noro-caption">
-      Mesta: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
-    </p>
+    <div class="sources noro-caption">
+      <noro-satellite-source [days]="alertDays()" />
+      <p>Mesta: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
+    </div>
   </footer>
 </ng-template>
 <aside id="navigation"><ng-container [ngTemplateOutlet]="navigation" /></aside>

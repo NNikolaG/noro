@@ -10,6 +10,6 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     // Spoljni prvi: problemInterceptor vidi konačan ishod, posle osvežavanja i ponavljanja.
     provideHttpClient(withInterceptors([problemInterceptor, apiInterceptor])),
-    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
+    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' })),
   ],
 };

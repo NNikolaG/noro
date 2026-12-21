@@ -6,6 +6,8 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { of, Subject, throwError } from 'rxjs';
 
+import { type Plan, PlanApi } from './core/billing/plan-api';
+import { PlanStore } from './core/billing/plan-store';
 import { ApiError } from './core/http/problem';
 import type { AlertRecord, Parcel } from './core/parcels/parcel';
 import { ParcelsApi } from './core/parcels/parcels-api';
@@ -17,8 +19,13 @@ import { PageToolbar } from './core/shell/page-toolbar';
 import { Alerts } from './features/alerts/alerts';
 import { Parcels } from './features/parcels/parcels';
 
+const plan: Plan = {
+  name: 'Čuvar', parcels: 3, area: 5, parcelLimit: null, areaLimit: 50, parcelsLeft: null, areaLeft: 45,
+  endsAt: null, source: 'manual', renews: false, radar: true, intervalDays: 3,
+};
+
 @Component({
-  providers: [Workspace, ParcelsStore],
+  providers: [Workspace, ParcelsStore, PlanStore],
   imports: [NgTemplateOutlet, RouterOutlet],
   template: '<ng-container [ngTemplateOutlet]="toolbar.template()" /><router-outlet />',
 })
@@ -37,7 +44,7 @@ describe('Workspace navigation', () => {
         { path: 'account', component: Start },
         { path: 'alerts', component: Alerts },
         { path: 'parcels', component: Parcels },
-      ] }]), {
+      ] }]), { provide: PlanApi, useValue: { plan: () => of(plan) } satisfies Partial<PlanApi> }, {
         provide: ParcelsApi,
         useValue: {
           list: () => of(sampleParcels),

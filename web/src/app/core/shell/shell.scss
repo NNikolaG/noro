@@ -81,8 +81,10 @@ footer {
   noro-icon { margin-inline-start: auto; color: var(--noro-metadata); }
 }
 .sources {
-  margin: 0;
+  display: grid;
+  gap: var(--noro-gap-tight);
   color: var(--noro-text-muted);
+  p { margin: 0; }
 }
 .account { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace { background: var(--noro-surface); }

@@ -10,6 +10,8 @@ import { ParcelList } from './parcel-list';
 import { PanelResizer } from '../../ui/panel-resizer';
 import { panelDefault, panelMaximum, panelMinimum, panelWidth } from './panel-width';
 import { Icon } from '../../ui/icon';
+import { SeasonNotice } from '../../core/billing/season-notice';
+import { SatelliteSource } from '../../ui/satellite-source';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import type { Parcel, ParcelAlert } from '../../core/parcels/parcel';
 import { CollectionStatus } from '../../ui/collection-status';
@@ -38,6 +40,7 @@ type Panel = 'list' | 'details';
   imports: [
     FirstParcel, CollectionStatus, ParcelList, PanelResizer, Icon, NgTemplateOutlet, RouterLink, ParcelMap,
     ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent, DayPipe,
+    SatelliteSource, SeasonNotice,
   ],
   templateUrl: './parcels.html',
   styleUrl: './parcels.scss',
@@ -82,6 +85,7 @@ export class Parcels {
     const day = this.day();
     return day ? this.current().filter(a => a.date <= day) : [];
   });
+  protected readonly visibleDays = computed(() => this.visibleAlerts().map(a => a.date));
   private readonly confirmedAlerts = computed(() => this.visibleAlerts().filter(a => a.status === 'confirmed'));
   protected readonly changeIds = computed(() => this.confirmedAlerts().map(a => a.parcel.id));
   protected readonly candidateIds = computed(() => this.visibleAlerts().filter(a => a.status === 'candidate').map(a => a.parcel.id));

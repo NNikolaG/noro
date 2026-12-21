@@ -51,7 +51,7 @@ describe('ParcelImport', () => {
   beforeEach(() => {
     create = vi.fn((parcel: NewParcel) => of({ ...sampleParcels[0], id: 'id-' + parcel.name, name: parcel.name }));
     read = vi.fn(() => of(preview));
-    plan = { name: 'Imanje', parcels: 0, area: 0, parcelLimit: null, areaLimit: null, parcelsLeft: null, areaLeft: null, endsAt: null, source: 'manual', renews: false };
+    plan = { name: 'Imanje', parcels: 0, area: 0, parcelLimit: null, areaLimit: null, parcelsLeft: null, areaLeft: null, endsAt: null, source: 'manual', renews: false, radar: true, intervalDays: 3 };
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: '', component: TestShell, children: [
         { path: 'first', component: FirstParcel },
@@ -189,7 +189,7 @@ describe('ParcelImport', () => {
   });
 
   it('shows what still fits the plan and saves only once the choice fits', async () => {
-    plan = { name: 'Čuvar', parcels: 0, area: 0, parcelLimit: 2, areaLimit: 5, parcelsLeft: 2, areaLeft: 5, endsAt: null, source: 'manual', renews: false };
+    plan = { name: 'Čuvar', parcels: 0, area: 0, parcelLimit: 2, areaLimit: 5, parcelsLeft: 2, areaLeft: 5, endsAt: null, source: 'manual', renews: false, radar: true, intervalDays: 3 };
     const { harness, root, choose, rows, save } = await open();
     await choose(new File(['{}'], 'granice.geojson'));
     expect(root.querySelector('header')?.textContent).toContain('U paket Čuvar staje još 2 parcele do 5\u00a0ha.');

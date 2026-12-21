@@ -13,6 +13,7 @@ const period: Record<Billing, string> = { year: 'godišnje', month: 'mesečno' }
   imports: [RouterLink],
   template: `
     <h3>Pretplata</h3>
+    <p class="noro-caption">Plaćeni paketi uz optiku koriste i radar tokom cele godine, a nove snimke proveravamo na 3 dana.</p>
     <fieldset class="noro-radio-group">
       <legend>Plaćanje</legend>
       <div class="noro-segments">

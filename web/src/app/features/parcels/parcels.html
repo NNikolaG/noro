@@ -48,6 +48,7 @@
         @if (days().length > 1) {
           <noro-parcel-timeline [days]="days()" [parcelDays]="parcelDays()" [index]="index()" (indexChange)="selectDate($event)" />
         }
+        @if (visibleDays().length) { <noro-satellite-source [days]="visibleDays()" /> }
       }
     </div>
     @if (!compact() && showDetails()) {
@@ -131,6 +132,8 @@
       } @else if (alerts.ready()) {
         <span class="noro-caption">Nema zabeleženih upozorenja.</span>
       }
+      @if (!current.pausedBy) { <noro-season-notice /> }
+      @if (compact() && alert(); as item) { <noro-satellite-source [days]="[item.date]" /> }
     </section>
   </ng-template>
 } @else if (data.ready()) {

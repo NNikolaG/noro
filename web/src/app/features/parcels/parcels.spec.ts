@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
+import { type Plan, PlanApi } from '../../core/billing/plan-api';
+import { PlanStore } from '../../core/billing/plan-store';
 import { ParcelsApi } from '../../core/parcels/parcels-api';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import type { AlertRecord } from '../../core/parcels/parcel';
@@ -11,11 +13,17 @@ import { Workspace } from '../../core/shell/workspace';
 import { ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { Parcels } from './parcels';
 
+const plan: Plan = {
+  name: 'Paket', parcels: 1, area: 2, parcelLimit: null, areaLimit: 50, parcelsLeft: null, areaLeft: 48,
+  endsAt: null, source: 'manual', renews: false, radar: true, intervalDays: 3,
+};
+
 describe('Parcels', () => {
-  async function open(parcels = sampleParcels, alerts: readonly AlertRecord[] = sampleAlerts) {
+  async function open(parcels = sampleParcels, alerts: readonly AlertRecord[] = sampleAlerts, response = of(plan)) {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]), Workspace, ParcelsStore,
+        provideRouter([]), Workspace, ParcelsStore, PlanStore,
+        { provide: PlanApi, useValue: { plan: () => response } satisfies Partial<PlanApi> },
         { provide: ParcelsApi, useValue: { list: () => of(parcels), alerts: () => of(alerts) } },
       ],
     });
@@ -49,6 +57,18 @@ describe('Parcels', () => {
     const notice: HTMLElement = fixture.nativeElement.querySelector('.notice');
     expect(notice.textContent).toContain('Cela parcela');
     expect(notice.textContent).not.toContain(' ha');
+  });
+
+  it.each([
+    ['optical-only plan', of({ ...plan, radar: false }), 'Tvoj paket koristi samo optičke snimke'],
+    ['unavailable plan', throwError(() => new Error('offline')), 'Ako tvoj paket nema radar'],
+    ['plan with radar', of(plan), null],
+  ])('does not let missing alerts look like a quiet parcel: %s', async (_name, response, expected) => {
+    const { fixture } = await open(sampleParcels, [], response);
+    const text: string = fixture.nativeElement.textContent;
+    expect(text).toContain('Nema zabeleženih upozorenja');
+    if (expected) expect(text).toContain(expected);
+    else expect(text).not.toContain('od oktobra');
   });
 
   it('does not offer single-ring editing when a parcel has a hole', async () => {

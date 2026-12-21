@@ -18,6 +18,7 @@ class LoginStub {}
 const free: Plan = {
   name: 'Besplatno', parcels: 1, area: 2, parcelLimit: 1, areaLimit: 10,
   parcelsLeft: 0, areaLeft: 8, endsAt: null, source: null, renews: false,
+  radar: false, intervalDays: 7,
 };
 
 /** PlanStore radnog prostora sa zadatim odgovorom za paket. */

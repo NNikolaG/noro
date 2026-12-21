@@ -7,6 +7,8 @@ import { AlertPreview } from './alert-preview';
 import { Tooltip } from '../../ui/tooltip/tooltip';
 import { Select } from '../../ui/select/select';
 import { Icon } from '../../ui/icon';
+import { SeasonNotice } from '../../core/billing/season-notice';
+import { SatelliteSource } from '../../ui/satellite-source';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import { CollectionStatus } from '../../ui/collection-status';
 import { Workspace } from '../../core/shell/workspace';
@@ -16,7 +18,7 @@ import { DayPipe } from '../../ui/day';
 
 @Component({
   selector: 'noro-alerts',
-  imports: [CollectionStatus, AlertPreview, Tooltip, Select, Icon, RouterLink, HectaresPipe, DayPipe, PageToolbarContent],
+  imports: [CollectionStatus, AlertPreview, Tooltip, Select, Icon, RouterLink, HectaresPipe, DayPipe, PageToolbarContent, SatelliteSource, SeasonNotice],
   template: `
     <ng-template noroPageToolbar>
       <h1>Upozorenja</h1>
@@ -79,6 +81,12 @@ import { DayPipe } from '../../ui/day';
           </li>
         }
       </ul>
+      @if (parcels.items().length) {
+        <div class="notes" [class.centered]="!items().length">
+          <noro-season-notice />
+          @if (items().length) { <noro-satellite-source [days]="days()" /> }
+        </div>
+      }
     }
   `,
   styles: `
@@ -120,6 +128,13 @@ import { DayPipe } from '../../ui/day';
     .area, .day { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .day { padding-inline-start: var(--noro-gap-control); }
     li.empty { display: block; }
+    .notes {
+      display: grid;
+      gap: var(--noro-gap-inline);
+      padding: var(--noro-gap-stack) var(--noro-gap-control);
+      border-block-start: 1px solid var(--noro-hairline);
+      &.centered { border: 0; padding-block-start: 0; text-align: center; }
+    }
     @container (max-width: 40rem) {
       ul { grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: var(--noro-gap-tight); }
       .meta { grid-area: 2 / 2; }
@@ -157,6 +172,8 @@ export class Alerts {
     const parcel = this.filter();
     return this.alerts.items().filter(a => parcel ? a.parcel.id === parcel : a.status !== 'dismissed');
   });
+
+  protected readonly days = computed(() => this.items().map(item => item.date));
 
   protected readonly workspace = inject(Workspace);
   protected readonly preview = this.workspace.preview;

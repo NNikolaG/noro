@@ -7,6 +7,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { Icon } from '../../ui/icon';
 import { type Command, CommandPalette } from '../../ui/command-palette/command-palette';
 import { isModifierShortcut, modifierLabel } from '../../ui/shortcut';
+import { SatelliteSource } from '../../ui/satellite-source';
 import { Tooltip } from '../../ui/tooltip/tooltip';
 import { DayPipe } from '../../ui/day';
 import { Auth } from '../auth/auth';
@@ -22,7 +23,7 @@ import { PageToolbar } from './page-toolbar';
   providers: [Workspace, ParcelsStore, PlanStore],
   imports: [
     EmailReminder, Icon, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet,
-    Menu, MenuItem, MenuTrigger, CommandPalette, Tooltip, DayPipe,
+    Menu, MenuItem, MenuTrigger, CommandPalette, Tooltip, DayPipe, SatelliteSource,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
@@ -46,6 +47,7 @@ export class Shell {
   protected readonly collapsed = signal(true);
   private readonly store = inject(ParcelsStore);
   protected readonly hasParcels = computed(() => this.store.all().length > 0);
+  protected readonly alertDays = computed(() => this.store.alerts.items().map(alert => alert.date));
   protected readonly recent = computed(() => this.workspace.recent().flatMap(({ id, day }) => {
     const parcel = this.store.find(id);
     return parcel ? [{ id, day, name: parcel.name, outline: parcel.outline }] : [];

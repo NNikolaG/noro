@@ -78,7 +78,9 @@ function convert(source) {
     if (kind === 'heading') {
       const [, marks, text] = /^(#+) (.+)$/u.exec(block[0]);
       title = text;
-      html.push(`<h${marks.length}>${inline(text)}</h${marks.length}>`);
+      // Na numerisane tačke upućuje aplikacija (npr. /terms#tacka-9).
+      const number = /^(\d+)\. /.exec(text)?.[1];
+      html.push(`<h${marks.length}${number ? ` id="tacka-${number}"` : ''}>${inline(text)}</h${marks.length}>`);
     } else if (kind === 'table') {
       html.push(table(block, title));
     } else if (kind === 'ul' || kind === 'ol') {
