@@ -16,6 +16,7 @@ import (
 	"app/handlers/me"
 	"app/handlers/othersessions"
 	"app/handlers/paddlewebhook"
+	"app/handlers/parcelcheck"
 	"app/handlers/parcelimport"
 	"app/handlers/parcels"
 	"app/handlers/password"
@@ -80,6 +81,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Get("/parcels/{parcelId}", parcels.Show)
 		route.Patch("/parcels/{parcelId}", parcels.Update)
 		route.Delete("/parcels/{parcelId}", parcels.Destroy)
+		route.Get("/parcels/{parcelId}/check", parcelcheck.Show)
 
 		route.Get("/alerts", alerts.Index)
 		route.Get("/alerts/{alertId}", alerts.Show)

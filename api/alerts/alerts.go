@@ -22,11 +22,17 @@ var Feedbacks = []string{"confirmed", "false_alarm", "own_activity"}
 
 var ErrNotFound = problem.New(http.StatusNotFound, "not-found", "Nije pronađeno")
 
-// Of su upozorenja sa svih parcela korisnika, najnovija prvo.
+// Of su upozorenja sa svih parcela korisnika, najnovija prvo, zajedno sa ranijim promenama
+// (status earlier), koje nisu upozorenja; Listed je bez njih.
 func Of(user *models.User) *model.Builder[models.Alert] {
 	owned := model.Query[models.Parcel]().WhereEq("user_id", user.ID).Select("id")
 
 	return model.Query[models.Alert]().WhereIn("parcel_id", owned).Latest("created_at").Latest("public_id")
+}
+
+// Listed su upozorenja za listu: bez promena od pre dodavanja parcele (odluka 0018).
+func Listed(user *models.User) *model.Builder[models.Alert] {
+	return Of(user).Where("status", "<>", "earlier")
 }
 
 // Unanswered je broj potvrđenih upozorenja bez odgovora, za sve parcele korisnika. Kandidati

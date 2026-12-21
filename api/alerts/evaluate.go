@@ -19,8 +19,8 @@ import (
 const smallChangeHa = 0.3
 
 // Evaluate pokreće detektor nad svim merenjima parcele i upisuje promene kao upozorenja.
-// Promena koja je potvrđena pre nego što je parcela dodata ne postaje upozorenje: istorija
-// služi samo za osnovicu. Ponovljen posao je bezopasan (jedno upozorenje po danu potvrde), a
+// Promena koja je potvrđena pre nego što je parcela dodata nije upozorenje nego ranija promena
+// (odluka 0018): vidi se samo uz pregled parcele (CheckOf), bez poruke. Ponovljen posao je bezopasan (jedno upozorenje po danu potvrde), a
 // kad drugi senzor kasnije potvrdi istu promenu, postojeće upozorenje dobija i taj dokaz.
 //
 // Upozorenje ima dva nivoa (odluka 0017). Nepotvrđen niz sumnjivih snimaka je kandidat: vidi
@@ -47,6 +47,9 @@ func Evaluate(ctx context.Context, webURL string, parcelID int64) (int, error) {
 		found, pending := DetectParcel(samples, Optical, Radar, &Partial)
 		for _, d := range found {
 			if d.Confirmed.Before(since) {
+				if err := keepEarlier(ctx, parcel, d); err != nil {
+					return err
+				}
 				continue
 			}
 			isNew, err := confirm(ctx, parcel, d)
@@ -61,6 +64,9 @@ func Evaluate(ctx context.Context, webURL string, parcelID int64) (int, error) {
 			pending = nil
 		}
 		if err := keepCandidate(ctx, parcel, pending); err != nil {
+			return err
+		}
+		if err := saveCheck(ctx, parcel.ID, CoverageOf(samples, Optical, Radar)); err != nil {
 			return err
 		}
 		if len(created) == 0 {
@@ -101,6 +107,33 @@ func confirm(ctx context.Context, parcel models.Parcel, d Detection) (bool, erro
 		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), observedFrom(d), d.Confirmed, parcel.ID)
 
 	return s.Inserted, err
+}
+
+// keepEarlier upisuje raniju promenu, ili dopunjuje istu kad stignu nova merenja (npr. radarska
+// istorija posle prelaska na plaćeni paket, koja ume i da pomeri dan potvrde). Odgovor vlasnika
+// ostaje. Promena za koju već postoji upozorenje ne postaje i ranija promena.
+func keepEarlier(ctx context.Context, parcel models.Parcel, d Detection) error {
+	n, err := affected(db.Exec(ctx, `
+		update alerts set
+			confidence = case when status = 'earlier' then ? else confidence end,
+			optical = optical or (status = 'earlier' and ?),
+			radar = radar or (status = 'earlier' and ?),
+			observed_from = case when status = 'earlier' then ? else observed_from end,
+			observed_to = case when status = 'earlier' then ? else observed_to end,
+			updated_at = now()
+		where parcel_id = ? and status in ('earlier', 'confirmed')
+			and observed_to between ? and ?`,
+		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), observedFrom(d), d.Confirmed,
+		parcel.ID, d.Confirmed.AddDate(0, 0, -SameChangeDays), d.Confirmed.AddDate(0, 0, SameChangeDays)))
+	if err != nil || n > 0 {
+		return err
+	}
+	_, err = db.Exec(ctx, `
+		insert into alerts (parcel_id, kind, status, confidence, optical, radar, zone, geometry, position, observed_from, observed_to)
+		select id, 'vegetation_loss', 'earlier', ?, ?, ?, 'parcel', geometry, 'center', ?, ? from parcels where id = ?`,
+		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), observedFrom(d), d.Confirmed, parcel.ID)
+
+	return err
 }
 
 // keepCandidate drži otvorenog kandidata u skladu sa nepotvrđenim nizom (nil: nema ga). Niz

@@ -20,7 +20,7 @@ type meta struct {
 // Tuđa, nepostojeća ili neispravna parcel_id daje praznu listu.
 func Index(r *web.Request) *web.Response {
 	user := r.User[models.User]()
-	q := alerts.Of(user)
+	q := alerts.Listed(user)
 	if parcelID := r.URL.Query().Get("parcel_id"); parcelID != "" {
 		p, err := parcels.Find(r, user, parcelID)
 		switch {

@@ -98,14 +98,7 @@ func (d Detection) Radar() bool {
 // više načina je jedna, sa prvim datumom i svim senzorima. Drugi rezultat je kandidat: moguća
 // promena koju nijedno pravilo još nije potvrdilo (nil ako je nema).
 func DetectParcel(samples []observations.Sample, optical, radar Settings, partial *Settings) ([]Detection, *Detection) {
-	var fromOptical, fromRadar []observations.Sample
-	for _, s := range samples {
-		if s.Sensor == observations.SensorS2 {
-			fromOptical = append(fromOptical, s)
-		} else {
-			fromRadar = append(fromRadar, s)
-		}
-	}
+	fromOptical, fromRadar := bySource(samples)
 	var found, pending []Detection
 	collect := func(samples []observations.Sample, s Settings) {
 		f, p := Detect(samples, s)
@@ -131,6 +124,57 @@ func DetectParcel(samples []observations.Sample, optical, radar Settings, partia
 	}
 
 	return merged, candidate(merged, pending)
+}
+
+// bySource deli merenja na optiku i radar.
+func bySource(samples []observations.Sample) (optical, radar []observations.Sample) {
+	for _, s := range samples {
+		if s.Sensor == observations.SensorS2 {
+			optical = append(optical, s)
+		} else {
+			radar = append(radar, s)
+		}
+	}
+
+	return optical, radar
+}
+
+// Coverage kaže šta je pregledano: koliko je snimaka bilo upotrebljivo i od kada detektor ima
+// sa čim da ih poredi.
+type Coverage struct {
+	Images       int
+	First, Last  time.Time // nula bez snimaka
+	ComparedFrom time.Time // nula dok nijedno pravilo nema dovoljno snimaka da potvrdi promenu
+}
+
+// CoverageOf je pregled merenja parcele, istim pravilima upotrebljivosti kao u detektoru.
+func CoverageOf(samples []observations.Sample, optical, radar Settings) Coverage {
+	var c Coverage
+	add := func(samples []observations.Sample, s Settings) {
+		usable := anomalies(samples, s)
+		if len(usable) == 0 {
+			return
+		}
+		c.Images += len(usable)
+		if first := usable[0].acquired; c.First.IsZero() || first.Before(c.First) {
+			c.First = first
+		}
+		if last := usable[len(usable)-1].acquired; last.After(c.Last) {
+			c.Last = last
+		}
+		compared := watchedRows(usable, s)
+		if len(compared) < s.Confirmations {
+			return
+		}
+		if from := compared[0].acquired; c.ComparedFrom.IsZero() || from.Before(c.ComparedFrom) {
+			c.ComparedFrom = from
+		}
+	}
+	fromOptical, fromRadar := bySource(samples)
+	add(fromOptical, optical)
+	add(fromRadar, radar)
+
+	return c
 }
 
 // candidate spaja nepotvrđene nizove svih pravila u jednu moguću promenu. Niz koji počinje
@@ -266,16 +310,16 @@ func anomalies(samples []observations.Sample, s Settings) []anomaly {
 	return out
 }
 
-// firstDetection je prva potvrđena promena; kad je nema, treći rezultat je nepotvrđen niz
-// sumnjivih snimaka na kraju serije.
-func firstDetection(samples []observations.Sample, s Settings) (Detection, bool, *Detection) {
-	type row struct {
-		anomaly
-		watched    []bool
-		suspicious bool
-	}
+// row je gledani snimak: bar jedan indeks ima osnovicu i prag za to doba godine.
+type row struct {
+	anomaly
+	watched    []bool
+	suspicious bool
+}
+
+func watchedRows(usable []anomaly, s Settings) []row {
 	var rows []row
-	for _, a := range anomalies(samples, s) {
+	for _, a := range usable {
 		r := row{anomaly: a, watched: make([]bool, len(s.Limits))}
 		inSeason := slices.Contains(s.Season, a.acquired.Month())
 		any := false
@@ -292,6 +336,14 @@ func firstDetection(samples []observations.Sample, s Settings) (Detection, bool,
 			rows = append(rows, r)
 		}
 	}
+
+	return rows
+}
+
+// firstDetection je prva potvrđena promena; kad je nema, treći rezultat je nepotvrđen niz
+// sumnjivih snimaka na kraju serije.
+func firstDetection(samples []observations.Sample, s Settings) (Detection, bool, *Detection) {
+	rows := watchedRows(anomalies(samples, s), s)
 
 	summarize := func(span []row, before int) Detection {
 		d := Detection{FirstSeen: span[0].acquired, LastSeen: span[len(span)-1].acquired, Drops: map[string]float64{}}

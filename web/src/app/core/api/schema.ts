@@ -647,6 +647,32 @@ export interface paths {
         patch: operations["updateParcel"];
         trace?: never;
     };
+    "/parcels/{parcelId}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parcelId: components["parameters"]["ParcelId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Šta je do sada pregledano na parceli
+         * @description Stanje pregleda, broj upotrebljivih snimaka i promene od pre dodavanja parcele (odluka 0018).
+         *     Dok je `status` `pending`, klijent ne sme da tvrdi da na parceli nema promena.
+         *
+         *     Na raniju promenu korisnik odgovara preko `setAlertFeedback`, kao na upozorenje:
+         *     „nisam znao” je `confirmed`, „moja seča” `own_activity`, a „nije tačno” `false_alarm`.
+         */
+        get: operations["getParcelCheck"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/alerts": {
         parameters: {
             query?: never;
@@ -660,8 +686,9 @@ export interface paths {
          *     `parcel_id` lista je prazna. `meta.unanswered_count` je broj upozorenja bez odgovora (za navigaciju); za sam
          *     broj pozovi sa `limit=1`.
          *
-         *     Lista ima sva tri stanja iz `Alert.status`: kandidate (moguća promena), potvrđena i
-         *     odbačena upozorenja. Klijent odlučuje kako prikazuje odbačene.
+         *     Lista ima kandidate (moguća promena), potvrđena i odbačena upozorenja. Klijent odlučuje
+         *     kako prikazuje odbačene. Promene od pre dodavanja parcele (`earlier`) nisu upozorenja i
+         *     nisu u listi; daje ih `getParcelCheck`.
          */
         get: operations["listAlerts"];
         put?: never;
@@ -808,7 +835,7 @@ export interface components {
             sessions: components["schemas"]["Session"][];
             /** @description Sve parcele, i pauzirane, po imenu */
             parcels: components["schemas"]["Parcel"][];
-            /** @description Sva upozorenja sa svih parcela, najnovija prvo */
+            /** @description Sva upozorenja i ranije promene (`earlier`) sa svih parcela, najnovije prvo */
             alerts: components["schemas"]["Alert"][];
         };
         PlanStatus: {
@@ -1092,6 +1119,43 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        ParcelCheck: {
+            /**
+             * @description - pending: nijedan pregled još nije završen.
+             *     - insufficient: pregled je završen, ali nema dovoljno snimaka za poređenje.
+             *     - completed: snimci su upoređeni. Važi samo za period od `compared_from`.
+             * @enum {string}
+             */
+            status: "pending" | "insufficient" | "completed";
+            /**
+             * Format: date-time
+             * @description Kad je završen prvi pregled
+             */
+            first_checked_at: string | null;
+            /**
+             * Format: date-time
+             * @description Kad je završen poslednji pregled. Ako je pre `Parcel.geometry_updated_at`, pregled se
+             *     odnosi na prethodnu granicu.
+             */
+            checked_at: string | null;
+            /** @description Upotrebljivi snimci (bez previše oblaka), optički i radarski zajedno */
+            images_count: number;
+            /** Format: date-time */
+            first_image_at: string | null;
+            /** Format: date-time */
+            last_image_at: string | null;
+            /**
+             * Format: date-time
+             * @description Prvi snimak koji je upoređen sa istim dobom prethodnih godina. Stariji snimci služe samo
+             *     za poređenje, pa klijent o periodu pre ovog datuma ne tvrdi ništa.
+             */
+            compared_from: string | null;
+            /**
+             * @description Promene potvrđene pre dodavanja parcele, najnovije prvo. Klijent ih prikazuje kao
+             *     pitanje vlasniku, ne kao upozorenje.
+             */
+            earlier_changes: components["schemas"]["Alert"][];
+        };
         /**
          * @description "Tačno", "lažna uzbuna", "moja seča"
          * @enum {string}
@@ -1115,11 +1179,13 @@ export interface components {
              *       ne ulazi u `unanswered_count`. Lažnih je oko jedan godišnje po parceli.
              *     - confirmed: upozorenje. Vlasnik dobija obaveštenje.
              *     - dismissed: kandidat koji sledeći upotrebljiv snimak nije potvrdio.
+             *     - earlier: promena potvrđena pre nego što je parcela dodata (odluka 0018). Nema
+             *       obaveštenja, ne ulazi u `unanswered_count` ni u `listAlerts`.
              *     Kad se kandidat potvrdi, isto upozorenje (isti `id`) prelazi u confirmed, a
              *     `observed_to` postaje snimak potvrde. Parcela ima najviše jednog kandidata.
              * @enum {string}
              */
-            status: "candidate" | "confirmed" | "dismissed";
+            status: "candidate" | "confirmed" | "dismissed" | "earlier";
             /**
              * @description low: moguća promena, proveriti na terenu (vidi je samo radar, npr. zimi, ili je parcela
              *     manja od 0,3 ha); medium: verovatna (vidi je optika); high: pouzdana (vide je i optika i
@@ -2473,6 +2539,32 @@ export interface operations {
             403: components["responses"]["PlanLimitExceeded"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationFailed"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getParcelCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parcelId: components["parameters"]["ParcelId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pregled parcele */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParcelCheck"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["CsrfHeaderMissing"];
+            404: components["responses"]["NotFound"];
             default: components["responses"]["Problem"];
         };
     };

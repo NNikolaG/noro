@@ -1179,6 +1179,35 @@ paths:
         default:
           $ref: '#/components/responses/Problem'
 
+  /parcels/{parcelId}/check:
+    parameters:
+      - $ref: '#/components/parameters/ParcelId'
+    get:
+      tags: [alerts]
+      operationId: getParcelCheck
+      summary: Šta je do sada pregledano na parceli
+      description: |
+        Stanje pregleda, broj upotrebljivih snimaka i promene od pre dodavanja parcele (odluka 0018).
+        Dok je `status` `pending`, klijent ne sme da tvrdi da na parceli nema promena.
+
+        Na raniju promenu korisnik odgovara preko `setAlertFeedback`, kao na upozorenje:
+        „nisam znao” je `confirmed`, „moja seča” `own_activity`, a „nije tačno” `false_alarm`.
+      responses:
+        '200':
+          description: Pregled parcele
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParcelCheck'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/Problem'
+
   /alerts:
     get:
       tags: [alerts]
@@ -1189,8 +1218,9 @@ paths:
         `parcel_id` lista je prazna. `meta.unanswered_count` je broj upozorenja bez odgovora (za navigaciju); za sam
         broj pozovi sa `limit=1`.
 
-        Lista ima sva tri stanja iz `Alert.status`: kandidate (moguća promena), potvrđena i
-        odbačena upozorenja. Klijent odlučuje kako prikazuje odbačene.
+        Lista ima kandidate (moguća promena), potvrđena i odbačena upozorenja. Klijent odlučuje
+        kako prikazuje odbačene. Promene od pre dodavanja parcele (`earlier`) nisu upozorenja i
+        nisu u listi; daje ih `getParcelCheck`.
       parameters:
         - name: parcel_id
           in: query
@@ -1697,7 +1727,7 @@ components:
           items:
             $ref: '#/components/schemas/Parcel'
         alerts:
-          description: Sva upozorenja sa svih parcela, najnovija prvo
+          description: Sva upozorenja i ranije promene (`earlier`) sa svih parcela, najnovije prvo
           type: array
           items:
             $ref: '#/components/schemas/Alert'
@@ -2136,6 +2166,51 @@ components:
           type: string
           format: date-time
 
+    ParcelCheck:
+      type: object
+      required: [status, first_checked_at, checked_at, images_count, first_image_at, last_image_at, compared_from, earlier_changes]
+      properties:
+        status:
+          type: string
+          enum: [pending, insufficient, completed]
+          description: |
+            - pending: nijedan pregled još nije završen.
+            - insufficient: pregled je završen, ali nema dovoljno snimaka za poređenje.
+            - completed: snimci su upoređeni. Važi samo za period od `compared_from`.
+        first_checked_at:
+          type: [string, 'null']
+          format: date-time
+          description: Kad je završen prvi pregled
+        checked_at:
+          type: [string, 'null']
+          format: date-time
+          description: |
+            Kad je završen poslednji pregled. Ako je pre `Parcel.geometry_updated_at`, pregled se
+            odnosi na prethodnu granicu.
+        images_count:
+          type: integer
+          minimum: 0
+          description: Upotrebljivi snimci (bez previše oblaka), optički i radarski zajedno
+        first_image_at:
+          type: [string, 'null']
+          format: date-time
+        last_image_at:
+          type: [string, 'null']
+          format: date-time
+        compared_from:
+          type: [string, 'null']
+          format: date-time
+          description: |
+            Prvi snimak koji je upoređen sa istim dobom prethodnih godina. Stariji snimci služe samo
+            za poređenje, pa klijent o periodu pre ovog datuma ne tvrdi ništa.
+        earlier_changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'
+          description: |
+            Promene potvrđene pre dodavanja parcele, najnovije prvo. Klijent ih prikazuje kao
+            pitanje vlasniku, ne kao upozorenje.
+
     AlertFeedback:
       type: string
       enum: [confirmed, false_alarm, own_activity]
@@ -2161,7 +2236,7 @@ components:
           description: Vrsta promene; kasnije dolazi i fire. Klijent mora da podnese nepoznatu vrednost
         status:
           type: string
-          enum: [candidate, confirmed, dismissed]
+          enum: [candidate, confirmed, dismissed, earlier]
           description: |
             Nivo upozorenja (odluka 0017).
             - candidate: moguća promena. Satelit je video sumnjiv snimak, ali pravilo još čeka
@@ -2169,6 +2244,8 @@ components:
               ne ulazi u `unanswered_count`. Lažnih je oko jedan godišnje po parceli.
             - confirmed: upozorenje. Vlasnik dobija obaveštenje.
             - dismissed: kandidat koji sledeći upotrebljiv snimak nije potvrdio.
+            - earlier: promena potvrđena pre nego što je parcela dodata (odluka 0018). Nema
+              obaveštenja, ne ulazi u `unanswered_count` ni u `listAlerts`.
             Kad se kandidat potvrdi, isto upozorenje (isti `id`) prelazi u confirmed, a
             `observed_to` postaje snimak potvrde. Parcela ima najviše jednog kandidata.
         confidence:
