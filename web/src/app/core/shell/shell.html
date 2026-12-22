@@ -1,47 +1,13 @@
 <ng-template #navigation>
-  <div class="workspace-menu">
-    <button type="button" class="brand noro-list-item" ngMenuTrigger #trigger="ngMenuTrigger" [menu]="menu">
+  <div class="top">
+    <a class="brand" [routerLink]="workspace.destination('/parcels')" (click)="drawer.open && drawer.close()">
       <i class="noro-mark" aria-hidden="true"></i>
       Noro
-      <noro-icon name="down" class="chevron" />
-    </button>
-    <div ngMenu #menu="ngMenu" class="noro-menu" aria-label="Radni prostor" (itemSelected)="choose($event)">
-      <div role="group" aria-label="Tema">
-        <div class="noro-menu-label" aria-hidden="true">Tema</div>
-        @for (option of theme.options; track option.value) {
-          <div ngMenuItem class="noro-menu-item" role="menuitemradio" [value]="option.value"
-            [searchTerm]="option.label" [attr.aria-checked]="theme.value() === option.value">
-            {{ option.label }}
-            <noro-icon name="check" />
-          </div>
-        }
-      </div>
-      <div role="separator" class="noro-menu-separator"></div>
-      <div ngMenuItem class="noro-menu-item" value="/" searchTerm="Dizajn sistem">
-        <noro-icon name="catalog" />
-        Dizajn sistem
-      </div>
-      @if (auth.user(); as user) {
-        <div role="separator" class="noro-menu-separator"></div>
-        <div role="group" [attr.aria-label]="user.email">
-          <div class="noro-menu-label account" aria-hidden="true">{{ user.email }}</div>
-          @if (adminHome(user)) {
-            <div ngMenuItem class="noro-menu-item" value="/admin" searchTerm="Administracija">
-              <noro-icon name="catalog" />
-              Administracija
-            </div>
-          }
-          <div ngMenuItem class="noro-menu-item" value="/account" searchTerm="Podešavanja">
-            <noro-icon name="account" />
-            Podešavanja
-          </div>
-          <div ngMenuItem class="noro-menu-item" value="logout" searchTerm="Odjavi se">
-            <noro-icon name="logout" />
-            Odjavi se
-          </div>
-        </div>
-      }
-    </div>
+    </a>
+    @if (plan.current(); as item) {
+      <a class="plan" routerLink="/account/plan" [attr.aria-label]="usage()" [title]="usage()" (click)="drawer.open && drawer.close()">{{ item.name }}</a>
+    }
+    <noro-action-menu class="add" icon="plus" variant="outline" label="Dodaj parcelu" [actions]="additions" (selected)="choose($event)" />
   </div>
   <nav aria-label="Glavna navigacija">
     @for (link of links(); track link.value) {
@@ -53,37 +19,83 @@
     }
   </nav>
   @if (recent().length) {
-    <nav aria-label="Nedavne parcele">
+    <nav class="recent" aria-label="Nedavne parcele">
       <div class="recent-heading noro-caption">Nedavne parcele</div>
       @for (item of recent(); track item.id) {
-        <a class="noro-list-item" routerLink="/parcels" [queryParams]="{id: item.id, day: item.day}"
+        <a class="card" routerLink="/parcels" [queryParams]="{id: item.id, day: item.day}"
           (click)="drawer.open && drawer.close()">
-          <svg class="noro-icon" viewBox="0 0 100 100" aria-hidden="true">
-            <path [attr.d]="item.outline" vector-effect="non-scaling-stroke" />
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path [attr.d]="item.parcel.outline" vector-effect="non-scaling-stroke" />
           </svg>
-          <span class="name">{{ item.name }}</span>
-          @if (item.day) { <span class="date">{{ item.day | day:'short' }}</span> }
+          <span class="name">{{ item.parcel.name }}</span>
+          <span class="state noro-caption" [attr.data-state]="item.state">
+            @switch (item.state) {
+              @case ('alert') { <noro-icon name="warning" /> Upozorenje {{ item.since! | day:'short' }} }
+              @case ('candidate') { <noro-icon name="pending" /> Moguća promena {{ item.since! | day:'short' }} }
+              @case ('paused') { <noro-icon name="pause" /> Praćenje pauzirano }
+              @default { {{ item.parcel.type }} · {{ item.parcel.area | hectares }} }
+            }
+          </span>
         </a>
       }
     </nav>
   }
   <footer>
     @if (hasParcels()) { <noro-email-reminder /> }
-    <a class="plan noro-list-item" routerLink="/account/plan" routerLinkActive="active"
-      ariaCurrentWhenActive="page" (click)="drawer.open && drawer.close()">
-      <span>
-        @if (plan.current(); as item) {
-          {{ item.name }}
-          <span class="noro-caption">Praćene parcele · {{ item.parcels }}@if (item.parcelLimit !== null) { od {{ item.parcelLimit }} }</span>
-          @if (plan.expiry(); as end) { <span class="noro-caption">{{ end.label }} {{ end.date }}</span> }
-        } @else { Paket i potrošnja }
-      </span>
-      <noro-icon name="next" />
-    </a>
+    @if (ending(); as end) {
+      <a class="ending noro-list-item" routerLink="/account/plan" (click)="drawer.open && drawer.close()">
+        <span>{{ end.name }} <span class="noro-caption">Važi do {{ end.date }}</span></span>
+        <noro-icon name="next" />
+      </a>
+    }
     <div class="sources noro-caption">
       <noro-satellite-source [days]="alertDays()" />
       <p>Mesta: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
     </div>
+    @if (auth.user(); as user) {
+      <div class="profile">
+        <button type="button" class="noro-list-item" ngMenuTrigger [menu]="menu">
+          <noro-avatar aria-hidden="true" [name]="user.name" />
+          <span class="person">
+            <span>{{ user.name }}</span>
+            <span class="noro-caption">{{ user.email }}</span>
+          </span>
+          <noro-icon name="dots" />
+        </button>
+        <div ngMenu #menu="ngMenu" class="noro-menu" aria-label="Nalog" (itemSelected)="choose($event)">
+          <div ngMenuItem class="noro-menu-item" value="/account" searchTerm="Podešavanja">
+            <noro-icon name="account" />
+            Podešavanja
+          </div>
+          @if (adminHome(user)) {
+            <div ngMenuItem class="noro-menu-item" value="/admin" searchTerm="Administracija">
+              <noro-icon name="list" />
+              Administracija
+            </div>
+          }
+          <div ngMenuItem class="noro-menu-item" value="/design" searchTerm="Dizajn sistem">
+            <noro-icon name="catalog" />
+            Dizajn sistem
+          </div>
+          <div role="separator" class="noro-menu-separator"></div>
+          <div role="group" aria-label="Tema">
+            <div class="noro-menu-label" aria-hidden="true">Tema</div>
+            @for (option of theme.options; track option.value) {
+              <div ngMenuItem class="noro-menu-item" role="menuitemradio" [value]="option.value"
+                [searchTerm]="option.label" [attr.aria-checked]="theme.value() === option.value">
+                {{ option.label }}
+                <noro-icon name="check" />
+              </div>
+            }
+          </div>
+          <div role="separator" class="noro-menu-separator"></div>
+          <div ngMenuItem class="noro-menu-item" value="logout" searchTerm="Odjavi se">
+            <noro-icon name="logout" />
+            Odjavi se
+          </div>
+        </div>
+      </div>
+    }
   </footer>
 </ng-template>
 <aside id="navigation"><ng-container [ngTemplateOutlet]="navigation" /></aside>

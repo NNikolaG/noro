@@ -30,6 +30,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Navigacija na vrhu pokazuje tvoj paket i dugme za dodavanje parcele, a na dnu profil sa podešavanjima, temom i odjavom. Nedavne parcele su kartice na kojima se vidi upozorenje bez odgovora, moguća promena ili pauzirano praćenje.
+
 - Mapa parcele počinje od ulične podloge umesto od prazne mreže, pa parcelu posle crtanja vidiš na istom mestu. Podloga može da se isključi u slojevima. Duže potvrde ostaju na ekranu dovoljno da se pročitaju.
 
 - Uvoz iz datoteke prikazuje sve granice na mapi pored spiska, sa istim brojevima. Datoteka sa jednom granicom vodi pravo na ime i vrstu zemljišta. Vrsta može da se postavi za sve izabrane parcele odjednom, unapred je izabrano samo ono što staje u paket i što još ne pratiš, a ako čuvanje zapne, vidi se šta je sačuvano i šta nije.

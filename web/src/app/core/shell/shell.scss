@@ -17,7 +17,7 @@ aside { position: sticky; top: 0; z-index: 2; }
 dialog.noro-dialog {
   margin: 0;
   border-radius: 0;
-  inline-size: var(--noro-sidebar-width);
+  inline-size: var(--noro-drawer-width);
   max-block-size: 100dvh;
 }
 .close {
@@ -28,43 +28,109 @@ dialog.noro-dialog {
 }
 a { text-decoration: none; }
 
-/* Meni radnog prostora: naziv je dugme, a ređe stvari (tema, dizajn sistem) su iza njega. */
-.workspace-menu { position: relative; }
+.top { display: flex; align-items: center; gap: var(--noro-gap-inline); padding-inline-start: var(--noro-gap-inline); }
 .brand {
-  inline-size: auto;
-  max-inline-size: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--noro-gap-inline);
+  min-block-size: var(--noro-control-height);
   border-radius: var(--noro-control-radius);
+  color: var(--noro-text);
   font: var(--noro-panel-title);
-  .chevron { margin-inline-start: var(--noro-gap-tight); }
-  &[aria-expanded='true'] { background: var(--noro-pressed); }
+}
+.plan {
+  margin-inline-start: auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: var(--noro-gap-tight) var(--noro-gap-inline);
+  border: 1px solid var(--noro-button-border);
+  border-radius: var(--noro-control-radius);
+  color: var(--noro-text-muted);
+  font: var(--noro-badge);
+  @media (hover: hover) and (pointer: fine) { &:hover { border-color: var(--noro-button-border-hover); color: var(--noro-text); } }
+}
+.brand:last-of-type { margin-inline-end: auto; }
+dialog .top { padding-inline-end: calc(var(--noro-control-height) + var(--noro-gap-tight)); }
+
+/* Profil: ceo red otvara meni sa podešavanjima, temom i odjavom. */
+.profile {
+  position: relative;
+  justify-self: stretch;
+  margin-inline: calc(-1 * var(--noro-gap-inline));
+  padding-block-start: var(--noro-gap-inline);
+  border-block-start: 1px solid var(--noro-hairline);
+  button {
+    padding-block: var(--noro-gap-inline);
+    &[aria-expanded='true'] { background: var(--noro-pressed); }
+    > noro-icon { flex: none; margin-inline-start: auto; color: var(--noro-metadata); }
+  }
+}
+.person {
+  display: grid;
+  min-inline-size: 0;
+  > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 [ngMenu] {
   position: absolute;
   z-index: 1;
-  inset-inline-start: 0;
-  inset-block-start: calc(100% + var(--noro-gap-tight));
+  inset-inline: 0;
+  inset-block-end: calc(100% + var(--noro-gap-tight));
 }
-@supports (anchor-scope: --brand) and (position-try-fallbacks: flip-block) {
-  .workspace-menu { anchor-scope: --brand; }
-  .brand { anchor-name: --brand; }
+@supports (anchor-scope: --profile) {
+  .profile { anchor-scope: --profile; button { anchor-name: --profile; } }
   /* Fiksno, da ga ne odseče sidebar koji se skroluje. */
   [ngMenu] {
     position: fixed;
-    position-anchor: --brand;
-    inset-block-start: anchor(bottom);
+    position-anchor: --profile;
+    inset: auto;
+    inset-block-end: anchor(top);
     inset-inline-start: anchor(start);
+    inline-size: anchor-size(inline);
     margin-block: var(--noro-gap-tight);
-    position-try-fallbacks: flip-block;
   }
 }
 
-nav a:not([aria-current]):not(:hover) { color: var(--noro-text-muted); }
-nav a .noro-icon, .chevron { color: var(--noro-metadata); }
+nav .noro-list-item:not([aria-current]):not(:hover) { color: var(--noro-text-muted); }
+nav .noro-list-item .noro-icon { color: var(--noro-metadata); }
+nav .noro-list-item span { margin-inline-start: auto; font: var(--noro-caption); font-variant-numeric: tabular-nums; color: var(--noro-text-muted); }
+.recent { display: grid; gap: var(--noro-gap-tight); }
 .recent-heading { padding: var(--noro-gap-tight) var(--noro-gap-inline); }
+nav .card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--noro-gap-inline);
+  padding: var(--noro-gap-inline);
+  border: 1px solid var(--noro-hairline);
+  border-radius: var(--noro-panel-radius);
+  background: var(--noro-surface);
+  color: var(--noro-text);
+  font: var(--noro-label);
+  svg {
+    grid-row: 1 / span 2;
+    inline-size: 1.25rem;
+    fill: color-mix(in srgb, currentColor 12%, transparent);
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+    color: var(--noro-metadata);
+  }
+  @media (hover: hover) and (pointer: fine) { &:hover { border-color: var(--noro-button-border-hover); } }
+  &:active { background: var(--noro-pressed); }
+}
 .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.date { white-space: nowrap; }
-nav span:not(.name) { margin-inline-start: auto; font: var(--noro-caption); font-variant-numeric: tabular-nums; color: var(--noro-text-muted); }
+.state {
+  display: flex;
+  align-items: center;
+  gap: var(--noro-gap-tight);
+  white-space: nowrap;
+  color: var(--noro-metadata);
+  noro-icon { --noro-icon-size: .875rem; flex: none; }
+  &[data-state='alert'] { color: var(--noro-text); noro-icon { color: var(--noro-warning); } }
+}
 footer {
   display: grid;
   justify-items: start;
@@ -72,7 +138,7 @@ footer {
   margin-block-start: auto;
   padding-inline: var(--noro-gap-inline);
 }
-.plan {
+.ending {
   justify-self: stretch;
   inline-size: auto;
   margin-inline: calc(-1 * var(--noro-gap-inline));
@@ -87,7 +153,6 @@ footer {
   p { margin: 0; }
   a { color: inherit; text-decoration: underline; }
 }
-.account { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace { background: var(--noro-surface); }
 header {
   display: flex;
@@ -147,6 +212,4 @@ main {
     transition: transform var(--noro-motion-panel);
     @starting-style { opacity: 1; scale: 1; transform: translateX(-100%); }
   }
-  .chevron { transition: transform var(--noro-motion-feedback); }
-  .brand[aria-expanded='true'] .chevron { transform: rotate(180deg); }
 }

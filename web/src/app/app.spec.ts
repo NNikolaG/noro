@@ -145,8 +145,8 @@ describe('App', () => {
     expect(shell).toBeTruthy();
     const plan = root.querySelector('aside .plan')!;
     expect(plan.textContent).toContain('Čuvar');
-    expect(plan.textContent).toContain('3 od 10');
-    expect(plan.textContent).toContain('Važi do');
+    expect(plan.getAttribute('aria-label')).toContain('3 od 10');
+    expect(root.querySelector('aside .ending')?.textContent).toContain('Važi do');
     const search = root.querySelector<HTMLInputElement>('input[type=search]')!;
     search.value = 'livada';
     search.dispatchEvent(new Event('input'));
@@ -236,12 +236,13 @@ describe('App', () => {
     const root: HTMLElement = fixture.nativeElement;
     await TestBed.inject(Router).navigateByUrl('/account/plan');
     await fixture.whenStable();
-    expect(root.querySelector('aside .plan')?.textContent).toContain('Obnavlja se');
+    expect(root.querySelector('aside .ending')).toBeNull();
     expect(root.querySelector('main header')?.textContent).toContain('Obnavlja se');
     expect(root.querySelector('main')?.textContent).toContain('App Store-u');
     fixture.debugElement.query(By.css('noro-shell')).injector.get(PlanStore).status.reload();
     await fixture.whenStable();
     expect(root.querySelector('main header')?.textContent).toContain('Važi do');
+    expect(root.querySelector('aside .ending')?.textContent).toContain('Važi do');
     expect(root.querySelector('main')?.textContent).not.toContain('upravljaš');
   });
 
