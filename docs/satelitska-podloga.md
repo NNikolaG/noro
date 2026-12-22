@@ -63,6 +63,16 @@ Od 23. 12. 2026. API daje prijavljenom korisniku adresu Esri World Imagery ploč
 
 Esri je unet u nacrte uslova korišćenja (tačka 9) i politike privatnosti (tačka 6). Pre javne objave ostaje da ih pregleda advokat (`docs/pravno/README.md`, stavka 17).
 
+## Pre objave na server
+
+Odloženo odlukom vlasnika 23. 12. 2026; radi se pri migraciji i objavi, ne pre toga.
+
+- [ ] Uključiti plaćanje po potrošnji (pay-as-you-go) na Esri nalogu. Esri ga traži za produkciju; bez njega slika staje kad se potroše 2 miliona besplatnih pločica mesečno. Preko toga je 0,15 $ na 1.000.
+- [ ] Na Esri nalogu proveriti da li postoji upozorenje ili gornja granica potrošnje i podesiti ih.
+- [ ] Napraviti poseban ključ za produkciju, samo sa dozvolom za podloge, i dodati adresu produkcije. Ograničenje adrese ne štiti same pločice, pa odlučiti kako se ključ štiti (na primer kratkotrajni ključevi) i kako se menja kad procuri.
+- [ ] Potvrditi da objavljeni uslovi korišćenja obavezuju korisnike na Esri uslove (`docs/pravno/README.md`, stavka 17).
+- [ ] Proveriti da se navod izvora i „Powered by Esri” vide na svakoj mapi, i na telefonu.
+
 ## Upit za slanje
 
 > Razvijamo veb aplikaciju Noro, komercijalnu uslugu u kojoj vlasnik zemljišta na mapi sam nacrta granicu svoje parcele, a mi pratimo promene vegetacije iz Copernicus snimaka. Želimo da kao podlogu prikazujemo vaš snimak. Molimo za pisani odgovor: 1) da li je dozvoljen prikaz u komercijalnoj veb aplikaciji sa bibliotekom MapLibre; 2) da li korisnik sme da nacrta granicu preko snimka, a mi da je trajno čuvamo i koristimo u plaćenoj usluzi; 3) cena i ograničenja; 4) kako se navodi izvor.

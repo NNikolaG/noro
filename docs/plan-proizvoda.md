@@ -462,7 +462,7 @@ Stanje 22. 12. 2026. Faza 0 je završena: uslov je ispunjen za požare i seče o
 | PDF izveštaj, slike pre i posle, beleške, nedeljni pregled | Nije počelo |
 | Server, slanje mejlova, rezervne kopije, CI | Nije počelo |
 
-Pre objave treba zameniti i javne OpenStreetMap pločice ([satelitska-podloga.md](satelitska-podloga.md)) i proveriti aplikaciju na pravom telefonu, u Safariju i Firefox-u i sa čitačem ekrana.
+Pre objave treba završiti [Esri stavke za server](satelitska-podloga.md#pre-objave-na-server), zameniti i javne OpenStreetMap pločice ([satelitska-podloga.md](satelitska-podloga.md)) i proveriti aplikaciju na pravom telefonu, u Safariju i Firefox-u i sa čitačem ekrana.
 
 ## Pristup tržištu u Srbiji
 
