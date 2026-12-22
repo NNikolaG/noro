@@ -26,11 +26,12 @@ describe('Parcel map', () => {
     ]);
   });
 
-  it('keeps a parcel outside the region reachable', () => {
-    const region = reach([]);
-    expect(reach([parcel])).toEqual(region);
-    const [[west, south], [east, north]] = reach([{ boundary: [[14, 39.2], [14.1, 39.2], [14, 39.3]] }]);
+  it('keeps a saved parcel outside the covered area reachable', () => {
+    const area: [number, number, number, number] = [13, 40.5, 29, 47];
+    const covered = reach(area, []);
+    expect(reach(area, [parcel, { boundary: [] }])).toEqual(covered);
+    const [[west, south], [east, north]] = reach(area, [{ boundary: [[14, 39.2], [14.1, 39.2], [14, 39.3]] }]);
     expect(south).toBeLessThan(39.2);
-    expect([west, east, north]).toEqual([region[0][0], region[1][0], region[1][1]]);
+    expect([west, east, north]).toEqual([covered[0][0], covered[1][0], covered[1][1]]);
   });
 });

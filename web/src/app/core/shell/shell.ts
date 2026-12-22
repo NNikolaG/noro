@@ -7,12 +7,14 @@ import { Icon } from '../../ui/icon';
 import { type Command, CommandPalette } from '../../ui/command-palette/command-palette';
 import { isModifierShortcut, modifierLabel } from '../../ui/shortcut';
 import { SHARP_IMAGERY } from '../../ui/parcel-map/imagery';
+import { MAP_AREA } from '../../ui/parcel-map/map-area';
 import { SatelliteSource } from '../../ui/satellite-source';
 import { Tooltip } from '../../ui/tooltip/tooltip';
 import { DayPipe } from '../../ui/day';
 import { Auth } from '../auth/auth';
 import { EmailReminder } from '../auth/email-reminder';
 import { PlanStore } from '../billing/plan-store';
+import { mapArea } from '../parcels/map-area';
 import { sharpImagery } from '../parcels/map-imagery';
 import { ParcelsStore } from '../parcels/parcels-store';
 import { Theme } from '../theme';
@@ -22,7 +24,10 @@ import { ProfileMenu } from './profile-menu';
 
 @Component({
   selector: 'noro-shell',
-  providers: [Workspace, ParcelsStore, PlanStore, { provide: SHARP_IMAGERY, useFactory: sharpImagery }],
+  providers: [
+    Workspace, ParcelsStore, PlanStore,
+    { provide: SHARP_IMAGERY, useFactory: sharpImagery }, { provide: MAP_AREA, useFactory: mapArea },
+  ],
   imports: [
     ActionMenu, EmailReminder, Icon, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet,
     CommandPalette, ProfileMenu, Tooltip, DayPipe, SatelliteSource,

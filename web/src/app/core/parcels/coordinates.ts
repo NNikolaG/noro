@@ -1,21 +1,22 @@
-import { type Point, region } from '../../ui/parcel-map/map-data';
+import type { Bounds, Point } from '../../ui/parcel-map/map-data';
 
-/** Mesto koje mapa može da prikaže; API prima i malo šire (createParcel). */
-export function inRegion([lon, lat]: Point): boolean {
-  return lon >= region.min[0] && lon <= region.max[0] && lat >= region.min[1] && lat <= region.max[1];
+/** Mesto u oblasti koju pokrivamo; dok oblast nije poznata, prolazi svako mesto na Zemlji. */
+export function inArea([lon, lat]: Point, area: Bounds | null): boolean {
+  const [west, south, east, north] = area ?? [-180, -90, 180, 90];
+  return lon >= west && lon <= east && lat >= south && lat <= north;
 }
 
 /**
  * Koordinate kako se kopiraju sa drugih mapa: „43.8563, 19.8425”, „43,8563 19,8425” ili
- * „43°51'22.7"N 19°50'33"E”. Opsezi širine i dužine se u našoj oblasti ne preklapaju, pa redosled
- * ne mora da bude poznat. Vraća [dužina, širina], a null kad tekst nisu dve koordinate iz oblasti.
+ * „43°51'22.7"N 19°50'33"E”. Uobičajeno je da širina ide prva; obrnut redosled se prepoznaje po tome
+ * što je samo tada mesto u oblasti. Vraća [dužina, širina], a null kad tekst nisu dve koordinate iz oblasti.
  */
-export function parseCoordinates(text: string): Point | null {
+export function parseCoordinates(text: string, area: Bounds | null): Point | null {
   const values = /[°º]/.test(text) ? degrees(text) : decimals(text);
   if (values?.length !== 2) return null;
   const [first, second] = values;
   const points: Point[] = [[second, first], [first, second]];
-  return points.find(inRegion) ?? null;
+  return points.find(point => inArea(point, area)) ?? null;
 }
 
 function decimals(text: string): number[] | null {

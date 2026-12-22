@@ -8,6 +8,7 @@ import { ChangeControl } from './change-control';
 import { Tooltip } from '../tooltip/tooltip';
 import { bounds, grid, mapData, mapPoints, reach, scaleStep, type MapParcel, type Point } from './map-data';
 import { chooseBase, IMAGERY, SHARP_IMAGERY, type TileSource } from './imagery';
+import { MAP_AREA } from './map-area';
 import { paint, type Backdrop } from './map-colors';
 import { placeLabels, placeMarks } from './map-labels';
 import { mapStyle, rasterSource } from './map-style';
@@ -97,10 +98,12 @@ export class ParcelMap {
     const age = this.base().source === 'sharp' ? ', može da bude stara više godina' : '';
     return `Slika za orijentaciju${age}.${this.hasChanges() ? ' Nije sa dana upozorenja.' : ''}`;
   });
-  /** Mapa ne izlazi iz regiona, pa se van njega ne troše ni pločice. */
-  private readonly area = computed(() => reach([...this.parcels(), { boundary: this.draft() ?? [] }]), {
-    equal: (a, b) => a.join() === b.join(),
-  });
+  private readonly covered = inject(MAP_AREA);
+  /** Mapa ne izlazi iz oblasti, pa se van nje ne troše ni pločice; undefined dok oblast nije poznata. */
+  private readonly area = computed(() => {
+    const covered = this.covered();
+    return covered ? reach(covered.bounds, [...this.parcels(), { boundary: this.draft() ?? [] }]) : undefined;
+  }, { equal: (a, b) => a?.join() === b?.join() });
   protected readonly offline = computed(() => this.choice() !== 'sketch' && this.backdrop() === 'sketch');
   protected readonly scale = signal({ width: 0, text: '' });
   /** Brojevi granica; stoje uz spisak pored mape, pa ih tastatura ne obilazi dvaput. */
@@ -121,7 +124,7 @@ export class ParcelMap {
 
   constructor() {
     afterNextRender(() => void this.initialize());
-    // Pre kadriranja: granica van regiona prvo mora da postane dostupna.
+    // Pre kadriranja: granica van oblasti prvo mora da postane dostupna.
     effect(() => {
       if (this.ready()) this.map?.setMaxBounds(this.area());
     });

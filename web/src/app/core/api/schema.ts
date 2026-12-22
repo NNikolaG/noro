@@ -593,7 +593,7 @@ export interface paths {
          *     Pravila za granicu (greška 422 na polju `geometry`, poruka za prikaz ispod editora):
          *
          *     - GeoJSON `Polygon` ili `MultiPolygon`, WGS84, koordinate `[dužina, širina]`;
-         *     - unutar oblasti Srbije i susednih zemalja (oko 13–30° istočne dužine, 39–49° severne širine);
+         *     - unutar oblasti iz `GET /map/area`;
          *     - najviše 300 ha i 10.000 tačaka; samopresecanja API ispravlja sam.
          */
         post: operations["createParcel"];
@@ -678,6 +678,28 @@ export interface paths {
          *     `updated_at` ni `geometry_updated_at` i ne pokreće pregled.
          */
         patch: operations["updateParcel"];
+        trace?: never;
+    };
+    "/map/area": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Oblast koju Noro pokriva
+         * @description Jedini izvor oblasti (odluka 0019): po istom pravougaoniku API prima granice parcela, a klijent
+         *     ograničava pomeranje mape i proverava koordinate i lokaciju. Zemlje se dodaju u bazi, pa klijent
+         *     ne sme da ima svoje brojeve ni spisak. Ranije sačuvana parcela može da bude van oblasti.
+         */
+        get: operations["getMapArea"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/map/imagery": {
@@ -997,6 +1019,31 @@ export interface components {
                     area_ha: number | null;
                 };
             };
+        };
+        /**
+         * @example {
+         *       "bounds": [
+         *         13.2,
+         *         40.8,
+         *         28.9,
+         *         46.6
+         *       ],
+         *       "places": [
+         *         {
+         *           "code": "rs",
+         *           "name": "Srbija"
+         *         }
+         *       ]
+         *     }
+         */
+        MapArea: {
+            /** @description Pravougaonik u stepenima (WGS84), redom zapad, jug, istok, sever */
+            bounds: number[];
+            /** @description Zemlje i regioni koje pokrivamo, za prikaz nazivom */
+            places: {
+                code: string;
+                name: string;
+            }[];
         };
         MapImagery: {
             /** @description Adresa pločice sa mestima {z}, {x} i {y}, zajedno sa ključem */
@@ -2838,6 +2885,28 @@ export interface operations {
             403: components["responses"]["PlanLimitExceeded"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationFailed"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMapArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Oblast */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapArea"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
             default: components["responses"]["Problem"];
         };
     };

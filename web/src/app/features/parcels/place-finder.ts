@@ -2,9 +2,10 @@ import { Component, computed, inject, output, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { switchMap, timer } from 'rxjs';
 
-import { inRegion, parseCoordinates } from '../../core/parcels/coordinates';
+import { inArea, parseCoordinates } from '../../core/parcels/coordinates';
 import { type Place, PlacesApi } from '../../core/parcels/places-api';
 import { Icon } from '../../ui/icon';
+import { MAP_AREA } from '../../ui/parcel-map/map-area';
 import type { MapView } from '../../ui/parcel-map/parcel-map';
 import { Tooltip } from '../../ui/tooltip/tooltip';
 
@@ -52,12 +53,14 @@ const pointZoom = 16;
 })
 export class PlaceFinder {
   private readonly api = inject(PlacesApi);
+  private readonly area = inject(MAP_AREA);
+  private readonly bounds = computed(() => this.area()?.bounds ?? null);
   readonly found = output<MapView>();
   protected readonly pointZoom = pointZoom;
   protected readonly query = signal('');
   protected readonly locating = signal(false);
   private readonly locationProblem = signal('');
-  protected readonly point = computed(() => parseCoordinates(this.query()));
+  protected readonly point = computed(() => parseCoordinates(this.query(), this.bounds()));
   private readonly text = computed(() => {
     const text = this.query().trim();
     return this.point() || text.length < 2 || !/\p{L}/u.test(text) ? undefined : text;
@@ -77,7 +80,9 @@ export class PlaceFinder {
     if (this.places.hasValue()) {
       return this.results().length ? `Pronađeno mesta: ${this.results().length}` : 'Nismo našli to mesto. Probaj susedno selo ili pomeri mapu.';
     }
-    return /\d.*\d/.test(this.query()) ? 'Upiši širinu i dužinu mesta u regionu, npr. 43.8563, 19.8425.' : '';
+    if (!/\d.*\d/.test(this.query())) return '';
+    const places = this.area()?.places.join(', ');
+    return `Upiši širinu i dužinu, npr. 43.8563, 19.8425.${places ? ` Pratimo: ${places}.` : ''}`;
   });
 
   /** Enter u polju otvara koordinate ili prvi rezultat. */
@@ -99,8 +104,8 @@ export class PlaceFinder {
       ({ coords }) => {
         this.locating.set(false);
         const center: [number, number] = [coords.longitude, coords.latitude];
-        if (inRegion(center)) this.found.emit({ center, zoom: pointZoom });
-        else this.locationProblem.set('Tvoja lokacija je van oblasti koju pratimo. Pronađi mesto pretragom.');
+        if (inArea(center, this.bounds())) this.found.emit({ center, zoom: pointZoom });
+        else this.locationProblem.set(`Tvoja lokacija je van oblasti koju pratimo (${this.area()?.places.join(', ')}). Pronađi mesto pretragom.`);
       },
       error => {
         this.locating.set(false);

@@ -8,7 +8,7 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 - Mapa sada ima oštru satelitsku sliku na kojoj se vide krošnje, putevi i kuće, pa parcelu lakše nađeš i nacrtaš. Slika služi za orijentaciju: može da bude stara više godina i ne pokazuje stanje na dan upozorenja; to piše ispod mape, uz izvor. Kad slika nije dostupna, mapa prelazi na besplatnu satelitsku ili uličnu podlogu.
 
-- Mapa se pomera samo u regionu: Srbija, Bosna i Hercegovina, Hrvatska, Crna Gora, Severna Makedonija i Bugarska. Parcela van regiona i dalje je dostupna.
+- Noro za sada pokriva Srbiju, Bosnu i Hercegovinu, Hrvatsku, Crnu Goru, Severnu Makedoniju i Bugarsku, a nove zemlje dodajemo vremenom. Mapa se pomera samo u toj oblasti i nova parcela van nje ne može da se sačuva. Ranije sačuvane parcele ostaju dostupne.
 
 - Pet dana pre kraja probnog perioda stiže mejl koji kaže kada proba ističe, šta besplatan paket nastavlja da prati i gde se bira paket. Ko je već kupio paket ne dobija ga.
 
