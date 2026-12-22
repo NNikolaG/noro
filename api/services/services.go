@@ -27,9 +27,13 @@ type Monitoring struct {
 	// OnlyEmails: ako nije prazno, nadzor radi samo za parcele ovih naloga (probni rad).
 	OnlyEmails []string
 	Source     observations.Provider
+	// MonthlyPU je mesečna granica potrošnje na kojoj nadzor staje (ista kao u izvoru).
+	MonthlyPU float64
 }
 
 func New(env *config.Env, app *laravel.App) Services {
+	monthlyPU := float64(env.Int("CDSE_MONTHLY_PU", 9000))
+
 	return Services{
 		Identity: identity.Config{
 			WebURL:       env.String("WEB_URL", "http://localhost:4200"),
@@ -42,8 +46,9 @@ func New(env *config.Env, app *laravel.App) Services {
 				ID:              env.String("CDSE_CLIENT_ID", ""),
 				Secret:          env.String("CDSE_CLIENT_SECRET", ""),
 				MonthlyRequests: env.Int("CDSE_MONTHLY_REQUESTS", 9000),
-				MonthlyPU:       float64(env.Int("CDSE_MONTHLY_PU", 9000)),
+				MonthlyPU:       monthlyPU,
 			},
+			MonthlyPU: monthlyPU,
 		},
 		PaddleWebhookSecret: env.String("PADDLE_WEBHOOK_SECRET", ""),
 	}

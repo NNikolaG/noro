@@ -15,6 +15,7 @@ import (
 	"app/models"
 	"app/platform/page"
 	"app/platform/problem"
+	"app/services"
 )
 
 // Bez delegirane dozvole pristup ima samo superadministrator.
@@ -56,7 +57,8 @@ const subscription = `jsonb_build_object(
 const subscriptionFrom = ` from subscriptions s join users u on u.id=s.user_id join plans p on p.id=s.plan_id `
 
 // Ista funkcija kao za /me/plan, sa potrošnjom za sve naloge u jednom upitu.
-const user = `jsonb_build_object('user',` + account + `,'plan',
+const user = `jsonb_build_object('user',` + account + `,
+ 'last_active_at',(select max(us.last_used_at) from user_sessions us where us.user_id=u.id),'plan',
  (select jsonb_build_object('plan',jsonb_build_object('name',b.plan_name,'code',b.plan_code),
  'limits',jsonb_build_object('parcels',b.max_parcels,'area_ha',b.max_area_ha),
  'monitoring',jsonb_build_object('radar',b.radar,'interval_days',b.monitoring_interval_days),
@@ -68,21 +70,56 @@ const audit = `jsonb_build_object('id',a.public_id,'actor',case when u.id is not
  'before',a.access_before,'after',a.access_after,
  'action',a.action,'target_id',a.target_id,'created_at',a.created_at)`
 
+// Zbirovi za pregled, bez podataka o pojedinačnim nalozima. Parcela čeka kad za trenutnu granicu
+// nema završeno preuzimanje ili kad je poslednje starije od intervala paketa za više od dana.
+const totals = `jsonb_build_object(
+ 'parcels',(select jsonb_build_object('total',count(*),'area_ha',coalesce(sum(area_ha),0),
+   'active',count(*) filter (where monitoring_status='active'),
+   'paused',count(*) filter (where monitoring_status='paused')) from parcels),
+ 'weeks',(select jsonb_agg(jsonb_build_object('start',w.day::date,
+   'users',(select count(*) from users where created_at >= w.since and created_at < w.until),
+   'parcels',(select count(*) from parcels where created_at >= w.since and created_at < w.until),
+   'alerts',(select count(*) from alerts where status='confirmed' and created_at >= w.since and created_at < w.until)
+   ) order by w.day)
+  from (select day, day at time zone 'Europe/Belgrade' as since,
+     (day + interval '7 days') at time zone 'Europe/Belgrade' as until
+    from (select date_trunc('week',now() at time zone 'Europe/Belgrade') - make_interval(weeks => n) as day
+     from generate_series(0,11) n) d) w),
+ 'plans',(select jsonb_agg(jsonb_build_object('code',p.code,'name',p.name,'users',coalesce(c.users,0)) order by p.rank)
+  from plans p left join (select b.plan_code,count(*) as users
+   from users u cross join lateral billing_status(u.id) b group by b.plan_code) c on c.plan_code=p.code),
+ 'feedback',(select jsonb_build_object('confirmed',count(*) filter (where feedback='confirmed'),
+   'own_activity',count(*) filter (where feedback='own_activity'),
+   'false_alarm',count(*) filter (where feedback='false_alarm'),
+   'unanswered',count(*) filter (where feedback is null)) from alerts where status='confirmed'),
+ 'monitoring',jsonb_build_object('enabled',?::boolean,
+  'last_fetch_at',(select max(observations_fetched_at) from parcels),
+  'waiting',(select count(*) from parcels p cross join lateral billing_status(p.user_id) b
+   where p.monitoring_status='active' and (p.observations_fetched_at is null
+    or p.observations_geometry_at is distinct from p.geometry_updated_at
+    or p.observations_fetched_at < now() - make_interval(days => b.monitoring_interval_days + 1))),
+  'processing_units',(select coalesce(sum(processing_units),0) from source_usage
+   where month=date_trunc('month',now())::date),
+  'processing_units_limit',?::float8,
+  'failed_jobs',(select count(*) from failed_jobs),
+  'failed_billing_events',(select count(*) from billing_events where processed_at is null or error is not null)))`
+
 func Overview(r *web.Request) *web.Response {
 	if err := logAccess(r, "overview", ""); err != nil {
 		return web.Fail(err)
 	}
+	monitoring := services.From(r).Monitoring
 	raw, err := db.SelectOne[string](r, `
   with upcoming as (
     select `+subscription+` as item `+subscriptionFrom+`
     where ? and `+renews+` and s.starts_at <= now() and s.ends_at is not null
     order by s.ends_at,s.public_id limit 10
   )
-  select jsonb_build_object('users',(select count(*) from users),
+  select (`+totals+` || jsonb_build_object('users',(select count(*) from users),
    'active_subscriptions',count(*),
    'renewals_30d',count(*) filter (where `+renews+` and s.ends_at <= now()+interval '30 days'),
-   'upcoming',coalesce((select jsonb_agg(item) from upcoming),'[]'))::text
-  from subscriptions s where `+valid, r.User[models.User]().Allows(models.ReadSubscriptions))
+   'upcoming',coalesce((select jsonb_agg(item) from upcoming),'[]')))::text
+  from subscriptions s where `+valid, r.User[models.User]().Allows(models.ReadSubscriptions), monitoring.Enabled, monitoring.MonthlyPU)
 	if err != nil {
 		return web.Fail(err)
 	}

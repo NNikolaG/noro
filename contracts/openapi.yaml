@@ -645,13 +645,15 @@ paths:
 
   /admin/overview:
     get:
-      description: Potrebna je dozvola overview.read. Polje upcoming je prazno bez dozvole subscriptions.read.
+      description: |
+        Potrebna je dozvola overview.read. Polje upcoming je prazno bez dozvole subscriptions.read.
+        Ostalo su samo zbirovi, bez podataka o pojedinačnim nalozima.
       tags: [admin]
       operationId: getAdminOverview
-      summary: Broj naloga, važećih pretplata i obnova za 30 dana uz deset najbližih obnova
+      summary: Zbirovi naloga, pretplata, parcela, upozorenja i nadzora, uz deset najbližih obnova
       responses:
         '200':
-          description: Broj naloga, važećih pretplata i obnova za 30 dana uz deset najbližih obnova
+          description: Stanje u ovom trenutku
           content:
             application/json:
               schema: {$ref: '#/components/schemas/AdminOverview'}
@@ -1942,9 +1944,15 @@ components:
 
     AdminUser:
       type: object
-      required: [user, plan]
+      required: [user, last_active_at, plan]
       properties:
         user: {$ref: '#/components/schemas/User'}
+        last_active_at:
+          type: [string, 'null']
+          format: date-time
+          description: |
+            Poslednje korišćenje aplikacije, tačno na minut. null kad nema nijedne sačuvane sesije:
+            nalog se nije prijavio ili su mu sesije završene i obrisane posle 30 dana.
         plan: {$ref: '#/components/schemas/PlanStatus'}
 
     AdminSubscription:
@@ -1966,12 +1974,76 @@ components:
 
     AdminOverview:
       type: object
-      required: [users, active_subscriptions, renewals_30d, upcoming]
+      required: [users, active_subscriptions, renewals_30d, upcoming, parcels, weeks, plans, feedback, monitoring]
       properties:
         users: {type: integer, minimum: 0}
         active_subscriptions: {type: integer, minimum: 0}
         renewals_30d: {type: integer, minimum: 0}
         upcoming: {type: array, items: {$ref: '#/components/schemas/AdminSubscription'}}
+        parcels:
+          type: object
+          required: [total, area_ha, active, paused]
+          properties:
+            total: {type: integer, minimum: 0}
+            area_ha: {type: number, minimum: 0, description: Ukupna površina svih parcela}
+            active: {type: integer, minimum: 0, description: Pod nadzorom}
+            paused: {type: integer, minimum: 0, description: Pauzirao ih je vlasnik ili paket}
+        weeks:
+          type: array
+          minItems: 12
+          maxItems: 12
+          description: |
+            Poslednjih 12 nedelja, od najstarije. Nedelja počinje ponedeljkom u ponoć po Beogradu;
+            poslednja je tekuća, pa je nepotpuna. Obrisani nalozi i parcele se ne broje.
+          items:
+            type: object
+            required: [start, users, parcels, alerts]
+            properties:
+              start: {type: string, format: date, description: Ponedeljak}
+              users: {type: integer, minimum: 0, description: Novi nalozi}
+              parcels: {type: integer, minimum: 0, description: Nove parcele}
+              alerts:
+                type: integer
+                minimum: 0
+                description: |
+                  Upozorenja (status confirmed) po nedelji u kojoj je Noro prvi put uočio promenu
+                  (Alert.created_at). Potvrda i mejl mogu da stignu kasnije, pa broj za ranije nedelje
+                  može naknadno da poraste.
+        plans:
+          type: array
+          description: Važeći paket svakog naloga; svi paketi od najmanjeg, i kad ih niko nema
+          items:
+            type: object
+            required: [code, name, users]
+            properties:
+              code: {type: string}
+              name: {type: string}
+              users: {type: integer, minimum: 0}
+        feedback:
+          type: object
+          description: Odgovori vlasnika na upozorenja (status confirmed), sva do sada
+          required: [confirmed, own_activity, false_alarm, unanswered]
+          properties:
+            confirmed: {type: integer, minimum: 0}
+            own_activity: {type: integer, minimum: 0}
+            false_alarm: {type: integer, minimum: 0}
+            unanswered: {type: integer, minimum: 0}
+        monitoring:
+          type: object
+          required: [enabled, last_fetch_at, waiting, processing_units, processing_units_limit, failed_jobs, failed_billing_events]
+          properties:
+            enabled: {type: boolean, description: 'Da li je nadzor uključen na serveru. Kad nije, merenja se ne preuzimaju.'}
+            last_fetch_at: {type: [string, 'null'], format: date-time, description: Poslednje završeno preuzimanje merenja}
+            waiting:
+              type: integer
+              minimum: 0
+              description: |
+                Parcele pod nadzorom bez završenog preuzimanja za trenutnu granicu, ili sa poslednjim
+                preuzimanjem koje kasni više od dana za intervalom paketa
+            processing_units: {type: number, minimum: 0, description: Potrošeno kod izvora snimaka u tekućem mesecu (UTC)}
+            processing_units_limit: {type: number, minimum: 0, description: Naša mesečna granica na kojoj nadzor staje; manja je od kvote izvora}
+            failed_jobs: {type: integer, minimum: 0, description: Pozadinski poslovi koji nisu uspeli ni posle ponavljanja}
+            failed_billing_events: {type: integer, minimum: 0, description: Obaveštenja naplate koja nisu primenjena}
 
     AdminAuditEntry:
       type: object
