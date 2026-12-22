@@ -78,6 +78,7 @@
 
 .noro-input {
   inline-size: 100%;
+  font: var(--noro-input-text);
   &[type='search']::-webkit-search-cancel-button { appearance: none; }
   &::placeholder { color: var(--noro-text-muted); opacity: 1; }
   /* Fokus je na samoj ivici polja, bez drugog okvira oko nje. */

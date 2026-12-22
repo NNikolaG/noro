@@ -94,6 +94,7 @@
   --noro-body: 400 var(--noro-ref-type-md)/1.5 var(--noro-ref-font-sans);
   --noro-label: 450 var(--noro-ref-type-sm)/1.4 var(--noro-ref-font-sans);
   --noro-control: 500 var(--noro-ref-type-sm)/1.4 var(--noro-ref-font-sans);
+  --noro-input-text: var(--noro-label);
   --noro-code: 400 var(--noro-ref-type-xs)/1.5 var(--noro-ref-font-mono);
   --noro-heading: 600 var(--noro-ref-type-lg)/1.25 var(--noro-ref-font-sans);
   --noro-motion-progress: var(--noro-ref-duration-loop) ease-in-out;
@@ -113,5 +114,9 @@
 }
 
 @media (pointer: coarse) {
-  :root { --noro-control-height: 2.75rem; }
+  :root {
+    --noro-control-height: 2.75rem;
+    /* Ispod 16 px iPhone zumira stranicu čim polje dobije fokus. */
+    --noro-input-text: 450 1rem/1.4 var(--noro-ref-font-sans);
+  }
 }

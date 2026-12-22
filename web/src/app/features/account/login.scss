@@ -13,6 +13,7 @@ h1 { font: var(--noro-display); letter-spacing: -.035em; }
 header { gap: var(--noro-gap-inline); }
 form { gap: var(--noro-gap-panel); }
 input, [type='submit'] { font: var(--noro-body); }
+@media (pointer: coarse) { input { font: var(--noro-input-text); } }
 [type='submit'] {
   display: flex;
   align-items: center;

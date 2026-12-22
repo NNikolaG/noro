@@ -30,6 +30,7 @@ input {
   background: transparent;
   color: inherit;
   font: var(--noro-body);
+  @media (pointer: coarse) { font: var(--noro-input-text); }
   padding: var(--noro-gap-tight) 0;
   border-radius: var(--noro-control-radius);
   &::placeholder { color: var(--noro-text-muted); }

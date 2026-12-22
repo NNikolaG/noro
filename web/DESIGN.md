@@ -106,7 +106,7 @@ Kratki šabloni pripadaju dekoratoru `@Component` u istom fajlu kao klasa. Duži
 
 ## Gustina i ivice
 
-Visina kontrole je 1,75 rem uz miš i 2,75 rem na dodir. Tekst u spiskovima koristi `--noro-label` (debljina 450), a dugmad `--noro-control` (500). Dugmad i birači imaju tihu ivicu `--noro-button-border`, jer ih označava tekst. Polja za unos zadržavaju `--noro-outline`, sa kontrastom od bar 3:1. Dijalozi, meniji i liste imaju tanku ivicu i zajedničku senku `--noro-popup-shadow`. Hvataljka za širinu panela se uz miš pokazuje tek pri prelasku ili fokusu.
+Visina kontrole je 1,75 rem uz miš i 2,75 rem na dodir. Tekst u poljima koristi `--noro-input-text`, koji na dodir ima 16 px da iPhone ne zumira stranicu pri fokusu. Tekst u spiskovima koristi `--noro-label` (debljina 450), a dugmad `--noro-control` (500). Dugmad i birači imaju tihu ivicu `--noro-button-border`, jer ih označava tekst. Polja za unos zadržavaju `--noro-outline`, sa kontrastom od bar 3:1. Dijalozi, meniji i liste imaju tanku ivicu i zajedničku senku `--noro-popup-shadow`. Hvataljka za širinu panela se uz miš pokazuje tek pri prelasku ili fokusu.
 
 U spisku parcela naziv je u prvom redu, a tip, mesto i površina u drugom. Uz miš meni reda zauzima mesto površine i oznake dok je red pod pokazivačem ili u fokusu. Spisak upozorenja ide od ivice do ivice radnog prostora.
 

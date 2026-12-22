@@ -88,7 +88,7 @@ import { Icon } from '../../ui/icon';
       .dates { display: none; }
     }
     @media (max-height: 32rem) {
-      .timeline { display: flex; align-items: center; gap: var(--noro-gap-inline); padding: var(--noro-gap-tight); }
+      .timeline { display: flex; align-items: center; gap: var(--noro-gap-inline); padding: var(--noro-gap-tight) var(--noro-gap-stack); }
       .track { flex: 1; margin: 0; grid-template-columns: auto minmax(0, 1fr) auto; }
       .step { display: inline-grid; }
       .dates, .latest, .noro-inline noro-icon { display: none; }
