@@ -18,7 +18,7 @@ const pointZoom = 16;
   template: `
     <form role="search" (submit)="$event.preventDefault(); first()">
       <div class="noro-field">
-        <label for="place-query">Selo, opština ili koordinate</label>
+        <label for="place-query">Selo, potes ili koordinate</label>
         <input id="place-query" type="search" class="noro-input" autocomplete="off" spellcheck="false"
           placeholder="Dobrinja, Požega" aria-describedby="place-status" #field [value]="query()" (input)="query.set(field.value)">
       </div>
@@ -75,7 +75,7 @@ export class PlaceFinder {
     if (this.places.error()) return 'Pretraga trenutno ne radi. Pomeri mapu ili upiši koordinate.';
     if (this.places.isLoading()) return 'Tražimo…';
     if (this.places.hasValue()) {
-      return this.results().length ? `Pronađeno mesta: ${this.results().length}` : 'Nismo našli to mesto. Probaj ime opštine ili pomeri mapu.';
+      return this.results().length ? `Pronađeno mesta: ${this.results().length}` : 'Nismo našli to mesto. Probaj susedno selo ili pomeri mapu.';
     }
     return /\d.*\d/.test(this.query()) ? 'Upiši širinu i dužinu, npr. 43.8563, 19.8425.' : '';
   });

@@ -47,10 +47,10 @@ Registracija ostaje prva. Crtanje pre registracije je moguće kasnije sa istim e
 Satelitska mapa Srbije preko celog ekrana. Jedno polje i jedna radnja.
 
 - Naslov: **Gde je tvoja parcela?**
-- Polje: „Selo, opština ili koordinate”. Pored: **Moja lokacija** (samo na klik).
+- Polje: „Selo, potes ili koordinate”. Pored: **Moja lokacija** (samo na klik).
 - Sporedno: „Imam datoteku od geometra” → postojeći uvoz.
 - Kad je mapa dovoljno blizu da se vide međe: dugme **Počni crtanje**. Pre toga: „Približi mapu dok ne prepoznaš svoju parcelu.”
-- Mesto nije nađeno: „Nismo našli to mesto. Probaj ime opštine ili pomeri mapu.”
+- Mesto nije nađeno: „Nismo našli to mesto. Probaj susedno selo ili pomeri mapu.”
 
 ### 3. Nacrtaj
 

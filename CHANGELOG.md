@@ -6,7 +6,7 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Dodato
 
-- Parcela može da se nacrta na mapi, bez datoteke od geometra. Mesto nalaziš po imenu naselja, koordinatama ili lokaciji uređaja, a površina se računa dok crtaš. Nacrt ostaje sačuvan u pregledaču, pa možeš prvo da potvrdiš email i da nastaviš gde si stao. Kad parcela ne staje u paket, piše zašto i šta možeš da uradiš.
+- Parcela može da se nacrta na mapi, bez datoteke od geometra. Mesto nalaziš po imenu naselja, potesa ili vrha, koordinatama ili lokaciji uređaja, a površina se računa dok crtaš. Nacrt ostaje sačuvan u pregledaču, pa možeš prvo da potvrdiš email i da nastaviš gde si stao. Kad parcela ne staje u paket, piše zašto i šta možeš da uradiš.
 
 - Detalji parcele pokazuju prvi pregled: da li još traje, koliko je snimaka pregledano i za koji period važi poređenje. Ako je na parceli bilo promene pre nego što si je dodao, pitamo te da li znaš za nju. Dok pregled nije gotov, aplikacija više ne piše da nema upozorenja.
 
