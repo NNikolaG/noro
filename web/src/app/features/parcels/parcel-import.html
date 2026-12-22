@@ -9,27 +9,27 @@
 <noro-parcel-map [parcels]="mapped()" [selected]="null" (available)="ready()" (picked)="locate($event)" />
 
 <section class="noro-map-panel" aria-labelledby="import-title">
-  @switch (step()) {
+  @switch (batch.step()) {
     @case ('pick') {
       <h2 #heading id="import-title" tabindex="-1">Uvezi granice iz datoteke</h2>
-      @if (preview.isLoading()) {
+      @if (batch.preview.isLoading()) {
         <div class="noro-inline" role="status">
           <span class="grow">Čitamo granice…</span>
           <button type="button" class="noro-button" data-variant="ghost" (click)="restart()">Otkaži</button>
         </div>
-        <p class="noro-caption">{{ file()?.name }}</p>
+        <p class="noro-caption">{{ batch.file()?.name }}</p>
       } @else {
-        @if (fileError(); as message) {
+        @if (batch.fileError(); as message) {
           <div class="note" role="alert">
             <noro-icon name="warning" />
             <div>
               <p class="noro-field-error">{{ message }}</p>
-              <p class="noro-caption">{{ file()?.name }}</p>
+              <p class="noro-caption">{{ batch.file()?.name }}</p>
             </div>
           </div>
         }
-        <noro-file-picker [label]="fileError() ? 'Izaberi drugu datoteku' : 'Izaberi datoteku'" [accept]="formats"
-          hint="KML, KMZ, GeoJSON ili shapefile u .zip datoteci. Do 5 MB i 200 granica." [file]="null" (fileChange)="file.set($event)" />
+        <noro-file-picker [label]="batch.fileError() ? 'Izaberi drugu datoteku' : 'Izaberi datoteku'" [accept]="formats"
+          hint="KML, KMZ, GeoJSON ili shapefile u .zip datoteci. Do 5 MB i 200 granica." [file]="null" (fileChange)="batch.file.set($event)" />
       }
       <hr class="noro-separator">
       <h3>Odakle datoteka?</h3>
@@ -42,49 +42,49 @@
       @let row = form.rows[0];
       <div class="noro-inline">
         <h2 #heading id="import-title" class="grow" tabindex="-1">Kako je zoveš?</h2>
-        <span class="noro-caption area">{{ boundaries()[0].area | hectares }}</span>
+        <span class="noro-caption area">{{ batch.boundaries()[0].area | hectares }}</span>
       </div>
       <form [formRoot]="form" aria-labelledby="import-title">
         <noro-parcel-fields [name]="row.name" [landType]="row.landType" />
-        @if (followed().has(0)) { <p class="noro-caption" role="status">Ovu granicu već pratiš.</p> }
-        @if (failures().get(0); as message) { <p class="noro-field-error" role="alert">{{ message }}</p> }
-        <p class="noro-caption">Granica je iz datoteke {{ file()?.name }}.</p>
+        @if (batch.followed().has(0)) { <p class="noro-caption" role="status">Ovu granicu već pratiš.</p> }
+        @if (batch.failures().get(0); as message) { <p class="noro-field-error" role="alert">{{ message }}</p> }
+        <p class="noro-caption">Granica je iz datoteke {{ batch.file()?.name }}.</p>
         <ng-container [ngTemplateOutlet]="limits" />
         <ng-container [ngTemplateOutlet]="actions" />
       </form>
     }
     @case ('many') {
       <header>
-        <h2 #heading id="import-title" tabindex="-1">{{ file()?.name }}</h2>
+        <h2 #heading id="import-title" tabindex="-1">{{ batch.file()?.name }}</h2>
         <p class="noro-caption" role="status">
-          @if (saving() !== null) {
-            Čuvamo parcele: {{ saved().size + 1 }} od {{ saved().size + chosen() }}.
-          } @else if (saved().size) {
-            Sačuvano: {{ saved().size }}, nije sačuvano: {{ failures().size }}. Sačuvane se već prate.
-          } @else if (!usable()) {
+          @if (batch.saving() !== null) {
+            Čuvamo parcele: {{ batch.saved().size + 1 }} od {{ batch.saved().size + batch.chosen() }}.
+          } @else if (batch.saved().size) {
+            Sačuvano: {{ batch.saved().size }}, nije sačuvano: {{ batch.failures().size }}. Sačuvane se već prate.
+          } @else if (!batch.usable()) {
             Nijedna granica iz datoteke ne može da se prati.
           } @else {
-            Granica u datoteci: {{ boundaries().length }}.
-            @if (usable() < boundaries().length) { Može da se prati: {{ usable() }}. }
+            Granica u datoteci: {{ batch.boundaries().length }}.
+            @if (batch.usable() < batch.boundaries().length) { Može da se prati: {{ batch.usable() }}. }
           }
-          @if (skipped() && saving() === null && !saved().size) { Preskočeno tačaka i linija: {{ skipped() }}. }
+          @if (batch.skipped() && batch.saving() === null && !batch.saved().size) { Preskočeno tačaka i linija: {{ batch.skipped() }}. }
         </p>
       </header>
       <form [formRoot]="form" aria-labelledby="import-title">
         <ng-container [ngTemplateOutlet]="limits" />
-        @if (chosen() > 1) {
+        @if (batch.chosen() > 1) {
           <div class="noro-inline">
             <span class="grow" aria-hidden="true">Vrsta za sve izabrane</span>
             <noro-select class="type" label="Vrsta za sve izabrane" labelHidden [options]="landTypes"
-              [value]="commonType()" (valueChange)="setAll($event)" [disabled]="saving() !== null" />
+              [value]="batch.commonType()" (valueChange)="batch.setAll($event)" [disabled]="batch.saving() !== null" />
           </div>
         }
         <ul #list>
           @for (row of form.rows; track $index; let index = $index) {
-            @let boundary = boundaries()[index];
+            @let boundary = batch.boundaries()[index];
             @let title = row.name().value() || 'Parcela ' + (index + 1);
             <li [attr.data-row]="index" [class.active]="active() === index">
-              @if (saved().has(index)) {
+              @if (batch.saved().has(index)) {
                 <noro-icon name="checkedCircle" class="done" />
               } @else {
                 <label class="noro-check">
@@ -97,7 +97,7 @@
               } @else {
                 <span class="number">{{ index + 1 }}</span>
               }
-              @if (boundary.problem !== null || saved().has(index)) {
+              @if (boundary.problem !== null || batch.saved().has(index)) {
                 <span class="title">{{ title }}</span>
               } @else {
                 <input class="noro-input" autocomplete="off" [formField]="row.name" #name="noroField" [attr.aria-label]="'Ime parcele ' + (index + 1)">
@@ -105,15 +105,15 @@
                 @if (name.message()) { <span class="message noro-field-error" [id]="name.errorId">{{ name.message() }}</span> }
               }
               @if (boundary.problem === null) { <span class="area">{{ boundary.area | hectares }}</span> }
-              @if (saved().has(index)) {
+              @if (batch.saved().has(index)) {
                 <span class="message noro-caption visually-hidden">Sačuvano</span>
               } @else if (boundary.problem) {
                 <span class="message noro-caption">{{ boundary.problem }}</span>
-              } @else if (failures().get(index); as message) {
+              } @else if (batch.failures().get(index); as message) {
                 <span class="message noro-field-error">{{ message }}</span>
-              } @else if (overPlan().has(index)) {
+              } @else if (batch.overPlan().has(index)) {
                 <span class="message noro-field-error">Ne staje u paket.</span>
-              } @else if (followed().has(index)) {
+              } @else if (batch.followed().has(index)) {
                 <span class="message noro-caption">Ovu granicu već pratiš.</span>
               }
             </li>
@@ -131,7 +131,7 @@
         </div>
       </div>
       <ul class="created">
-        @for (parcel of created(); track parcel.id) {
+        @for (parcel of batch.created(); track parcel.id) {
           <li>
             <a class="noro-list-item" routerLink="/parcels" [queryParams]="{ id: parcel.id }">
               <span class="grow">{{ parcel.name }}</span>
@@ -147,12 +147,12 @@
 </section>
 
 <ng-template #limits>
-  @if (limited()) {
+  @if (batch.limited()) {
     <div class="limit" role="status">
-      <p>{{ room() }}</p>
-      @if (trialOffer(); as offer) {
+      <p>{{ batch.room() }}</p>
+      @if (batch.trialOffer(); as offer) {
         <p>Kad potvrdiš email, dobijaš {{ offer }}.</p>
-        <noro-email-unlock (verified)="unlocked()" />
+        <noro-email-unlock (verified)="batch.unlocked()" />
       } @else {
         <a class="noro-button" routerLink="/account/plan">Pogledaj pakete</a>
       }
@@ -162,27 +162,27 @@
 </ng-template>
 
 <ng-template #actions>
-  @if (otherLand()) {
+  @if (batch.otherLand()) {
     <p class="noro-caption" role="status">Upozorenja su proverena na šumi. Na drugom zemljištu žetva ili košenje mogu da izgledaju kao promena.</p>
   }
-  @if (step() === 'many' && usable()) {
+  @if (batch.step() === 'many' && batch.usable()) {
     <p class="noro-caption">
-      @if (chosen()) { Izabrano je {{ chosenArea() | hectares }}. } @else { Nijedna parcela nije izabrana. }
-      @if (plan.error()) {
+      @if (batch.chosen()) { Izabrano je {{ batch.chosenArea() | hectares }}. } @else { Nijedna parcela nije izabrana. }
+      @if (batch.plan.error()) {
         Preostali kapacitet paketa nije učitan.
-        <button type="button" class="noro-button" data-variant="ghost" (click)="plan.reload()">Pokušaj ponovo</button>
-      } @else if (!limited()) { {{ room() }} }
+        <button type="button" class="noro-button" data-variant="ghost" (click)="batch.plan.reload()">Pokušaj ponovo</button>
+      } @else if (!batch.limited()) { {{ batch.room() }} }
     </p>
   }
   <div class="actions">
-    @if (saved().size) {
+    @if (batch.saved().size) {
       <a class="noro-button" data-variant="ghost" routerLink="/parcels">Idi na parcele</a>
     } @else {
       <button class="noro-button" data-variant="ghost" type="button" [disabled]="form().submitting()" (click)="restart()">Druga datoteka</button>
     }
-    @if (usable()) {
+    @if (batch.usable()) {
       <button class="noro-button" data-variant="primary" type="submit"
-        [attr.aria-disabled]="form().submitting() || !chosen() || overPlan().size > 0">{{ form().submitting() ? 'Čuvanje…' : action() }}</button>
+        [attr.aria-disabled]="form().submitting() || !batch.chosen() || batch.overPlan().size > 0">{{ form().submitting() ? 'Čuvanje…' : action() }}</button>
     }
   </div>
 </ng-template>

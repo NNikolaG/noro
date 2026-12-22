@@ -1,4 +1,5 @@
 import { computed, signal } from '@angular/core';
+import type { MultiPolygon } from 'geojson';
 import type { Point } from '../../ui/parcel-map/map-data';
 import { sketch } from '../../core/parcels/sketch';
 
@@ -57,6 +58,17 @@ export function geometry(points: Point[]) {
     boundary, center, outline: sketch(points),
     area: hectares,
   };
+}
+
+/** Ista granica posle zaokruživanja: isti delovi i prstenovi, a svaka tačka na manje od desetak centimetara. */
+export function sameBoundary(a: MultiPolygon, b: MultiPolygon) {
+  const first = a.coordinates.flat();
+  const second = b.coordinates.flat();
+  return first.length === second.length && first.every((ring, at) => {
+    const other = second[at];
+    return ring.length === other.length
+      && ring.every(([x, y], index) => Math.abs(x - other[index][0]) < 1e-6 && Math.abs(y - other[index][1]) < 1e-6);
+  });
 }
 
 export class BoundaryDraft {
