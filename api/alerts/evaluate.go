@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"slices"
 	"time"
 
 	"go.laravel.com/db"
@@ -47,7 +48,7 @@ func Evaluate(ctx context.Context, webURL string, parcelID int64) (int, error) {
 	}
 	since := parcel.CreatedAt.UTC().Truncate(24 * time.Hour)
 
-	var created []time.Time
+	var created []Detection
 	err = db.Transaction(ctx, func(ctx context.Context) error {
 		found, pending := DetectParcel(samples, Optical, Radar, &Partial)
 		for _, d := range found {
@@ -62,7 +63,7 @@ func Evaluate(ctx context.Context, webURL string, parcelID int64) (int, error) {
 				return err
 			}
 			if isNew {
-				created = append(created, d.Confirmed)
+				created = append(created, d)
 			}
 		}
 		if pending != nil && pending.LastSeen.Before(since) {
@@ -252,7 +253,7 @@ func notifyFirstCheck(ctx context.Context, webURL string, parcel models.Parcel, 
 	})
 }
 
-func notify(ctx context.Context, webURL string, parcel models.Parcel, dates []time.Time) error {
+func notify(ctx context.Context, webURL string, parcel models.Parcel, created []Detection) error {
 	owner, err := model.Find[models.User](ctx, parcel.UserID)
 	if err != nil {
 		return err
@@ -260,18 +261,24 @@ func notify(ctx context.Context, webURL string, parcel models.Parcel, dates []ti
 	if owner.EmailVerifiedAt == nil {
 		return nil
 	}
-	last := dates[len(dates)-1]
+	last := created[len(created)-1].Confirmed
 	seen := last.Format("2. 1. 2006.")
-	if len(dates) > 1 {
-		seen = fmt.Sprintf("%s (i još %d).", seen, len(dates)-1)
+	if len(created) > 1 {
+		seen = fmt.Sprintf("%s (i još %d).", seen, len(created)-1)
+	}
+	// Settings.WaitFullBaseline: vlasnik mora da zna da je parcela za to vreme slabije pokrivena.
+	pause := ""
+	if slices.ContainsFunc(created, Detection.Optical) {
+		pause = "Parcela sada izgleda drugačije, pa optički snimci oko 13 meseci nemaju sa čim da se uporede. " +
+			"Novu promenu na njoj za to vreme može da otkrije samo radar, ako ga tvoj paket ima.\n\n"
 	}
 
 	return mail.To(owner).Queue(ctx, mail.Message{
 		Subject: fmt.Sprintf("Noro: promena na parceli %s", parcel.Name),
 		Text: fmt.Sprintf("Zdravo %s,\n\nna parceli %s satelit je video promenu vegetacije, na snimku od %s\n\n"+
 			"Pogledaj upozorenje u aplikaciji:\n%s/alerts\n\n"+
-			"Kad proveriš, javi nam u aplikaciji da li je promena tačna, lažna uzbuna ili tvoja seča. Tako upozorenja postaju preciznija.\n\nNoro\n\n"+
+			"Kad proveriš, javi nam u aplikaciji da li je promena tačna, lažna uzbuna ili tvoja seča. Tako upozorenja postaju preciznija.\n\n%sNoro\n\n"+
 			"Sadrži izmenjene Copernicus Sentinel podatke %d.",
-			owner.Name, parcel.Name, seen, webURL, last.Year()),
+			owner.Name, parcel.Name, seen, webURL, pause, last.Year()),
 	})
 }

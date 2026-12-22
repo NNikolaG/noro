@@ -11,7 +11,7 @@ Datum: 13. 12. 2026.
 **Odluka:**
 
 - **Detektor je čista Go funkcija** u domenu `alerts` (`api/alerts/detector.go`), 1:1 po `detector.py`. Ulaz su merenja iz baze, izlaz su otkrivene promene. Ne zna za bazu, mrežu ni vreme.
-- **Analysis je izvor pravila.** Pravila i pragovi se menjaju prvo u `analysis/`, ocenjuju se tamo, pa se prenose ovde. Test `TestDetectorMatchesAnalysis` proverava da Go i Python daju ista upozorenja: datume, senzore i padove. U git ide osam tipičnih slučajeva, a svi slučajevi faze 0 se proveravaju lokalno, sa `DETECTOR_PARITY_DIR` (uputstvo je u testu). Prenos po commitu analysis-a ccba9ad (pravilo za seču na delu parcele) daje ista upozorenja na svih 173 slučaja.
+- **Analysis je izvor pravila.** Pravila i pragovi se menjaju prvo u `analysis/`, ocenjuju se tamo, pa se prenose ovde. Test `TestDetectorMatchesAnalysis` proverava da Go i Python daju ista upozorenja: datume, senzore i padove. U git ide osam tipičnih slučajeva, a svi slučajevi faze 0 se proveravaju lokalno, sa `DETECTOR_PARITY_DIR` (uputstvo je u testu). Prenos po commitu analysis-a c051aef (posle optičkog upozorenja se optika ne ocenjuje dok ne prođe 365 + 30 dana od prvog sumnjivog snimka; radar ne čeka) daje ista upozorenja na svih 173 slučaja.
 - **Merenja čuvaju sve što Statistical API vrati:** svi percentili (p2–p90), srednja vrednost, udeo validnih piksela i udeli SCL klasa. Promena statistike ili praga zato ne traži novo preuzimanje, koje troši kvotu.
 - **Tabela `observations` je particionisana po godini, ne po mesecu.** Detektor uvek čita više godina jedne parcele (osnovica iz prethodnih godina), pa mesečne particije ne skraćuju nijedan upit, a prave 12 puta više tabela. Particije se prave unapred, za sledeću godinu, rasporedom.
 

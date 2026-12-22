@@ -16,6 +16,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Ispravljeno
 
+- Parcela na kojoj je već nađena promena ne dobija drugo, lažno upozorenje kad šuma sledećeg proleća kasnije olista. Optički snimci se posle promene porede ponovo tek posle oko 13 meseci, a mejl o promeni to i kaže. Radar nastavlja bez čekanja.
+
 - Čitač ekrana posle izbora parcele ili datuma kaže samo ime parcele i šta je na njoj nađeno. Ranije je mogao da pročita ceo panel sa detaljima pri svakoj promeni.
 
 - Kad server odbije email ili ime, i obrasci „Zaboravljena lozinka” i „Profil” vraćaju fokus na polje sa greškom. Link za potvrdu emaila ne šalje se dvaput kad se dugme brzo pritisne dva puta.

@@ -11,7 +11,7 @@ import (
 )
 
 // Detektor promene: merenja jedne parcele ulaz, upozorenja izlaz. Prenet 1:1 iz
-// analysis/src/noro_analysis/detector.py (faza 0, commit ccba9ad), gde su pravila i pragovi izabrani i
+// analysis/src/noro_analysis/detector.py (faza 0, commit c051aef), gde su pravila i pragovi izabrani i
 // ocenjeni (analysis/RESULTS.md). Ko menja pravila, menja ih prvo tamo, pa ovde, a test
 // TestDetectorMatchesAnalysis proverava da oba daju ista upozorenja.
 //
@@ -22,7 +22,8 @@ import (
 //  3. Snimak je sumnjiv kad je bar jedan gledani indeks pao ispod osnovice za više od praga;
 //     u vegetaciji važi InSeason, van nje OffSeason (NaN: indeks se tada ne gleda).
 //  4. Upozorenje ide kad je Confirmations gledanih snimaka zaredom sumnjivo.
-//  5. Posle upozorenja osnovica kreće iznova od prvog sumnjivog snimka.
+//  5. Posle upozorenja osnovica kreće iznova od prvog sumnjivog snimka, a optika se ponovo
+//     ocenjuje tek kad je prozor osnovice ceo (WaitFullBaseline).
 //  6. Sumnjivi snimci na kraju serije, kojih je još manje od Confirmations, su kandidat:
 //     moguća promena koja čeka potvrdu (odluka 0017).
 
@@ -46,6 +47,11 @@ type Settings struct {
 	SeasonDays       int
 	MinBaseline      int // najmanje snimaka u osnovici
 	Confirmations    int
+	// WaitFullBaseline: posle upozorenja se snimci ne ocenjuju dok ne prođe godina i SeasonDays
+	// od prvog sumnjivog. Ranije bi prozor osnovice bio odsečen na početku: maj bi se poredio
+	// samo sa kasnijim, zelenijim danima, pa bi kasno listanje izgledalo kao nova seča. Radar
+	// ne čeka: listanje ga ne vara, a čekanje bi odložilo novu zimsku seču.
+	WaitFullBaseline bool
 }
 
 // Podešavanja iz faze 0. Optika: pad od 0,2 u maju–septembru, dva snimka zaredom. Deo
@@ -56,12 +62,12 @@ var (
 	Optical = Settings{
 		Limits:    []Limit{{"ndvi", 0.2, math.NaN()}, {"nbr", 0.2, math.NaN()}},
 		Season:    []time.Month{time.May, time.June, time.July, time.August, time.September},
-		Statistic: "p50", MinValidFraction: 0.8, MaxShadow: 1, SeasonDays: 30, MinBaseline: 3, Confirmations: 2,
+		Statistic: "p50", MinValidFraction: 0.8, MaxShadow: 1, SeasonDays: 30, MinBaseline: 3, Confirmations: 2, WaitFullBaseline: true,
 	}
 	Partial = Settings{
 		Limits:    Optical.Limits,
 		Season:    Optical.Season,
-		Statistic: "p5", RelativeTo: "p50", MinValidFraction: 0.8, MaxShadow: 1, SeasonDays: 30, MinBaseline: 3, Confirmations: 4,
+		Statistic: "p5", RelativeTo: "p50", MinValidFraction: 0.8, MaxShadow: 1, SeasonDays: 30, MinBaseline: 3, Confirmations: 4, WaitFullBaseline: true,
 	}
 	Radar = Settings{
 		Limits:    []Limit{{"vh", 2.5, 2.5}},
@@ -223,12 +229,14 @@ func merge(a, b Detection) Detection {
 
 // Detect su promene jedne grupe serija, hronološki, i nepotvrđen niz na kraju serije (nil ako
 // ga nema). Posle promene stanje posle nje je nova normala: osnovica se gradi samo od snimaka
-// od prvog sumnjivog nadalje.
+// od prvog sumnjivog nadalje. Uz WaitFullBaseline se ni nova promena ni kandidat ne traže dok
+// se ta osnovica ne skupi.
 func Detect(samples []observations.Sample, s Settings) ([]Detection, *Detection) {
 	var found []Detection
 	part := samples
+	var judgeFrom time.Time
 	for {
-		d, ok, pending := firstDetection(part, s)
+		d, ok, pending := firstDetection(part, s, judgeFrom)
 		if !ok {
 			return found, pending
 		}
@@ -237,6 +245,9 @@ func Detect(samples []observations.Sample, s Settings) ([]Detection, *Detection)
 		}
 		found = append(found, d)
 		part = slices.DeleteFunc(slices.Clone(samples), func(x observations.Sample) bool { return x.Acquired.Before(d.FirstSeen) })
+		if s.WaitFullBaseline {
+			judgeFrom = d.FirstSeen.AddDate(0, 0, 365+s.SeasonDays)
+		}
 	}
 }
 
@@ -341,9 +352,10 @@ func watchedRows(usable []anomaly, s Settings) []row {
 }
 
 // firstDetection je prva potvrđena promena; kad je nema, treći rezultat je nepotvrđen niz
-// sumnjivih snimaka na kraju serije.
-func firstDetection(samples []observations.Sample, s Settings) (Detection, bool, *Detection) {
-	rows := watchedRows(anomalies(samples, s), s)
+// sumnjivih snimaka na kraju serije. Snimci pre judgeFrom ulaze u osnovicu, ali se ne ocenjuju.
+func firstDetection(samples []observations.Sample, s Settings, judgeFrom time.Time) (Detection, bool, *Detection) {
+	usable := slices.DeleteFunc(anomalies(samples, s), func(a anomaly) bool { return a.acquired.Before(judgeFrom) })
+	rows := watchedRows(usable, s)
 
 	summarize := func(span []row, before int) Detection {
 		d := Detection{FirstSeen: span[0].acquired, LastSeen: span[len(span)-1].acquired, Drops: map[string]float64{}}

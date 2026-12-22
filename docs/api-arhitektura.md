@@ -170,7 +170,7 @@ func New(env *config.Env, app *laravel.App) Services {
 | Izvor | Šta daje | Domen | Interfejs | Pristup i ograničenja | Faza |
 | --- | --- | --- | --- | --- | --- |
 | CDSE STAC katalog | Spisak novih Sentinel-1 i Sentinel-2 scena | observations | `SceneCatalog` | CDSE OAuth | 1 |
-| CDSE Sentinel Hub Statistical API | Statistika indeksa po parceli i snimku | observations | `IndexProvider` | CDSE OAuth; 10.000 zahteva mesečno, 300 u minuti | 1 |
+| CDSE Sentinel Hub Statistical API | Statistika indeksa po parceli i snimku | observations | `IndexProvider` | CDSE OAuth; po dokumentaciji 10.000 zahteva i 10.000 PU mesečno, naš nalog ima po 30.000 (22. 12. 2026); 300 u minuti | 1 |
 | CDSE Sentinel Hub Process API | Sličica parcele (PNG ili COG isečak) | observations | `ImageryRenderer` | CDSE OAuth; ista kvota | 1 |
 | NASA FIRMS | Aktivni požari (tačke) | observations | `EventSource` | MAP_KEY, besplatan | 1–2 |
 | Global Forest Watch | Integrisana upozorenja o krčenju | observations | `EventSource` | API ključ; za proveru i poređenje | 1 |
