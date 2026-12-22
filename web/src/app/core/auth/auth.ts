@@ -39,6 +39,8 @@ export class Auth {
   private readonly notices = inject(Notices);
   private loading: Promise<User | null> | null = null;
   private refreshing: Promise<RefreshResult> | null = null;
+  /** Odjava je u toku, pa istekla sesija nije vest za korisnika. */
+  private leaving = false;
 
   readonly user = signal<User | null>(null);
   /** `unknown` dok prvi GET /me ne odgovori. */
@@ -69,11 +71,18 @@ export class Auth {
   }
 
   async logout(): Promise<void> {
+    this.leaving = true;
     try {
       await firstValueFrom(this.api.logout());
     } catch (error) {
-      // Sesija je već gotova; odjava i dalje uspeva.
-      if (!hasProblem(error, 'unauthenticated')) throw error;
+      // 401 je već prošao kroz osvežavanje u apiInterceptor-u. Sesija je gotova samo ako je i ono
+      // odbijeno; inače token za osvežavanje još važi, pa korisnik nije odjavljen.
+      if (this.status() !== 'signed-out') {
+        if (hasProblem(error, 'unauthenticated')) this.notices.error('Odjava nije uspela. Pokušaj ponovo.');
+        throw error;
+      }
+    } finally {
+      this.leaving = false;
     }
     clearDraft();
     this.clear();
@@ -141,7 +150,7 @@ export class Auth {
     const wasSignedIn = this.signedIn();
     this.clear();
     const url = this.router.url;
-    if (!wasSignedIn) return;
+    if (!wasSignedIn || this.leaving) return;
     this.notices.error('Sesija je istekla. Prijavi se ponovo.');
     if (isWorkspaceUrl(url)) void this.router.navigate(['/login'], { queryParams: { next: url } });
   }

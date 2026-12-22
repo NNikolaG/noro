@@ -14,6 +14,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Ispravljeno
 
+- „Odjavi se” sada odjavljuje i kad je aplikacija dugo stajala otvorena. Ranije je korisnik posle ponovnog učitavanja stranice mogao opet da bude prijavljen. Ako odjava ne uspe, aplikacija to kaže.
+
 - Kad promeniš granicu parcele, promena za koju već imaš upozorenje ne pravi drugo upozorenje ni drugi mejl.
 
 - Na detaljima naloga u administraciji svaka radnja ima svoj red. Ikone su poravnate sa tekstom, a fokus tastature ostaje vidljiv pri pregledu izmena.

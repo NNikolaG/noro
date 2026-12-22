@@ -5,6 +5,8 @@ import { provideRouter } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { Auth } from '../auth/auth';
+import type { User } from '../auth/auth-api';
+import { Notices } from '../notices';
 import { apiInterceptor } from './api-interceptor';
 import { ApiError } from './problem';
 import { problemInterceptor } from './problem-interceptor';
@@ -22,7 +24,7 @@ describe('apiInterceptor', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'login', children: [] }]),
         provideHttpClient(withInterceptors([problemInterceptor, apiInterceptor])),
         provideHttpClientTesting(),
       ],
@@ -82,6 +84,46 @@ describe('apiInterceptor', () => {
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).is('unauthenticated')).toBe(true);
     expect(TestBed.inject(Auth).status()).toBe('signed-out');
+  });
+
+  describe('logout with an expired access token', () => {
+    const expired = { status: 401, statusText: 'Unauthorized' };
+
+    async function leave() {
+      const auth = TestBed.inject(Auth);
+      auth.user.set(user as User);
+      auth.status.set('signed-in');
+      const result = auth.logout().then(() => 'done', () => 'failed');
+      backend.expectOne('/api/v1/auth/logout').flush(unauthenticated, expired);
+      await settle();
+      return { auth, result, refresh: backend.expectOne('/api/v1/auth/refresh') };
+    }
+
+    it('refreshes and revokes the session before signing out', async () => {
+      const { auth, result, refresh } = await leave();
+      refresh.flush(session);
+      await settle();
+      expect(auth.signedIn()).toBe(true);
+      backend.expectOne('/api/v1/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+      expect(await result).toBe('done');
+      expect(auth.status()).toBe('signed-out');
+    });
+
+    it('signs out without an error when the session is already over', async () => {
+      const { auth, result, refresh } = await leave();
+      refresh.flush({ type: '/problems/invalid-refresh-token', title: 'Sesija je istekla', status: 401 }, expired);
+      expect(await result).toBe('done');
+      expect(auth.status()).toBe('signed-out');
+      expect(TestBed.inject(Notices).current()).toBeNull();
+    });
+
+    it('stays signed in and says so when the refresh cannot reach the server', async () => {
+      const { auth, result, refresh } = await leave();
+      refresh.error(new ProgressEvent('error'));
+      expect(await result).toBe('failed');
+      expect(auth.signedIn()).toBe(true);
+      expect(TestBed.inject(Notices).current()?.tone).toBe('error');
+    });
   });
 
   it('asks again who is signed in after the API was unreachable on first load', async () => {
