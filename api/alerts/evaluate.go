@@ -88,10 +88,21 @@ func Evaluate(ctx context.Context, webURL string, parcelID int64) (int, error) {
 	return len(created), err
 }
 
-// confirm upisuje potvrđenu promenu: kandidat iste promene postaje upozorenje, a bez njega
-// nastaje novo. Kaže da li je upozorenje novo (tada ide poruka).
+// confirm upisuje potvrđenu promenu. Promena koja je već upisana samo dobija nove dokaze;
+// kandidat iste promene postaje upozorenje, a bez njega nastaje novo. Kaže da li je upozorenje
+// novo (tada ide poruka).
+//
+// Upisana promena je ista kad se periodi (od poslednjeg čistog do potvrdnog snimka) preklapaju:
+// nova granica ili radarska istorija menjaju merenja, pa i dan potvrde.
 func confirm(ctx context.Context, parcel models.Parcel, d Detection) (bool, error) {
 	n, err := affected(db.Exec(ctx, `
+		update alerts set confidence = ?, optical = optical or ?, radar = radar or ?, updated_at = now()
+		where parcel_id = ? and status in ('confirmed', 'earlier') and observed_to > ? and observed_from < ?`,
+		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), parcel.ID, observedFrom(d), d.Confirmed))
+	if err != nil || n > 0 {
+		return false, err
+	}
+	n, err = affected(db.Exec(ctx, `
 		update alerts set status = 'confirmed', confidence = ?, optical = ?, radar = ?,
 			observed_from = ?, observed_to = ?, updated_at = now()
 		where parcel_id = ? and status = 'candidate' and observed_to >= ? and observed_from <= ?`,

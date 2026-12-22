@@ -14,6 +14,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Ispravljeno
 
+- Kad promeniš granicu parcele, promena za koju već imaš upozorenje ne pravi drugo upozorenje ni drugi mejl.
+
 - Na detaljima naloga u administraciji svaka radnja ima svoj red. Ikone su poravnate sa tekstom, a fokus tastature ostaje vidljiv pri pregledu izmena.
 
 - Ako server ne odgovori pri otvaranju aplikacije, prijavljen korisnik više ne ostaje na ekranu prijave. Aplikacija ponovo proverava sesiju pri sledećem prelasku na drugi ekran.

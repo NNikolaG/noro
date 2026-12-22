@@ -186,3 +186,42 @@ func TestAPossibleChangeWaitsQuietlyForConfirmation(t *testing.T) {
 		t.Errorf("ponovljena obrada ne šalje novi mejl")
 	}
 }
+
+// Nova granica daje nova merenja, pa ista seča može biti potvrđena na nekom susednom snimku.
+// To je isto upozorenje, bez drugog mejla. Seča posle poslednjeg čistog snimka je nova promena,
+// i kad je blizu stare.
+func TestTheSameChangeAfterANewBoundaryIsNotAlertedTwice(t *testing.T) {
+	client := tests.New(t)
+	emails := mailtest.New(client)
+	as := owner(client, "ista-seca@example.com")
+	parcel := createParcel(t, as, "Jasen", rectangle(19.84, 45.15, 0.005, 0.003))
+	ctx := client.Context()
+	if _, err := db.Exec(ctx, "update users set email_verified_at = now(), first_check_notified_at = now(); update parcels set created_at = '2025-10-01'"); err != nil {
+		t.Fatal(err)
+	}
+	p, err := model.Query[models.Parcel]().WhereEq("public_id", parcel.ID).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sent := len(emails.QueuedEmails())
+	measured := func(cut string, wantAlerts int) {
+		t.Helper()
+		if _, err := db.Exec(ctx, "delete from observations"); err != nil {
+			t.Fatal(err)
+		}
+		optics := series("s2", 5, day("2026-08-30"), day(cut), map[string][2]float64{"ndvi": {0.8, 0.3}, "nbr": {0.5, 0.1}})
+		if err := observations.Save(ctx, p.ID, optics); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := alerts.Evaluate(ctx, "http://web.test", p.ID); err != nil {
+			t.Fatal(err)
+		}
+		list := as.GetJSON("/v1/alerts").AssertOK().JSON[alertList]()
+		if mails := len(emails.QueuedEmails()) - sent; len(list.Data) != wantAlerts || mails != wantAlerts {
+			t.Errorf("seča %s: %d upozorenja i %d mejlova, a treba po %d", cut, len(list.Data), mails, wantAlerts)
+		}
+	}
+	measured("2026-06-10", 1)
+	measured("2026-06-15", 1)
+	measured("2026-08-10", 2)
+}
