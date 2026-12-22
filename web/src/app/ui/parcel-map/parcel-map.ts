@@ -2,15 +2,12 @@ import {
   afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, input, output, signal, untracked,
   viewChild,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
 import type { GeoJSONSource, Map as LibreMap } from 'maplibre-gl';
-import { catchError, of, switchMap, timer } from 'rxjs';
 
 import { ChangeControl } from './change-control';
 import { Tooltip } from '../tooltip/tooltip';
-import { formatDay } from '../day';
 import { bounds, grid, mapData, mapPoints, scaleStep, type MapParcel, type Point } from './map-data';
-import { chooseBase, IMAGERY, IMAGERY_DATE, SHARP_IMAGERY, type TileSource } from './imagery';
+import { chooseBase, IMAGERY, SHARP_IMAGERY, type TileSource } from './imagery';
 import { paint, type Backdrop } from './map-colors';
 import { placeLabels, placeMarks } from './map-labels';
 import { mapStyle, rasterSource } from './map-style';
@@ -95,27 +92,10 @@ export class ParcelMap {
   /** Sloj se ne nudi kad satelitske slike nema ili trenutno ne sme da se koristi. */
   protected readonly hasImagery = computed(() =>
     chooseBase({ choice: 'satellite', sharp: this.sharp(), free: this.free, drawing: this.drawing(), failed: new Set() }).imagery !== null);
-  /** Sredina mape i nivo pločica, zaokruženi na oko 100 m da mali pomak ne traži isti datum ponovo. */
-  private readonly spot = signal<{ point: Point; level: number } | null>(null, {
-    equal: (a, b) => a?.level === b?.level && a?.point.join() === b?.point.join(),
-  });
-  private readonly dateAt = inject(IMAGERY_DATE);
-  private readonly captured = rxResource({
-    params: () => (this.dateAt && this.base().source === 'sharp' && this.spot()) || undefined,
-    stream: ({ params }) => timer(300).pipe(
-      switchMap(() => this.dateAt?.(params.point, Math.min(params.level, this.sharp()?.maxZoom ?? params.level)) ?? of(null)), catchError(() => of(null)),
-    ),
-  });
-  /** Slika služi da se mesto prepozna i ne sme da izgleda kao dokaz promene; stara slika se ističe. */
+  /** Slika služi da se mesto prepozna i ne sme da izgleda kao dokaz promene. */
   protected readonly imageryNote = computed(() => {
-    const date = this.captured.hasValue() ? this.captured.value() : null;
-    const age = date ? `, snimljena ${formatDay(date, 'until')}`
-      : this.base().source === 'sharp' ? ', može da bude stara više godina' : '';
-    return {
-      text: `Slika za orijentaciju${age}${age.endsWith('.') ? '' : '.'}`,
-      old: !!date && Date.now() - Date.parse(date) > 365 * 86_400_000,
-      alert: this.hasChanges() ? 'Nije sa dana upozorenja.' : '',
-    };
+    const age = this.base().source === 'sharp' ? ', može da bude stara više godina' : '';
+    return `Slika za orijentaciju${age}.${this.hasChanges() ? ' Nije sa dana upozorenja.' : ''}`;
   });
   protected readonly offline = computed(() => this.choice() !== 'sketch' && this.backdrop() === 'sketch');
   protected readonly scale = signal({ width: 0, text: '' });
@@ -344,8 +324,6 @@ export class ParcelMap {
   private emitView(map: LibreMap) {
     const { lng, lat } = map.getCenter();
     this.viewed.emit({ center: [lng, lat], zoom: map.getZoom() });
-    // MapLibre meri uvećanje za pločice od 512 px, pa je nivo pločica od 256 px za jedan veći.
-    this.spot.set({ point: [Number(lng.toFixed(3)), Number(lat.toFixed(3))], level: Math.round(map.getZoom()) + 1 });
   }
 
   private updateView(map: LibreMap) {

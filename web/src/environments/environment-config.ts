@@ -31,8 +31,6 @@ export interface ImageryConfig {
 export interface Environment {
   /** null: provajder satelitske podloge još nije izabran. */
   readonly imagery: ImageryConfig | null;
-  /** Datum oštre slike sa javnog Esri servisa; besplatan je samo za nekomercijalnu upotrebu (../docs/satelitska-podloga.md). */
-  readonly imageryDates: boolean;
   /** null: kupovina na vebu se ne nudi (produkcijski nalog kod Paddle-a još ne postoji). */
   readonly paddle: PaddleConfig | null;
 }

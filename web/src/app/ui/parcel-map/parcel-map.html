@@ -63,8 +63,7 @@
 </div>
 @if (ready() && !failed() && imagery(); as source) {
   <p class="source noro-caption">
-    @let note = imageryNote();
-    <span [class.old]="note.old">{{ note.text }}</span> {{ note.alert }}
+    {{ imageryNote() }}
     <a [href]="source.attributionUrl" target="_blank" rel="noopener">{{ source.attribution }}</a>
     @if (source.bounds) {
       · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>

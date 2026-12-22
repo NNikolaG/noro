@@ -1,10 +1,8 @@
 import { InjectionToken, type Signal, signal } from '@angular/core';
-import type { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import type { ImageryConfig } from '../../../environments/environment-config';
 import type { Backdrop } from './map-colors';
-import type { Point } from './map-data';
 
 /** Besplatna satelitska podloga za ovo okruženje; null kad je nema. */
 export const IMAGERY = new InjectionToken<ImageryConfig | null>('IMAGERY', { factory: () => environment.imagery });
@@ -17,12 +15,6 @@ export interface SharpImagery extends ImageryConfig {
 
 /** null dok odgovor ne stigne i kad oštre slike nema: mapa tada koristi besplatnu ili uličnu podlogu. */
 export const SHARP_IMAGERY = new InjectionToken<Signal<SharpImagery | null>>('SHARP_IMAGERY', { factory: () => signal(null) });
-
-/** Dan snimanja oštre slike na mestu i nivou pločica; null kad nije poznat. */
-export type ImageryDate = (point: Point, level: number) => Observable<string | null>;
-
-/** null: datum se ne traži, pa napomena ostaje bez njega. */
-export const IMAGERY_DATE = new InjectionToken<ImageryDate | null>('IMAGERY_DATE', { factory: () => null });
 
 /** Izvor pločica na mapi; naziv je i oznaka sloja. */
 export type TileSource = 'sharp' | 'satellite' | 'streets';
