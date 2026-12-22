@@ -54,7 +54,7 @@ describe('PlanStore', () => {
     expect(store.current()).toEqual({
       name: 'Čuvar', parcels: 3, area: 4.5, parcelLimit: 10, areaLimit: 50,
       parcelsLeft: 7, areaLeft: 45.5, endsAt: status.ends_at, source: 'google_play', renews: true,
-      radar: true, intervalDays: 3,
+      radar: true, intervalDays: 3, trialOffer: null,
     });
     expect(store.managedIn()).toContain('Google Play');
     expect(store.expiry()).toMatchObject({ label: 'Obnavlja se', at: status.ends_at });

@@ -655,8 +655,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Pretraga naselja, za nalaženje parcele na mapi
-         * @description Naselja Srbije po početku imena ili reči u imenu, bez obzira na pismo i kvačice. Deo posle
+         * Pretraga naselja, potesa i vrhova, za nalaženje parcele na mapi
+         * @description Naselja, potesi i vrhovi Srbije po početku imena ili reči u imenu, bez obzira na pismo i kvačice. Deo posle
          *     zareza je opština: „Dobrinja, Požega”. Najviše 10 rezultata; za manje od dva slova lista je
          *     prazna. Klijent čeka kratku pauzu u kucanju pre poziva. Koordinate prepoznaje klijent sam.
          *
@@ -1162,10 +1162,10 @@ export interface components {
         Place: {
             name: string;
             /**
-             * @description Grad, varoš, deo grada, selo ili zaselak
+             * @description Grad, varoš, deo grada, selo, zaselak, potes (nenaseljeno mesto sa imenom) ili vrh
              * @enum {string}
              */
-            kind: "city" | "town" | "suburb" | "village" | "hamlet";
+            kind: "city" | "town" | "suburb" | "village" | "hamlet" | "locality" | "peak";
             /** @description Opština, da se razlikuju mesta istog imena */
             municipality: string | null;
             center: components["schemas"]["Point"];
@@ -2616,7 +2616,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Naselja, najbolje poklapanje prvo */
+            /** @description Mesta, najbolje poklapanje prvo */
             200: {
                 headers: {
                     [name: string]: unknown;

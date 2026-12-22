@@ -159,8 +159,8 @@
   @if (limited()) {
     <div class="limit" role="status">
       <p>{{ room() }}</p>
-      @if (unverified()) {
-        <p>Kad potvrdiš email, dobijaš 30 dana paketa Čuvar, za parcele do 50 ha ukupno.</p>
+      @if (trialOffer(); as offer) {
+        <p>Kad potvrdiš email, dobijaš {{ offer }}.</p>
         <noro-email-unlock (verified)="unlocked()" />
       } @else {
         <a class="noro-button" routerLink="/account/plan">Pogledaj pakete</a>

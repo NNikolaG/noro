@@ -44,7 +44,7 @@ export class Toast {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
   }
 
-  /** Potvrda nestaje posle četiri sekunde, ali ne dok je kartica pregledača u pozadini; greška ostaje dok je korisnik ne zatvori ili ne stigne nova poruka. */
+  /** Potvrda nestaje posle četiri sekunde, a duža ostaje koliko treba da se pročita, ali ne dok je kartica pregledača u pozadini; greška ostaje dok je korisnik ne zatvori ili ne stigne nova poruka. */
   show(message: string, tone: ToastTone = 'success') {
     clearTimeout(this.timer);
     this.tone.set(tone);
@@ -53,7 +53,8 @@ export class Toast {
   }
 
   private expire() {
-    this.timer = setTimeout(() => this.document.hidden ? this.expire() : this.message.set(''), 4000);
+    const duration = Math.max(4000, this.message().length * 120);
+    this.timer = setTimeout(() => this.document.hidden ? this.expire() : this.message.set(''), duration);
   }
 
   dismiss() {

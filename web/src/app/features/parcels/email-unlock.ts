@@ -9,7 +9,7 @@ import { Notices } from '../../core/notices';
 @Component({
   selector: 'noro-email-unlock',
   template: `
-    <button type="button" class="noro-button" [attr.aria-disabled]="busy()" (click)="check()">Potvrdio sam</button>
+    <button type="button" class="noro-button" [attr.aria-disabled]="busy()" (click)="check()">Email je potvrđen</button>
     <button type="button" class="noro-button" data-variant="ghost" [attr.aria-disabled]="busy()" (click)="resend()">Pošalji link ponovo</button>
   `,
   styles: ':host { display: flex; flex-wrap: wrap; gap: var(--noro-gap-inline); }',

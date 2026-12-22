@@ -81,17 +81,17 @@
         @if (failure(); as message) { <p class="noro-field-error" role="alert">{{ message }}</p> }
         @if (overPlan(); as over) {
           <div class="limit" role="status">
-            @if (over.unverified) {
+            @if (over.trialOffer; as offer) {
               <p>
-                Parcela ima oko {{ area()! | hectares }} i ne staje u paket {{ over.plan.name }}, koji važi dok ne potvrdiš email.
-                Potvrdi {{ user()?.email }} i dobijaš 30 dana paketa Čuvar, za parcele do 50 ha ukupno.
+                Parcela ima oko {{ area()! | hectares }} i ne staje u paket {{ over.name }}, koji važi dok ne potvrdiš email.
+                Potvrdi {{ user()?.email }} i dobijaš {{ offer }}.
               </p>
               <noro-email-unlock (verified)="plan.reload()" />
             } @else {
               <p>
-                Parcela ima oko {{ area()! | hectares }} i ne staje u paket {{ over.plan.name }}.
-                @if (over.plan.areaLeft !== null) { Slobodno je još {{ over.plan.areaLeft | hectares }}. }
-                @if (over.plan.parcelsLeft === 0) { Dostignut je broj parcela u paketu. }
+                Parcela ima oko {{ area()! | hectares }} i ne staje u paket {{ over.name }}.
+                @if (over.areaLeft !== null) { Slobodno je još {{ over.areaLeft | hectares }}. }
+                @if (over.parcelsLeft === 0) { Dostignut je broj parcela u paketu. }
               </p>
               <a class="noro-button" routerLink="/account/plan">Pogledaj pakete</a>
             }

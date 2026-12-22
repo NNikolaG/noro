@@ -66,7 +66,7 @@ Vremenska traka koristi datume upozorenja svih parcela. „Do” uključuje izab
 
 Šrafura na svakoj parceli prikazuje zonu njenog poslednjeg upozorenja do izabranog dana. Uz površinu u hektarima stoji udeo u površini izabrane parcele. Lupa kadrira zonu, oko uključuje ili skriva sve promene bez pomeranja mape. „Centriraj parcelu” vraća celu granicu u kadar. Upozorenje za prethodnu granicu ostaje u istoriji bez šrafure i procenta. Uređivanje je dostupno samo za granice sa jednim spoljnim prstenom bez rupa.
 
-`noro-parcel-map` u `ui/parcel-map` učitava MapLibre GL JS na zahtev. Prima `parcels` i `selected`, a događaj `picked` vraća identifikator parcele. Mreža lokalne skice prati razmeru i položaj mape. Bez WebGL-a ostaje statična skica. Uključivanje OpenStreetMap podloge šalje zahteve za prikazano područje na `tile.openstreetmap.org`. Izvor je naveden na mapi. Pri grešci se vraća lokalna skica. Vremenska traka ne menja uličnu podlogu.
+`noro-parcel-map` u `ui/parcel-map` učitava MapLibre GL JS na zahtev. Prima `parcels` i `selected`, a događaj `picked` vraća identifikator parcele. Mreža lokalne skice prati razmeru i položaj mape. Bez WebGL-a ostaje statična skica. Mapa počinje od OpenStreetMap podloge, da se parcela posle crtanja vidi na istom mestu, i šalje zahteve za prikazano područje na `tile.openstreetmap.org`; korisnik može da je isključi. Bez izabrane parcele kadrira celu Srbiju. Izvor je naveden na mapi. Pri grešci se vraća lokalna skica. Vremenska traka ne menja uličnu podlogu.
 
 ## Nova parcela
 
@@ -74,7 +74,7 @@ Vremenska traka koristi datume upozorenja svih parcela. „Do” uključuje izab
 
 Prva tačka zatvara ispravnu granicu. Ostale tačke se prevlače, ili se biraju za pomeranje i uklanjanje. Kad se linije seku, označena je tačka koju treba pomeriti. Na ekranu na dodir tačka se dodaje dugmetom, na mestu nišana u sredini mape. Nacrt se čuva u pregledaču, vezan za nalog, dok parcela ne bude sačuvana ili se korisnik ne odjavi. Link za potvrdu emaila vraća na započeti nacrt.
 
-Satelitska podloga se podešava u `environments/` (`imagery`). Dok provajder nije izabran, crtanje počinje od ulične mape, a sloj „Satelitska slika” se ne prikazuje.
+Satelitska podloga se podešava u `environments/` (`imagery`). Dok provajder nije izabran, sve mape počinju od ulične, a sloj „Satelitska slika” se ne prikazuje.
 
 Mapa zauzima ceo ekran, a korake vodi jedan panel gore levo (`.noro-map-screen`, `.noro-map-panel`). Do 52 rem panel je ispod mape. Mapa iz `--noro-map-inset` zna koliko joj panel zaklanja, pa granicu kadrira u slobodnom delu. Linija nacrta ima obrub da se vidi na svakoj podlozi. Na satelitskoj slici, koja je tamna u obe teme, granice koriste `--noro-imagery-*`. Tačka koju treba pomeriti je crvena i veća od ostalih. Nišan se vidi na dodir i pri radu tastaturom.
 

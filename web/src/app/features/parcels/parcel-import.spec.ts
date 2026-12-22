@@ -52,6 +52,7 @@ const user: User = {
 const free: Plan = {
   name: 'Besplatno', parcels: 0, area: 0, parcelLimit: 1, areaLimit: 10, parcelsLeft: 1, areaLeft: 10,
   endsAt: null, source: null, renews: false, radar: false, intervalDays: 7,
+  trialOffer: '30 dana paketa Čuvar, za parcele do 50\u00a0ha ukupno',
 };
 
 describe('ParcelImport', () => {
@@ -63,7 +64,7 @@ describe('ParcelImport', () => {
     create = vi.fn((parcel: NewParcel) => of({ ...sampleParcels[0], id: 'id-' + parcel.name, name: parcel.name }));
     read = vi.fn(() => of(preview));
     const current = signal<User | null>(user);
-    plan = { name: 'Imanje', parcels: 0, area: 0, parcelLimit: null, areaLimit: null, parcelsLeft: null, areaLeft: null, endsAt: null, source: 'manual', renews: false, radar: true, intervalDays: 3 };
+    plan = { name: 'Imanje', parcels: 0, area: 0, parcelLimit: null, areaLimit: null, parcelsLeft: null, areaLeft: null, endsAt: null, source: 'manual', renews: false, radar: true, intervalDays: 3, trialOffer: null };
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: '', component: TestShell, children: [
         { path: 'first', component: FirstParcel },
@@ -207,7 +208,7 @@ describe('ParcelImport', () => {
   });
 
   it('picks only what fits the plan and sends nothing over it', async () => {
-    plan = { ...free, name: 'Čuvar', parcelLimit: 2, areaLimit: 5, parcelsLeft: 2, areaLeft: 5, source: 'manual' };
+    plan = { ...free, name: 'Čuvar', parcelLimit: 2, areaLimit: 5, parcelsLeft: 2, areaLeft: 5, source: 'manual', trialOffer: null };
     const { harness, root, choose, rows, save } = await open();
     await choose(new File(['{}'], 'granice.geojson'));
     expect(root.textContent).toContain('U paket Čuvar staje još 2 parcele do 5\u00a0ha.');
@@ -232,7 +233,7 @@ describe('ParcelImport', () => {
     await choose(new File(['{}'], 'granice.geojson'));
     const checked = () => rows().map(row => row.querySelector<HTMLInputElement>('.pick')!.checked);
     expect(checked()).toEqual([true, false, false]);
-    plan = { ...free, name: 'Čuvar', parcelLimit: null, areaLimit: 50, parcelsLeft: null, areaLeft: 50, source: 'trial' };
+    plan = { ...free, name: 'Čuvar', parcelLimit: null, areaLimit: 50, parcelsLeft: null, areaLeft: 50, source: 'trial', trialOffer: null };
     root.querySelector<HTMLButtonElement>('noro-email-unlock button')!.click();
     await harness.fixture.whenStable();
     expect(checked()).toEqual([true, true, false]);

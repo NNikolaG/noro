@@ -29,8 +29,9 @@ const user: User = {
 const free: Plan = {
   name: 'Besplatno', parcels: 0, area: 0, parcelLimit: 1, areaLimit: 10, parcelsLeft: 1, areaLeft: 10,
   endsAt: null, source: null, renews: false, radar: false, intervalDays: 7,
+  trialOffer: '30 dana paketa Čuvar, za parcele do 50\u00a0ha ukupno',
 };
-const trial: Plan = { ...free, name: 'Čuvar', parcelLimit: null, areaLimit: 50, parcelsLeft: null, areaLeft: 50, source: 'trial' };
+const trial: Plan = { ...free, name: 'Čuvar', parcelLimit: null, areaLimit: 50, parcelsLeft: null, areaLeft: 50, source: 'trial', trialOffer: null };
 /** Oko 3,6 ha i oko 14 ha. */
 const small: Point[] = [[19.84, 43.85], [19.8425, 43.85], [19.8425, 43.8516], [19.84, 43.8516]];
 const large: Point[] = [[19.84, 43.85], [19.845, 43.85], [19.845, 43.8532], [19.84, 43.8532]];
@@ -126,12 +127,12 @@ describe('NewParcel', () => {
     await click('Prati ovu parcelu');
     expect(create).not.toHaveBeenCalled();
 
-    await click('Potvrdio sam');
+    await click('Email je potvrđen');
     expect(root.textContent).toContain('ne staje u paket');
 
     verified = true;
     plan = trial;
-    await click('Potvrdio sam');
+    await click('Email je potvrđen');
     expect(root.textContent).not.toContain('ne staje u paket');
     await click('Prati ovu parcelu');
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/parcels?id=new'));

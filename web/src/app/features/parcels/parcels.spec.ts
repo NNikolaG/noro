@@ -15,7 +15,7 @@ import { Parcels } from './parcels';
 
 const plan: Plan = {
   name: 'Paket', parcels: 1, area: 2, parcelLimit: null, areaLimit: 50, parcelsLeft: null, areaLeft: 48,
-  endsAt: null, source: 'manual', renews: false, radar: true, intervalDays: 3,
+  endsAt: null, source: 'manual', renews: false, radar: true, intervalDays: 3, trialOffer: null,
 };
 
 describe('Parcels', () => {

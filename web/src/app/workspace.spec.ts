@@ -21,7 +21,7 @@ import { Parcels } from './features/parcels/parcels';
 
 const plan: Plan = {
   name: 'Čuvar', parcels: 3, area: 5, parcelLimit: null, areaLimit: 50, parcelsLeft: null, areaLeft: 45,
-  endsAt: null, source: 'manual', renews: false, radar: true, intervalDays: 3,
+  endsAt: null, source: 'manual', renews: false, radar: true, intervalDays: 3, trialOffer: null,
 };
 
 @Component({

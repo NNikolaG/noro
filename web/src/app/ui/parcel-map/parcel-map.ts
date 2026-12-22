@@ -1,5 +1,5 @@
 import {
-  afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, input, linkedSignal, output, signal, untracked,
+  afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, input, output, signal, untracked,
   viewChild,
 } from '@angular/core';
 import type { GeoJSONSource, Map as LibreMap } from 'maplibre-gl';
@@ -17,7 +17,8 @@ export interface MapView {
 }
 
 /** Srbija; početak kad nema ni izabrane parcele ni zadatog prikaza. */
-const country: MapView = { center: [20.8, 44.1], zoom: 6 };
+/** Srbija: jugozapadni i severoistočni ugao. */
+const country: Point[] = [[18.8, 41.8], [23.1, 46.2]];
 
 /** Jedna pločica sme da izostane; tek ovoliko grešaka u istom prikazu znači da podloga ne radi. */
 const failedTiles = 4;
@@ -78,8 +79,8 @@ export class ParcelMap {
   protected readonly changes = signal(true);
   private readonly locating = computed(() => this.selected() === null);
   protected readonly imagery = inject(IMAGERY);
-  /** Bez izabrane parcele prazna mreža ne govori gde si, pa mapa počinje od podloge. */
-  protected readonly backdrop = linkedSignal<Backdrop>(() => this.imagery ? 'satellite' : this.locating() ? 'streets' : 'sketch');
+  /** Prazna mreža ne govori gde je parcela, pa mapa počinje od podloge; mreža je izbor i rezerva kad podloga ne radi. */
+  protected readonly backdrop = signal<Backdrop>(this.imagery ? 'satellite' : 'streets');
   private failures = 0;
   protected readonly offline = signal(false);
   protected readonly scale = signal({ width: 0, text: '' });
@@ -186,10 +187,10 @@ export class ParcelMap {
       setWorkerUrl(new URL('maplibre/maplibre-gl-worker.mjs', document.baseURI).href);
       this.rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const selected = this.selected();
-      const start = this.view() ?? (selected ? { center: selected.center, zoom: 15 } : country);
+      const start = this.view() ?? (selected ? { center: selected.center, zoom: 15 } : { center: [20.95, 44], zoom: 6 });
       const map = this.map = new Map({
         container, style: mapStyle(this.parcels(), selected, start.center, this.imagery),
-        center: start.center, zoom: start.zoom, minZoom: 6, maxZoom: 19,
+        center: start.center, zoom: start.zoom, minZoom: 5, maxZoom: 19,
         attributionControl: false, dragRotate: false, pitchWithRotate: false,
         locale: { 'Map.Title': 'Mapa parcela' },
       });
@@ -239,6 +240,7 @@ export class ParcelMap {
         this.picked.emit(id);
       });
       this.applyInset(map);
+      if (!this.view() && !selected) this.show(country);
       map.once('load', () => {
         this.colors();
         this.updateGrid(map);

@@ -55,7 +55,7 @@ export const groups = [
     page('dialog', 'Dijalog', 'dialog.noro-dialog', 'Fokus ostaje u dijalogu. Escape odbacuje nepotvrđene izmene.'),
     page('popover', 'Iskačuća pomoć', '.noro-popover', 'Otvori dodatno objašnjenje. Escape ili klik van sadržaja zatvara pomoć.'),
     page('tooltip', 'Opis dugmeta', 'button[noroTooltip]', 'Zadrži pokazivač iznad ikone ili dođi do nje tasterom Tab.'),
-    page('toast', 'Potvrda akcije', 'noro-toast', 'Potvrda traje četiri sekunde. Sledeća poruka zamenjuje prethodnu bez preuzimanja fokusa.'),
+    page('toast', 'Potvrda akcije', 'noro-toast', 'Potvrda traje četiri sekunde, a duži tekst duže. Sledeća poruka zamenjuje prethodnu bez preuzimanja fokusa.'),
     page('badge', 'Oznaka', '.noro-badge', 'Tekst prenosi stanje čak i kada korisnik ne razlikuje boje.'),
   ] },
   { title: 'Raspored', pages: [

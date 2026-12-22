@@ -29,7 +29,7 @@ function setup(verifyEmail: AuthApi['verifyEmail'], me: () => ReturnType<AuthApi
       { provide: AuthApi, useValue: { verifyEmail, me } satisfies Partial<AuthApi> },
       { provide: PlanApi, useValue: { plan: () => of({
         name: 'Čuvar', parcels: 0, area: 0, parcelLimit: null, areaLimit: 50, parcelsLeft: null, areaLeft: 50,
-        endsAt: '2199-01-21T12:00:00Z', source: 'trial', renews: false, radar: true, intervalDays: 3,
+        endsAt: '2199-01-21T12:00:00Z', source: 'trial', renews: false, radar: true, intervalDays: 3, trialOffer: null,
       }) } satisfies Partial<PlanApi> },
     ],
   });

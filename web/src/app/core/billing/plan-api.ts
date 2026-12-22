@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { map, type Observable } from 'rxjs';
 
+import { formatHectares } from '../../ui/hectares';
 import type { components } from '../api/schema';
 import { quietly } from '../http/problem-interceptor';
 import { apiBase } from '../http/problem';
@@ -25,10 +26,22 @@ export interface Plan {
   readonly radar: boolean;
   /** Na koliko dana se traže novi snimci. */
   readonly intervalDays: number;
+  /** Proba koju nalog dobija kad potvrdi email, npr. „30 dana paketa Čuvar, za parcele do 50 ha ukupno”; null kad je više ne može dobiti. */
+  readonly trialOffer: string | null;
 }
 
 /** Odakle je pretplata; null je besplatan paket. API može dodati nove vrednosti, pa se ne pretpostavlja da su ovo sve. */
 export type PlanSource = components['schemas']['PlanStatus']['source'];
+
+function trialText(offer: NonNullable<components['schemas']['PlanStatus']['trial_offer']>) {
+  const { parcels, area_ha: area } = offer.limits;
+  const limits = [
+    ...parcels === null ? [] : [`broj parcela do ${parcels}`],
+    ...area === null ? [] : [`parcele do ${formatHectares(area)} ukupno`],
+  ];
+  const days = `${offer.days} ${offer.days % 10 === 1 && offer.days % 100 !== 11 ? 'dan' : 'dana'}`;
+  return `${days} paketa ${offer.plan.name}${limits.length ? `, za ${limits.join(' i ')}` : ''}`;
+}
 
 const left = (limit: number | null, used: number) => limit === null ? null : Math.max(0, limit - used);
 
@@ -51,6 +64,7 @@ export class PlanApi {
       renews: status.renews,
       radar: status.monitoring.radar,
       intervalDays: status.monitoring.interval_days,
+      trialOffer: status.trial_offer ? trialText(status.trial_offer) : null,
     })));
   }
 }

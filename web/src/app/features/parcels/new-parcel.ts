@@ -92,7 +92,7 @@ export class NewParcel {
     if (count === 0) return this.aim ? 'Dovedi jedan ugao parcele u sredinu mape, pa dodaj tačku.' : 'Klikni na jedan ugao parcele.';
     if (count < 3) return 'Nastavi redom po ivici.';
     if (!this.draft.result()) return 'Granica nema površinu. Pomeri jednu tačku.';
-    return this.aim ? 'Kad obiđeš celu parcelu, izaberi „Gotovo”.' : 'Klikni na prvu tačku da zatvoriš granicu.';
+    return this.aim ? 'Kad obiđeš celu parcelu, izaberi „Gotovo”.' : 'Nastavi po ivici ili klikni na prvu tačku da zatvoriš granicu.';
   });
 
   /** Sačuvane parcele i završena granica; dok se crta, granicu crta sam nacrt. */
@@ -108,8 +108,7 @@ export class NewParcel {
     if (area === null || !this.plan.hasValue()) return null;
     const plan = this.plan.value();
     if (!overflow(plan, [area]).size) return null;
-    // Potvrda emaila otvara probu samo nalogu koji je još na besplatnom paketu.
-    return { plan, unverified: this.user()?.email_verified === false && plan.source === null };
+    return plan;
   });
 
   private finished = false;

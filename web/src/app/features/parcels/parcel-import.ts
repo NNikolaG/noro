@@ -5,7 +5,6 @@ import { applyEach, disabled, form, FormField, FormRoot, maxLength, required } f
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { Auth } from '../../core/auth/auth';
 import { EmailReminder } from '../../core/auth/email-reminder';
 import { overflow, type Plan } from '../../core/billing/plan-api';
 import { PlanStore } from '../../core/billing/plan-store';
@@ -74,7 +73,6 @@ export class ParcelImport {
   private readonly api = inject(ParcelsApi);
   private readonly store = inject(ParcelsStore);
   private readonly router = inject(Router);
-  private readonly user = inject(Auth).user;
   private readonly notices = inject(Notices);
   private readonly map = viewChild.required(ParcelMap);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
@@ -175,9 +173,7 @@ export class ParcelImport {
   protected readonly overPlan = computed(() => this.beyondPlan(this.picked()));
   /** Bar jedna granica iz datoteke ne staje, pa se nudi način da stane. */
   protected readonly limited = computed(() => this.beyondPlan(this.pending()).size > 0);
-  /** Potvrda emaila otvara probu samo nalogu koji je još na besplatnom paketu. */
-  protected readonly unverified = computed(() =>
-    this.user()?.email_verified === false && this.plan.hasValue() && this.plan.value().source === null);
+  protected readonly trialOffer = computed(() => this.plan.hasValue() ? this.plan.value().trialOffer : null);
   private readonly unlocking = signal(false);
 
   private beyondPlan(indexes: readonly number[]): ReadonlySet<number> {

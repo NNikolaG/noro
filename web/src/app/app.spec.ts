@@ -35,7 +35,7 @@ describe('App', () => {
         { provide: PlanApi, useValue: { plan: () => of({
           name: 'Čuvar', parcels: 3, area: 5, parcelLimit: 10, areaLimit: 50,
           parcelsLeft: 7, areaLeft: 45, endsAt: '2027-01-11T12:00:00Z', source: 'manual', renews: false,
-          radar: true, intervalDays: 3,
+          radar: true, intervalDays: 3, trialOffer: null,
         }) } satisfies Partial<PlanApi> },
         { provide: ParcelsApi, useValue: { list: () => of(sampleParcels), alerts: () => of(sampleAlerts), check: () => of(sampleCheck) } satisfies Partial<ParcelsApi> },
       ],
@@ -211,7 +211,7 @@ describe('App', () => {
       .mockReturnValueOnce(throwError(() => new Error('offline')))
       .mockReturnValue(of({
         name: 'Imanje', parcels: 11, area: 38.5, parcelLimit: null, areaLimit: null,
-        parcelsLeft: null, areaLeft: null, endsAt: null, source: null, renews: false, radar: false, intervalDays: 7,
+        parcelsLeft: null, areaLeft: null, endsAt: null, source: null, renews: false, radar: false, intervalDays: 7, trialOffer: null,
       }));
     const fixture = TestBed.createComponent(App);
     const root: HTMLElement = fixture.nativeElement;
@@ -228,7 +228,7 @@ describe('App', () => {
   });
 
   it('updates renewal and management details when switching from App Store to a manual plan', async () => {
-    const plan = { name: 'Čuvar', parcels: 1, area: 2, parcelLimit: 10, areaLimit: 50, parcelsLeft: 9, areaLeft: 48, radar: true, intervalDays: 3 };
+    const plan = { name: 'Čuvar', parcels: 1, area: 2, parcelLimit: 10, areaLimit: 50, parcelsLeft: 9, areaLeft: 48, radar: true, intervalDays: 3, trialOffer: null };
     vi.spyOn(TestBed.inject(PlanApi), 'plan')
       .mockReturnValueOnce(of({ ...plan, endsAt: '2027-01-11T12:00:00Z', source: 'app_store', renews: true }))
       .mockReturnValue(of({ ...plan, endsAt: '2027-01-11T12:00:00Z', source: 'manual', renews: false }));
