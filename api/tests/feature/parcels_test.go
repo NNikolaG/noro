@@ -46,15 +46,16 @@ type alertBody struct {
 		ID   string `json:"id"`
 		Name string `json:"name"`
 	} `json:"parcel"`
-	Status       string    `json:"status"`
-	Confidence   string    `json:"confidence"`
-	Zone         string    `json:"zone"`
-	Evidence     []string  `json:"evidence"`
-	ObservedFrom time.Time `json:"observed_from"`
-	ObservedTo   time.Time `json:"observed_to"`
-	AreaHa       float64   `json:"area_ha"`
-	Position     string    `json:"position"`
-	Feedback     *string   `json:"feedback"`
+	Status             string     `json:"status"`
+	Confidence         string     `json:"confidence"`
+	Zone               string     `json:"zone"`
+	Evidence           []string   `json:"evidence"`
+	ObservedFrom       time.Time  `json:"observed_from"`
+	ObservedTo         time.Time  `json:"observed_to"`
+	OpticalPausedUntil *time.Time `json:"optical_paused_until"`
+	AreaHa             float64    `json:"area_ha"`
+	Position           string     `json:"position"`
+	Feedback           *string    `json:"feedback"`
 }
 
 type alertList struct {

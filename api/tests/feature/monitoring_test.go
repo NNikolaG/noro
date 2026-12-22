@@ -76,6 +76,9 @@ func TestTheDetectorTurnsChangesIntoAlertsOnce(t *testing.T) {
 	if len(list.Data) != 1 || list.Data[0].Confidence != "low" || strings.Join(list.Data[0].Evidence, ",") != "radar" || list.Data[0].Zone != "parcel" {
 		t.Fatalf("sam radar zimi je moguća promena: %+v", list.Data)
 	}
+	if until := list.Data[0].OpticalPausedUntil; until != nil {
+		t.Errorf("optika nije našla promenu, pa ne čeka: %v", until)
+	}
 	queued := emails.QueuedEmails()
 	if len(queued) != sent+1 || !strings.Contains(queued[len(queued)-1].Subject, "Bukva") {
 		t.Fatalf("vlasnik dobija jedan mejl o promeni na parceli: %d", len(queued)-sent)
@@ -90,7 +93,11 @@ func TestTheDetectorTurnsChangesIntoAlertsOnce(t *testing.T) {
 	}
 	list = as.GetJSON("/v1/alerts").AssertOK().JSON[alertList]()
 	if len(list.Data) != 1 || list.Data[0].Confidence != "high" || strings.Join(list.Data[0].Evidence, ",") != "optical,radar" {
-		t.Errorf("optika potvrđuje isto upozorenje: %+v", list.Data)
+		t.Fatalf("optika potvrđuje isto upozorenje: %+v", list.Data)
+	}
+	// Čeka se od prvog sumnjivog optičkog snimka (5. maj), ne od radarske potvrde iz januara.
+	if until := list.Data[0].OpticalPausedUntil; until == nil || !until.Equal(day("2026-05-05").AddDate(0, 0, 395)) {
+		t.Errorf("optika čeka ceo prozor osnovice: %v", until)
 	}
 	if len(emails.QueuedEmails()) != sent+1 {
 		t.Errorf("potvrda ne šalje novi mejl")

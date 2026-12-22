@@ -97,17 +97,18 @@ func Evaluate(ctx context.Context, webURL string, parcelID int64) (int, error) {
 // nova granica ili radarska istorija menjaju merenja, pa i dan potvrde.
 func confirm(ctx context.Context, parcel models.Parcel, d Detection) (bool, error) {
 	n, err := affected(db.Exec(ctx, `
-		update alerts set confidence = ?, optical = optical or ?, radar = radar or ?, updated_at = now()
+		update alerts set confidence = ?, optical = optical or ?, radar = radar or ?,
+			optical_paused_until = coalesce(?, optical_paused_until), updated_at = now()
 		where parcel_id = ? and status in ('confirmed', 'earlier') and observed_to > ? and observed_from < ?`,
-		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), parcel.ID, observedFrom(d), d.Confirmed))
+		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), pausedUntil(d), parcel.ID, observedFrom(d), d.Confirmed))
 	if err != nil || n > 0 {
 		return false, err
 	}
 	n, err = affected(db.Exec(ctx, `
 		update alerts set status = 'confirmed', confidence = ?, optical = ?, radar = ?,
-			observed_from = ?, observed_to = ?, updated_at = now()
+			observed_from = ?, observed_to = ?, optical_paused_until = ?, updated_at = now()
 		where parcel_id = ? and status = 'candidate' and observed_to >= ? and observed_from <= ?`,
-		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), observedFrom(d), d.Confirmed,
+		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), observedFrom(d), d.Confirmed, pausedUntil(d),
 		parcel.ID, d.FirstSeen, d.Confirmed))
 	if err != nil || n > 0 {
 		return n > 0, err
@@ -117,15 +118,16 @@ func confirm(ctx context.Context, parcel models.Parcel, d Detection) (bool, erro
 		Inserted bool
 	}
 	s, err := db.SelectOne[saved](ctx, `
-		insert into alerts (parcel_id, kind, status, confidence, optical, radar, zone, geometry, position, observed_from, observed_to)
-		select id, 'vegetation_loss', 'confirmed', ?, ?, ?, 'parcel', geometry, 'center', ?, ? from parcels where id = ?
+		insert into alerts (parcel_id, kind, status, confidence, optical, radar, zone, geometry, position, observed_from, observed_to, optical_paused_until)
+		select id, 'vegetation_loss', 'confirmed', ?, ?, ?, 'parcel', geometry, 'center', ?, ?, ? from parcels where id = ?
 		on conflict (parcel_id, kind, observed_to) where status = 'confirmed' do update set
 			optical = alerts.optical or excluded.optical,
 			radar = alerts.radar or excluded.radar,
+			optical_paused_until = coalesce(excluded.optical_paused_until, alerts.optical_paused_until),
 			confidence = excluded.confidence,
 			updated_at = now()
 		returning xmax = 0 as inserted`,
-		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), observedFrom(d), d.Confirmed, parcel.ID)
+		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), observedFrom(d), d.Confirmed, pausedUntil(d), parcel.ID)
 
 	return s.Inserted, err
 }
@@ -141,18 +143,19 @@ func keepEarlier(ctx context.Context, parcel models.Parcel, d Detection) error {
 			radar = radar or (status = 'earlier' and ?),
 			observed_from = case when status = 'earlier' then ? else observed_from end,
 			observed_to = case when status = 'earlier' then ? else observed_to end,
+			optical_paused_until = case when status = 'earlier' then coalesce(?, optical_paused_until) else optical_paused_until end,
 			updated_at = now()
 		where parcel_id = ? and status in ('earlier', 'confirmed')
 			and observed_to between ? and ?`,
-		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), observedFrom(d), d.Confirmed,
+		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), observedFrom(d), d.Confirmed, pausedUntil(d),
 		parcel.ID, d.Confirmed.AddDate(0, 0, -SameChangeDays), d.Confirmed.AddDate(0, 0, SameChangeDays)))
 	if err != nil || n > 0 {
 		return err
 	}
 	_, err = db.Exec(ctx, `
-		insert into alerts (parcel_id, kind, status, confidence, optical, radar, zone, geometry, position, observed_from, observed_to)
-		select id, 'vegetation_loss', 'earlier', ?, ?, ?, 'parcel', geometry, 'center', ?, ? from parcels where id = ?`,
-		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), observedFrom(d), d.Confirmed, parcel.ID)
+		insert into alerts (parcel_id, kind, status, confidence, optical, radar, zone, geometry, position, observed_from, observed_to, optical_paused_until)
+		select id, 'vegetation_loss', 'earlier', ?, ?, ?, 'parcel', geometry, 'center', ?, ?, ? from parcels where id = ?`,
+		confidence(d, parcel.AreaHa), d.Optical(), d.Radar(), observedFrom(d), d.Confirmed, pausedUntil(d), parcel.ID)
 
 	return err
 }
@@ -199,6 +202,15 @@ func observedFrom(d Detection) time.Time {
 	}
 
 	return d.LastClear
+}
+
+// pausedUntil je Detection.PausedUntil za bazu; nulto vreme je null.
+func pausedUntil(d Detection) *time.Time {
+	if d.PausedUntil.IsZero() {
+		return nil
+	}
+
+	return &d.PausedUntil
 }
 
 // confidence: optika i radar zajedno su pouzdani, sama optika verovatna, a sam radar (zimi

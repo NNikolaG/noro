@@ -87,6 +87,9 @@ type Detection struct {
 	Confirmed time.Time          // snimak koji je potvrdio promenu; tada ide upozorenje. Nula kod kandidata
 	Drops     map[string]float64 // srednji pad po indeksu na potvrdnim snimcima
 	Sensors   []string           // serije čiji su snimci potvrdili promenu
+	// PausedUntil je dan od kog pravilo koje je našlo promenu ponovo ocenjuje snimke (najkasniji,
+	// kad ju je našlo više pravila). Nula ako nijedno ne čeka, i kod kandidata.
+	PausedUntil time.Time
 }
 
 // Optical kaže da li je promenu video Sentinel-2.
@@ -221,8 +224,14 @@ func merge(a, b Detection) Detection {
 		lastSeen = b.LastSeen
 	}
 
+	pausedUntil := a.PausedUntil
+	if b.PausedUntil.After(pausedUntil) {
+		pausedUntil = b.PausedUntil
+	}
+
 	return Detection{
-		LastClear: lastClear, FirstSeen: minTime(a.FirstSeen, b.FirstSeen), LastSeen: lastSeen, Confirmed: a.Confirmed,
+		PausedUntil: pausedUntil,
+		LastClear:   lastClear, FirstSeen: minTime(a.FirstSeen, b.FirstSeen), LastSeen: lastSeen, Confirmed: a.Confirmed,
 		Drops: drops, Sensors: unique(append(slices.Clone(a.Sensors), b.Sensors...)),
 	}
 }
@@ -243,12 +252,18 @@ func Detect(samples []observations.Sample, s Settings) ([]Detection, *Detection)
 		if len(found) > 0 && !d.FirstSeen.After(found[len(found)-1].FirstSeen) {
 			return found, nil
 		}
+		if s.WaitFullBaseline {
+			judgeFrom = s.JudgedAgain(d.FirstSeen)
+			d.PausedUntil = judgeFrom
+		}
 		found = append(found, d)
 		part = slices.DeleteFunc(slices.Clone(samples), func(x observations.Sample) bool { return x.Acquired.Before(d.FirstSeen) })
-		if s.WaitFullBaseline {
-			judgeFrom = d.FirstSeen.AddDate(0, 0, 365+s.SeasonDays)
-		}
 	}
+}
+
+// JudgedAgain je dan od kog je posle promene prozor nove osnovice ceo (WaitFullBaseline).
+func (s Settings) JudgedAgain(firstSeen time.Time) time.Time {
+	return firstSeen.AddDate(0, 0, 365+s.SeasonDays)
 }
 
 type anomaly struct {

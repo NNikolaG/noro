@@ -18,6 +18,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
+	"app/alerts"
 	"app/billing"
 	"app/identity"
 	"app/models"
@@ -245,6 +246,10 @@ func insertSampleAlert(ctx context.Context, p *models.Parcel, sa sampleAlert) er
 	}
 	if status != "confirmed" {
 		a.Zone = "parcel" // kandidat i ranija promena su uvek cela parcela, kao iz obrade
+	}
+	if a.Optical && (status == "confirmed" || status == "earlier") {
+		until := alerts.Optical.JudgedAgain(a.ObservedTo)
+		a.OpticalPausedUntil = &until
 	}
 	if sa.Feedback != nil {
 		answered := sa.ObservedTo.AddDate(0, 0, 3)

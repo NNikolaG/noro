@@ -2393,7 +2393,7 @@ components:
 
     Alert:
       type: object
-      required: [id, parcel, kind, status, confidence, evidence, zone, area_ha, geometry, center, position, observed_from, observed_to, feedback, created_at]
+      required: [id, parcel, kind, status, confidence, evidence, zone, area_ha, geometry, center, position, observed_from, observed_to, optical_paused_until, feedback, created_at]
       properties:
         id:
           $ref: '#/components/schemas/PublicId'
@@ -2471,6 +2471,14 @@ components:
           description: |
             Snimak na kome se promena vidi; vremenska traka koristi ovaj datum. Kod potvrđenog
             upozorenja to je snimak potvrde, a kod kandidata poslednji sumnjiv snimak.
+        optical_paused_until:
+          type: [string, 'null']
+          format: date-time
+          description: |
+            Dan od kog optički snimci ponovo mogu da nađu novu promenu na parceli. Do tada nemaju
+            sa čim da se uporede, pa novu promenu može da nađe samo radar, ako ga paket ima. Može
+            da bude u prošlosti. null kad optika nije potvrdila ovu promenu (samo radar, candidate,
+            dismissed). Kad optika kasnije potvrdi promenu koju je prvi video radar, dobija vrednost.
         feedback:
           oneOf:
             - $ref: '#/components/schemas/AlertFeedback'
