@@ -5,18 +5,16 @@
   gap: var(--noro-gap-panel);
 }
 header, .controls, figcaption { margin-inline: var(--noro-login-inset); }
-header, header span, .controls {
+header, .controls {
   display: flex;
   align-items: center;
   gap: var(--noro-gap-inline);
 }
 header {
-  justify-content: space-between;
   min-block-size: var(--noro-control-height);
   font: var(--noro-label);
   color: var(--noro-text-muted);
 }
-small { font: var(--noro-code); }
 figure {
   display: grid;
   grid-template-rows: 1fr auto;
@@ -36,9 +34,9 @@ figcaption {
 }
 strong {
   display: block;
-  margin-block-end: var(--noro-gap-inline);
-  font: var(--noro-display);
-  letter-spacing: -.035em;
+  margin-block-end: var(--noro-gap-tight);
+  font: var(--noro-heading);
+  letter-spacing: -.02em;
   color: var(--noro-text);
 }
 .controls { gap: var(--noro-gap-panel); }
@@ -79,7 +77,6 @@ i {
 label:has(.stopped) .track { background: var(--noro-action); }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (max-width: 35rem) {
-  strong { font: var(--noro-heading); }
   .controls { gap: var(--noro-gap-inline); }
 }
 @media (forced-colors: active) {

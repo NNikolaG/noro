@@ -16,7 +16,11 @@ import { passwordRules } from './password-rules';
   template: `
     <header>
       <h1>Nova lozinka</h1>
-      <p>Posle promene se svi uređaji odjavljuju.</p>
+      @if (token) {
+        <p>Posle promene se odjavljuju svi uređaji.</p>
+      } @else {
+        <p>Link nije potpun. Otvori ga ponovo iz emaila ili zatraži novi.</p>
+      }
     </header>
     @if (token) {
       <form [formRoot]="form">
@@ -30,17 +34,18 @@ import { passwordRules } from './password-rules';
           <span class="hint" id="password-hint">Bar 8 znakova. Može i rečenica, sa razmacima.</span>
         </div>
         @if (linkError(); as message) {
-          <p class="noro-field-error" role="alert">
-            {{ message }} <a routerLink="/forgot-password">Novi link</a>
-          </p>
+          <p class="noro-field-error" role="alert">{{ message }}</p>
+          <a class="noro-button" data-variant="primary" routerLink="/forgot-password">Zatraži novi link</a>
+        } @else {
+          <button class="noro-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
+            {{ form().submitting() ? 'Čuvanje…' : 'Sačuvaj lozinku' }}
+          </button>
         }
-        <button class="noro-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
-          {{ form().submitting() ? 'Čuvanje…' : 'Sačuvaj lozinku' }}
-        </button>
       </form>
     } @else {
-      <p class="alt">Link nije potpun. <a routerLink="/forgot-password">Zatraži novi link</a></p>
+      <a class="noro-button" data-variant="primary" routerLink="/forgot-password">Zatraži novi link</a>
     }
+    <p class="alt"><a routerLink="/login">Nazad na prijavu</a></p>
   `,
   styleUrl: './account.scss',
 })

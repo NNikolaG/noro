@@ -1,0 +1,22 @@
+<main>
+  <div class="bar">
+    <p class="brand"><i class="noro-mark" aria-hidden="true"></i> Noro</p>
+    <div class="themes" role="radiogroup" aria-label="Tema">
+      @for (option of theme.options; track option.value) {
+        <label [title]="option.label">
+          <input type="radio" name="theme" [attr.aria-label]="option.label"
+            [checked]="theme.value() === option.value" (change)="theme.change(option.value)">
+          <noro-icon [name]="themeIcons[option.value]" />
+        </label>
+      }
+    </div>
+  </div>
+  <div class="screen"><router-outlet /></div>
+</main>
+<div class="examples">
+  @defer (on idle) {
+    <noro-parcel-diorama />
+  } @placeholder {
+    <div class="loading" aria-hidden="true"></div>
+  }
+</div>

@@ -29,6 +29,7 @@ export function quietly(): HttpContext {
  * 1. pretvaraju u `ApiError`, jedini oblik greške koji vide servisi i komponente;
  * 2. prikazuju korisniku, osim kad ih rešava neko drugi:
  *    - 422 `validation-failed`: poruke stoje uz polja obrasca, osim za zahteve `withoutForm()`;
+ *    - 401 `invalid-credentials`: poruka stoji uz lozinku na prijavi;
  *    - 401 `unauthenticated`: apiInterceptor osvežava sesiju ili Auth vodi na prijavu.
  *
  * Poruka uspeha zadata kroz `notify()` prikazuje se kad zahtev prođe.
@@ -48,7 +49,7 @@ export const problemInterceptor: HttpInterceptorFn = (request, next) => {
       const error = toApiError(cause);
       if (error.is('validation-failed')) {
         if (request.context.get(formless)) notices.error(fieldMessage(error.problem) ?? problemMessage(error.problem));
-      } else if (!quiet && !error.is('unauthenticated')) {
+      } else if (!quiet && !error.is('unauthenticated') && !error.is('invalid-credentials')) {
         notices.error(problemMessage(error.problem));
       }
       return throwError(() => error);

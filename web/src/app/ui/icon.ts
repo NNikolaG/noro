@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import {
-  LucideArrowRight, LucideMoon, LucideSatellite, LucideSun,
+  LucideMoon, LucideSatellite, LucideSun,
   LucideArrowLeft, LucideBell, LucideCalendar, LucideCheck,
   LucideChevronDown, LucideChevronLeft, LucideChevronRight, LucideCircleDashed, LucideCircleExclamationPoint, LucideClock,
   LucideCircleCheck, LucideContrast, LucideCopy, LucideDownload,
@@ -32,7 +32,6 @@ const icons = {
   eye: LucideEye,
   eyeOff: LucideEyeOff,
   fit: LucideMaximize,
-  forward: LucideArrowRight,
   info: LucideInfo,
   layers: LucideLayers,
   leftPanel: LucidePanelLeft,

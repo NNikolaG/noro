@@ -50,7 +50,9 @@ describe('Account forms', () => {
   }
 
   it.each<[string, Type<unknown>, Partial<AuthApi>, Record<string, string>, string]>([
-    ['login', Login, { login: () => refused({ password: ['Email ili lozinka nisu tačni.'] }) },
+    ['login', Login, { login: () => throwError(() => new ApiError({
+      type: '/problems/invalid-credentials', title: 'Pogrešan email ili lozinka', status: 401,
+    })) },
       { '#email': 'petar@example.com', '#password': 'pogrešna' }, '#password'],
     ['forgotten password', ForgotPassword, { requestPasswordReset: () => refused({ email: ['Adresa nije ispravna.'] }) },
       { '#email': 'petar@example.com' }, '#email'],
@@ -70,8 +72,8 @@ describe('Account forms', () => {
     }, { token: 'stari' });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
     await send({ '#password': 'šuma kod potoka' });
-    const alert = root.querySelector('[role="alert"]')!;
-    expect(alert.querySelector('a')!.getAttribute('href')).toBe('/forgot-password');
+    expect(root.querySelector('[role="alert"]')!.textContent).toContain('Link je istekao.');
+    expect(root.querySelector('form a')!.getAttribute('href')).toBe('/forgot-password');
     expect(navigate).not.toHaveBeenCalled();
   });
 });

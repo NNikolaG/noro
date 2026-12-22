@@ -1,46 +1,27 @@
-<div class="credentials">
-  <header>
-    <h1>Prijava</h1>
-    <p>Pregledaj svoje parcele i najnovija upozorenja.</p>
-  </header>
-  <form [formRoot]="form">
-    <div class="noro-field">
-      <label for="email">Email</label>
-      <input id="email" class="noro-input" type="email" autocomplete="username" inputmode="email" spellcheck="false"
-        [formField]="form.email" #email="noroField">
-      <span class="noro-field-error" [id]="email.errorId">{{ email.message() }}</span>
+<header>
+  <h1>Prijava</h1>
+  <p>Pregledaj svoje parcele i najnovija upozorenja.</p>
+</header>
+<form [formRoot]="form">
+  <div class="noro-field">
+    <label for="email">Email</label>
+    <input id="email" class="noro-input" type="email" autocomplete="username" inputmode="email" spellcheck="false"
+      [formField]="form.email" #email="noroField">
+    <span class="noro-field-error" [id]="email.errorId">{{ email.message() }}</span>
+  </div>
+  <div class="noro-field">
+    <div class="label-row">
+      <label for="password">Lozinka</label>
+      <a routerLink="/forgot-password" [state]="{ email: form.email().value() }">Zaboravljena lozinka?</a>
     </div>
-    <div class="noro-field">
-      <div class="label-row">
-        <label for="password">Lozinka</label>
-        <a routerLink="/forgot-password">Zaboravljena lozinka?</a>
-      </div>
-      <noro-password-field>
-        <input id="password" class="noro-input" type="password" autocomplete="current-password"
-          [formField]="form.password" #password="noroField">
-      </noro-password-field>
-      <span class="noro-field-error" [id]="password.errorId">{{ password.message() }}</span>
-    </div>
-    <button class="noro-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
-      {{ form().submitting() ? 'Prijavljivanje…' : 'Prijavi se' }}
-      @if (!form().submitting()) { <noro-icon name="forward" /> }
-    </button>
-  </form>
-  <p class="alt">Nemaš nalog? <a routerLink="/register">Napravi nalog</a></p>
-</div>
-<div class="themes" role="radiogroup" aria-label="Tema">
-  @for (option of theme.options; track option.value) {
-    <label [title]="option.label">
-      <input type="radio" name="theme" [attr.aria-label]="option.label"
-        [checked]="theme.value() === option.value" (change)="theme.change(option.value)">
-      <noro-icon [name]="themeIcons[option.value]" />
-    </label>
-  }
-</div>
-<div class="examples">
-  @defer (on idle) {
-    <noro-parcel-diorama />
-  } @placeholder {
-    <div class="loading" aria-hidden="true"></div>
-  }
-</div>
+    <noro-password-field>
+      <input id="password" class="noro-input" type="password" autocomplete="current-password"
+        [formField]="form.password" #password="noroField">
+    </noro-password-field>
+    <span class="noro-field-error" [id]="password.errorId">{{ password.message() }}</span>
+  </div>
+  <button class="noro-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
+    {{ form().submitting() ? 'Prijavljivanje…' : 'Prijavi se' }}
+  </button>
+</form>
+<p class="alt">Nemaš nalog? <a routerLink="/register">Napravi nalog</a></p>

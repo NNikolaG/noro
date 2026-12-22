@@ -1,7 +1,6 @@
 :root {
   --noro-display: 600 var(--noro-ref-type-xl)/1.18 var(--noro-ref-font-sans);
   --noro-motion-slide: var(--noro-ref-duration-slide) linear;
-  --noro-login-width: 25rem;
   --noro-login-inset: clamp(var(--noro-gap-panel), 3vw, var(--noro-gap-section));
   --noro-metadata: color-mix(in srgb, var(--noro-text) 66%, var(--noro-surface));
   --noro-hairline: color-mix(in srgb, var(--noro-text) 10%, transparent);

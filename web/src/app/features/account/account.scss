@@ -1,26 +1,39 @@
-// Zajednički izgled ekrana naloga (prijava, registracija, lozinka, potvrda emaila).
+// Zajednički izgled ekrana bez prijave (prijava, registracija, lozinka, potvrda emaila).
 :host { display: grid; gap: var(--noro-gap-panel); }
 
-header { display: grid; gap: var(--noro-gap-tight); }
+header { display: grid; gap: var(--noro-gap-inline); }
 h1 {
   margin: 0;
   font: var(--noro-heading);
+  letter-spacing: -.02em;
   &:focus { outline: none; }
 }
-header p, .alt { margin: 0; color: var(--noro-text-muted); font: var(--noro-body); }
+header p, .alt { margin: 0; color: var(--noro-text-muted); font: var(--noro-body); text-wrap: pretty; }
+header strong { color: var(--noro-text); font-weight: 500; overflow-wrap: anywhere; }
+
+p.noro-field-error { margin: 0; }
 
 form { display: grid; gap: var(--noro-gap-stack); }
 
 .label-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--noro-gap-inline);
+  gap: 0 var(--noro-gap-inline);
 }
 .hint { margin: 0; color: var(--noro-text-muted); font: var(--noro-caption); }
+// Greška kaže isto što i uputstvo, pa ga zamenjuje na istom mestu.
+.noro-field:has([aria-invalid='true']) .hint { display: none; }
 
-[type='submit'] {
+.noro-button:not([data-icon-only]) {
   inline-size: 100%;
   &[aria-disabled='true'] { cursor: progress; }
 }
 
-a { color: var(--noro-action); }
+a:not(.noro-button) {
+  color: var(--noro-action);
+  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+  text-underline-offset: .2em;
+  &:hover { text-decoration-color: currentcolor; }
+}
+.label-row a:not(:hover) { text-decoration: none; }

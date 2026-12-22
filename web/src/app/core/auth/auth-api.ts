@@ -63,9 +63,7 @@ export class AuthApi {
   }
 
   requestPasswordReset(email: string): Observable<void> {
-    return this.http.post<void>(`${apiBase}/auth/password/forgot`, { email }, {
-      context: notify('Ako nalog postoji, poslali smo link za novu lozinku. Link važi 30 minuta.'),
-    });
+    return this.http.post<void>(`${apiBase}/auth/password/forgot`, { email });
   }
 
   resetPassword(token: string, password: string): Observable<void> {

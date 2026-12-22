@@ -9,11 +9,16 @@ function focusFirstError(form: FieldTree<unknown>) {
 
 /**
  * Poruke API-ja po polju (`validation-failed`) kao greške istoimenih polja obrasca; polje koga obrazac
- * nema ide na koren. Ostale greške je već prikazao problemInterceptor, pa obrazac za njih ne radi ništa.
+ * nema ide na koren. Odbijena prijava (`invalid-credentials`) ne kaže šta je pogrešno, pa poruka stoji uz
+ * lozinku, poslednje polje pre dugmeta. Ostale greške je već prikazao problemInterceptor, pa obrazac za njih ne radi ništa.
  */
 function fieldErrors(error: unknown, form: FieldTree<object>): ValidationError.WithOptionalFieldTree[] | undefined {
-  if (!(error instanceof ApiError && error.is('validation-failed'))) return undefined;
+  if (!(error instanceof ApiError)) return undefined;
   const fields = form as unknown as Readonly<Record<string, FieldTree<unknown>>>;
+  if (error.is('invalid-credentials')) {
+    return [{ kind: 'server', message: `${error.problem.title}.`, fieldTree: fields['password'] }];
+  }
+  if (!error.is('validation-failed')) return undefined;
   return Object.entries(error.problem.errors ?? {}).flatMap(([name, messages]) => messages.map(message => ({
     kind: 'server', message, fieldTree: Object.hasOwn(form().value(), name) ? fields[name] : undefined,
   })));

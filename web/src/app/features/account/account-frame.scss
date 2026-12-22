@@ -1,0 +1,72 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-block-size: 100dvh;
+  background: var(--noro-canvas);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--noro-login-inset);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--noro-gap-inline);
+  margin: 0;
+  font: var(--noro-panel-title);
+}
+
+.themes {
+  display: flex;
+  gap: var(--noro-gap-tight);
+  label {
+    display: grid;
+    place-items: center;
+    position: relative;
+    inline-size: var(--noro-control-height);
+    block-size: var(--noro-control-height);
+    color: var(--noro-metadata);
+    border-radius: var(--noro-control-radius);
+    &:hover { color: var(--noro-text); }
+    &:has(:checked) { background: var(--noro-pressed); color: var(--noro-text); }
+    &:has(:focus-visible) { outline: var(--noro-focus-width) solid var(--noro-focus); }
+  }
+  input { inline-size: 100%; block-size: 100%; position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+}
+
+/* Polazi od iste visine, a ne iz sredine, da se naslov ne pomera kad se ekran promeni ili stigne greška. */
+.screen {
+  inline-size: min(var(--noro-account-width), 100% - 2 * var(--noro-login-inset));
+  margin-inline: auto;
+  padding-block: var(--noro-gap-panel) var(--noro-gap-section);
+  @media not (pointer: coarse) { --noro-control-height: 2.25rem; }
+}
+
+.examples {
+  display: none;
+  background: var(--noro-surface);
+  border-block-start: 1px solid var(--noro-hairline);
+}
+.loading { aspect-ratio: 780 / 470; padding-block-end: 14rem; box-sizing: content-box; }
+
+/* Na telefonu su primeri samo uz ekrane na koje se dolazi prvi put. */
+main:has(noro-login, noro-register) + .examples { display: grid; }
+
+@media (min-width: 58rem) {
+  :host {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: stretch;
+  }
+  .screen { padding-block-start: 16dvh; }
+  .examples {
+    display: grid;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--noro-hairline);
+  }
+  .loading { aspect-ratio: auto; }
+}

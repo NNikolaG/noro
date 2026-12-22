@@ -52,6 +52,12 @@ Uz svaki prikaz satelitskih rezultata stoji `noro-satellite-source`: „Sadrži 
 
 Kad paket nema radar, `noro-season-notice` kaže da od oktobra do aprila nema upozorenja o novim promenama. Stoji na ekranu Paket, ispod spiska upozorenja (i praznog) i u detaljima parcele koja se prati. Izostanak upozorenja nikad ne sme da izgleda kao da je parcela mirna, pa tekst postaje uslovan kad podaci o paketu nisu učitani.
 
+### Ekrani bez prijave
+
+Prijava, registracija, zaboravljena i nova lozinka i potvrda emaila dele `noro-account-frame`. Znak, izbor teme i primeri upozorenja ostaju na mestu dok se menja samo obrazac. Obrazac je širok `--noro-account-width` i poravnat ulevo. Polazi od iste visine umesto iz sredine, pa se naslov ne pomera kad se ekran promeni ili stigne greška. Uz miš su kontrole visoke 2,25 rem. Ispod 58 rem primeri su ispod obrasca, i to samo na prijavi i registraciji.
+
+Greška zamenjuje uputstvo uz lozinku. Kad link iz emaila ne važi, glavno dugme je sledeći korak (novi link, prijava ili ponovni pokušaj). Adresa uneta na prijavi prelazi na zaboravljenu lozinku. Posle slanja ekran ostaje, prikazuje tu adresu i kaže „ako postoji nalog”, jer API ne otkriva da li postoji.
+
 ### Pravne stranice
 
 `/privacy` i `/terms` su javne i nemaju navigaciju aplikacije. Tekst je širok najviše `--noro-document-width`, a široke tabele se pomeraju vodoravno u svom okviru. Iznad teksta stoji upozorenje da je nacrt dok ga advokat ne pregleda. Šabloni `privacy.html` i `terms.html` nastaju iz `docs/pravno` komandom `npm run legal` i ne menjaju se ručno.
@@ -211,7 +217,7 @@ Kratko stanje se prikazuje kroz `.noro-badge`. Podrazumevana oznaka je neutralna
 
 Jedan `noro-toast` ostaje montiran unutar glavnog sadržaja. Poziv `show(poruka)` objavljuje potvrdu kroz `role="status"` bez preuzimanja fokusa. Nova potvrda zamenjuje prethodnu i pokreće novi rok od četiri sekunde. Rezultat radnje ostaje vidljiv na parceli. Greške i poruke koje traže odgovor ostaju uz odgovarajuću kontrolu. Poziv `show(poruka, 'error')` objavljuje grešku kroz `role="alert"`. Greška nema rok i zatvara se dugmetom „Zatvori poruku” ili novom porukom.
 
-U aplikaciji postoji jedan `noro-toast` u korenu (`App`), koji prikazuje servis `Notices`. Greške API-ja ne prikazuju komponente nego `problemInterceptor`: svaka greška postaje `ApiError` sa poljem `problem` (RFC 9457) i prikazuje se kao `title. detail`. Izuzeci su `validation-failed`, čije poruke stoje uz polja, i `unauthenticated`, koji rešava osvežavanje sesije. Potvrda uspeha se zadaje uz zahtev: `{ context: notify('…') }`. Zahtev u pozadini nosi `quietly()`.
+U aplikaciji postoji jedan `noro-toast` u korenu (`App`), koji prikazuje servis `Notices`. Greške API-ja ne prikazuju komponente nego `problemInterceptor`: svaka greška postaje `ApiError` sa poljem `problem` (RFC 9457) i prikazuje se kao `title. detail`. Izuzeci su `validation-failed`, čije poruke stoje uz polja, `invalid-credentials`, čija poruka stoji uz lozinku na prijavi, i `unauthenticated`, koji rešava osvežavanje sesije. Potvrda uspeha se zadaje uz zahtev: `{ context: notify('…') }`. Zahtev u pozadini nosi `quietly()`.
 
 ## Putanja
 

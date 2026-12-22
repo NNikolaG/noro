@@ -31,7 +31,7 @@ function trialText(plan: Plan | null) {
         @case ('invalid') {
           <p role="alert">{{ reason() }}</p>
         }
-        @case ('failed') { <p role="alert">Potvrda nije uspela. Otvori link ponovo.</p> }
+        @case ('failed') { <p role="alert">Potvrda nije uspela. Proveri vezu sa internetom i pokušaj ponovo.</p> }
       }
     </header>
     @if (state() === 'invalid') {
@@ -39,8 +39,11 @@ function trialText(plan: Plan | null) {
         <button class="noro-button" data-variant="primary" type="button"
           [attr.aria-disabled]="verification.sending()" (click)="verification.resend()">Pošalji novi link</button>
       } @else {
-        <p class="alt"><a routerLink="/login">Prijavi se</a> i zatraži novi link.</p>
+        <p class="alt">Novi link možeš da zatražiš kad se prijaviš.</p>
+        <a class="noro-button" data-variant="primary" routerLink="/login">Prijavi se</a>
       }
+    } @else if (state() === 'failed') {
+      <button class="noro-button" data-variant="primary" type="button" (click)="verify()">Pokušaj ponovo</button>
     }
   `,
   styleUrl: './account.scss',
@@ -59,12 +62,14 @@ export class VerifyEmail {
   constructor() {
     // Ruta je javna, pa ponuda novog linka zavisi od toga da li je korisnik prijavljen.
     void this.auth.current();
-    if (this.token) void this.verify(this.token);
+    void this.verify();
   }
 
-  private async verify(token: string) {
+  protected async verify() {
+    if (!this.token) return;
+    this.state.set('pending');
     try {
-      await firstValueFrom(this.api.verifyEmail(token));
+      await firstValueFrom(this.api.verifyEmail(this.token));
       // Link može da potvrdi i novu adresu posle promene emaila, pa se korisnik čita ponovo.
       const user = await this.auth.reload().catch(() => null);
       // Potvrda prvi put otvara probni period; bez odgovora o paketu poruka ga ne pominje.
