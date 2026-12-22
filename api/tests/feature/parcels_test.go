@@ -372,6 +372,16 @@ func TestSampleParcelsCoverWhatScreensShow(t *testing.T) {
 		t.Errorf("tačno jedno upozorenje treba da se odnosi na prethodnu granicu, a ima ih %d", previousBoundary)
 	}
 
+	checks, earlier := map[string]int{}, 0
+	for _, p := range parcels {
+		c := as.GetJSON("/v1/parcels/" + p.ID + "/check").AssertOK().JSON[checkBody]()
+		checks[c.Status]++
+		earlier += len(c.EarlierChanges)
+	}
+	if checks["pending"] != 1 || checks["insufficient"] != 1 || checks["completed"] != 9 || earlier != 1 {
+		t.Errorf("očekivana sva stanja prvog pregleda i jedna ranija promena: %v, %d", checks, earlier)
+	}
+
 	client.Command("dev:sample-parcels --email=demo@example.com").AssertFailed().AssertErrorOutputContains("--fresh")
 	client.Command("dev:sample-parcels --email=demo@example.com --fresh").AssertSuccessful()
 	client.AssertDatabaseCount("parcels", 11)

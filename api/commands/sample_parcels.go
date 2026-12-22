@@ -36,7 +36,7 @@ type SampleParcels struct {
 
 func (*SampleParcels) Name() string { return "dev:sample-parcels" }
 func (*SampleParcels) Description() string {
-	return "Napravi probne parcele i upozorenja za nalog (samo lokalno)"
+	return "Napravi probne parcele, preglede i upozorenja za nalog (samo lokalno)"
 }
 
 func (s *SampleParcels) Flags(flags *flag.FlagSet) {
@@ -70,7 +70,17 @@ type sampleParcel struct {
 	Drawn    sampleDate       `json:"drawn"`
 	Redrawn  *sampleDate      `json:"redrawn"`
 	Paused   bool             `json:"paused"`
+	Check    *sampleCheck     `json:"check"` // nil: parcela još nije pregledana
 	Alerts   []sampleAlert    `json:"alerts"`
+}
+
+// sampleCheck je izmišljen rezultat prvog pregleda (parcel_checks); bez ComparedFrom nema
+// dovoljno snimaka za poređenje.
+type sampleCheck struct {
+	Images       int         `json:"images"`
+	FirstImage   sampleDate  `json:"first_image"`
+	LastImage    sampleDate  `json:"last_image"`
+	ComparedFrom *sampleDate `json:"compared_from"`
 }
 
 type sampleAlert struct {
@@ -156,6 +166,11 @@ func (s *SampleParcels) Run(ctx context.Context, c *console.Console) error {
 				where id = ?`, sp.Drawn.Time, geometryAt, geometryAt, status, status, p.ID); err != nil {
 				return err
 			}
+			if sp.Check != nil {
+				if err := insertSampleCheck(ctx, p, *sp.Check, sp.Drawn.Time); err != nil {
+					return fmt.Errorf("%s: %w", sp.Name, err)
+				}
+			}
 			for _, sa := range sp.Alerts {
 				if err := insertSampleAlert(ctx, p, sa); err != nil {
 					return fmt.Errorf("%s: %w", sp.Name, err)
@@ -202,6 +217,19 @@ func (s *SampleParcels) account(ctx context.Context, c *console.Console) (*model
 	return &user, nil
 }
 
+func insertSampleCheck(ctx context.Context, p *models.Parcel, c sampleCheck, drawn time.Time) error {
+	var comparedFrom *time.Time
+	if c.ComparedFrom != nil {
+		comparedFrom = &c.ComparedFrom.Time
+	}
+	_, err := db.Exec(ctx, `
+		insert into parcel_checks (parcel_id, images, first_image, last_image, compared_from, created_at, updated_at)
+		values (?, ?, ?, ?, ?, ?, ?)`,
+		p.ID, c.Images, c.FirstImage.Time, c.LastImage.Time, comparedFrom, drawn.Add(time.Hour), c.LastImage.Add(6*time.Hour))
+
+	return err
+}
+
 // insertSampleAlert upisuje upozorenje kao što će ga upisati obrada; položaj računa baza.
 func insertSampleAlert(ctx context.Context, p *models.Parcel, sa sampleAlert) error {
 	position, err := db.SelectOne[string](ctx, "select alerts_position(?::geometry, ?::geometry)", p.Geometry, sa.Zone)
@@ -216,7 +244,7 @@ func insertSampleAlert(ctx context.Context, p *models.Parcel, sa sampleAlert) er
 		CreatedAt: sa.ObservedTo.Add(6 * time.Hour),
 	}
 	if status != "confirmed" {
-		a.Zone = "parcel" // kandidat je uvek cela parcela, kao iz obrade
+		a.Zone = "parcel" // kandidat i ranija promena su uvek cela parcela, kao iz obrade
 	}
 	if sa.Feedback != nil {
 		answered := sa.ObservedTo.AddDate(0, 0, 3)
