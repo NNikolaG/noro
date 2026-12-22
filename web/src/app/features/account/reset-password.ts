@@ -6,7 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthApi } from '../../core/auth/auth-api';
 import { FieldFeedback } from '../../ui/field-feedback';
 import { PasswordField } from '../../ui/password-field';
-import { fieldErrors, focusFirstError } from './account-form';
+import { submission } from './account-form';
 import { passwordRules } from './password-rules';
 
 /** Link iz emaila: `/reset-password?token=...`. Posle uspeha API gasi sve sesije, pa sledi prijava. */
@@ -48,26 +48,17 @@ export class ResetPassword {
   private readonly api = inject(AuthApi);
   private readonly router = inject(Router);
   protected readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token');
+  private readonly model = signal({ password: '' });
 
   protected readonly form = form(
-    signal({ password: '' }),
+    this.model,
     path => passwordRules(path.password),
     {
-      submission: {
-        action: async field => {
-          try {
-            await firstValueFrom(this.api.resetPassword(this.token ?? '', field.password().value()));
-            await this.router.navigateByUrl('/login');
-            return undefined;
-          } catch (error) {
-            // Istekao ili iskorišćen token je greška na polju `token`, koga obrazac nema: ide na koren.
-            return fieldErrors(error, { password: field.password });
-          } finally {
-            setTimeout(() => focusFirstError(field));
-          }
-        },
-        onInvalid: focusFirstError,
-      },
+      submission: submission(async field => {
+        // Istekao ili iskorišćen token je greška na polju `token`, koga obrazac nema: ide na koren (linkError).
+        await firstValueFrom(this.api.resetPassword(this.token ?? '', field.password().value()));
+        await this.router.navigateByUrl('/login');
+      }),
     },
   );
   protected readonly linkError = computed(() => this.form().errors()[0]?.message ?? '');

@@ -1,8 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Component, inject } from '@angular/core';
 
 import { Auth } from './auth';
-import { AuthApi } from './auth-api';
+import { EmailVerification } from './email-verification';
 
 @Component({
   selector: 'noro-email-reminder',
@@ -11,8 +10,8 @@ import { AuthApi } from './auth-api';
       @if (!user.email_verified) {
         <p class="noro-caption">Za upozorenja emailom potvrdi adresu <strong>{{ user.email }}</strong>
           preko linka koji smo ti poslali.</p>
-        <button type="button" class="noro-button" data-variant="ghost" [attr.aria-disabled]="sending()"
-          (click)="resend()">{{ sending() ? 'Slanje…' : 'Pošalji link ponovo' }}</button>
+        <button type="button" class="noro-button" data-variant="ghost" [attr.aria-disabled]="verification.sending()"
+          (click)="verification.resend()">{{ verification.sending() ? 'Slanje…' : 'Pošalji link ponovo' }}</button>
       }
     }
   `,
@@ -26,18 +25,5 @@ import { AuthApi } from './auth-api';
 })
 export class EmailReminder {
   protected readonly auth = inject(Auth);
-  private readonly api = inject(AuthApi);
-  protected readonly sending = signal(false);
-
-  protected async resend() {
-    if (this.sending()) return;
-    this.sending.set(true);
-    try {
-      await firstValueFrom(this.api.resendEmailVerification());
-    } catch {
-      // Ishod zahteva prikazuje problemInterceptor.
-    } finally {
-      this.sending.set(false);
-    }
-  }
+  protected readonly verification = inject(EmailVerification);
 }

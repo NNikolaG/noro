@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Auth, newParcelUrl } from '../../core/auth/auth';
 import { FieldFeedback } from '../../ui/field-feedback';
 import { PasswordField } from '../../ui/password-field';
-import { fieldErrors, focusFirstError } from './account-form';
+import { submission } from './account-form';
 import { passwordRules } from './password-rules';
 
 @Component({
@@ -17,9 +17,10 @@ import { passwordRules } from './password-rules';
 export class Register {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
+  private readonly model = signal({ name: '', email: '', password: '' });
 
   protected readonly form = form(
-    signal({ name: '', email: '', password: '' }),
+    this.model,
     path => {
       required(path.name, { message: 'Unesi ime.' });
       maxLength(path.name, 200, { message: 'Ime može imati najviše 200 znakova.' });
@@ -29,20 +30,10 @@ export class Register {
       passwordRules(path.password);
     },
     {
-      submission: {
-        action: async field => {
-          try {
-            await this.auth.register(field().value());
-            await this.router.navigateByUrl(newParcelUrl);
-            return undefined;
-          } catch (error) {
-            return fieldErrors(error, { name: field.name, email: field.email, password: field.password });
-          } finally {
-            setTimeout(() => focusFirstError(field));
-          }
-        },
-        onInvalid: focusFirstError,
-      },
+      submission: submission(async field => {
+        await this.auth.register(field().value());
+        await this.router.navigateByUrl(newParcelUrl);
+      }),
     },
   );
 }

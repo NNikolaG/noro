@@ -5,7 +5,7 @@ import { Auth } from '../../core/auth/auth';
 import { PlanStore } from '../../core/billing/plan-store';
 import { FieldFeedback } from '../../ui/field-feedback';
 import { PasswordField } from '../../ui/password-field';
-import { fieldErrors, focusFirstError } from './account-form';
+import { submission } from './account-form';
 
 /** Trajno brisanje naloga. Lozinka je potvrda da to traži vlasnik naloga. */
 @Component({
@@ -62,18 +62,9 @@ export class DeleteAccountForm {
     this.model,
     path => required(path.password, { message: 'Unesi lozinku da potvrdiš brisanje.' }),
     {
-      submission: {
-        action: async field => {
-          try {
-            await this.auth.deleteAccount(field().value().password);
-            return undefined;
-          } catch (error) {
-            setTimeout(() => focusFirstError(field));
-            return fieldErrors(error, { password: field.password });
-          }
-        },
-        onInvalid: focusFirstError,
-      },
+      submission: submission(async field => {
+        await this.auth.deleteAccount(field.password().value());
+      }),
     },
   );
 }

@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthApi } from '../../core/auth/auth-api';
 import { FieldFeedback } from '../../ui/field-feedback';
 import { PasswordField } from '../../ui/password-field';
-import { fieldErrors, focusFirstError } from './account-form';
+import { submission } from './account-form';
 import { passwordRules } from './password-rules';
 
 const empty = { current_password: '', password: '', sign_out_other_sessions: true };
@@ -61,22 +61,12 @@ export class PasswordForm {
       passwordRules(path.password);
     },
     {
-      submission: {
-        action: async field => {
-          try {
-            await firstValueFrom(this.api.changePassword(field().value()));
-            this.model.set({ ...empty });
-            field().reset();
-            this.changed.emit();
-            return undefined;
-          } catch (error) {
-            return fieldErrors(error, { current_password: field.current_password, password: field.password });
-          } finally {
-            setTimeout(() => focusFirstError(field));
-          }
-        },
-        onInvalid: focusFirstError,
-      },
+      submission: submission(async field => {
+        await firstValueFrom(this.api.changePassword(field().value()));
+        this.model.set({ ...empty });
+        field().reset();
+        this.changed.emit();
+      }),
     },
   );
 }

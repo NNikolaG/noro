@@ -8,7 +8,7 @@ import { Icon } from '../../ui/icon';
 import { FieldFeedback } from '../../ui/field-feedback';
 import { ParcelDiorama } from '../../ui/parcel-diorama';
 import { PasswordField } from '../../ui/password-field';
-import { fieldErrors, focusFirstError } from './account-form';
+import { submission } from './account-form';
 
 @Component({
   selector: 'noro-login',
@@ -22,30 +22,20 @@ export class Login {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly next = inject(ActivatedRoute).snapshot.queryParamMap.get('next');
+  private readonly model = signal({ email: '', password: '' });
 
   protected readonly form = form(
-    signal({ email: '', password: '' }),
+    this.model,
     path => {
       required(path.email, { message: 'Unesi email.' });
       email(path.email, { message: 'Unesi email u obliku ime@primer.rs.' });
       required(path.password, { message: 'Unesi lozinku.' });
     },
     {
-      submission: {
-        action: async field => {
-          try {
-            await this.auth.login(field().value());
-            await this.router.navigateByUrl(safeNext(this.next));
-            return undefined;
-          } catch (error) {
-            return fieldErrors(error, { email: field.email, password: field.password });
-          } finally {
-            // Greške servera forma upisuje tek kad akcija vrati rezultat.
-            setTimeout(() => focusFirstError(field));
-          }
-        },
-        onInvalid: focusFirstError,
-      },
+      submission: submission(async field => {
+        await this.auth.login(field().value());
+        await this.router.navigateByUrl(safeNext(this.next));
+      }),
     },
   );
 }

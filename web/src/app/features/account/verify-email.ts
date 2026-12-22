@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { Auth, homeUrl, newParcelUrl } from '../../core/auth/auth';
 import { AuthApi } from '../../core/auth/auth-api';
+import { EmailVerification } from '../../core/auth/email-verification';
 import { type Plan, PlanApi } from '../../core/billing/plan-api';
 import { ApiError } from '../../core/http/problem';
 import { Notices } from '../../core/notices';
@@ -30,12 +31,13 @@ function trialText(plan: Plan | null) {
         @case ('invalid') {
           <p role="alert">{{ reason() }}</p>
         }
-        @case ('failed') { <p>Potvrda nije uspela. Otvori link ponovo.</p> }
+        @case ('failed') { <p role="alert">Potvrda nije uspela. Otvori link ponovo.</p> }
       }
     </header>
     @if (state() === 'invalid') {
       @if (auth.signedIn()) {
-        <button class="noro-button" data-variant="primary" type="button" (click)="resend()">Pošalji novi link</button>
+        <button class="noro-button" data-variant="primary" type="button"
+          [attr.aria-disabled]="verification.sending()" (click)="verification.resend()">Pošalji novi link</button>
       } @else {
         <p class="alt"><a routerLink="/login">Prijavi se</a> i zatraži novi link.</p>
       }
@@ -45,6 +47,7 @@ function trialText(plan: Plan | null) {
 })
 export class VerifyEmail {
   protected readonly auth = inject(Auth);
+  protected readonly verification = inject(EmailVerification);
   private readonly api = inject(AuthApi);
   private readonly plans = inject(PlanApi);
   private readonly notices = inject(Notices);
@@ -78,9 +81,5 @@ export class VerifyEmail {
         this.state.set('failed');
       }
     }
-  }
-
-  protected async resend() {
-    await firstValueFrom(this.api.resendEmailVerification()).catch(() => undefined);
   }
 }

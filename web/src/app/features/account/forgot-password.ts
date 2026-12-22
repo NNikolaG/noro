@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { AuthApi } from '../../core/auth/auth-api';
 import { FieldFeedback } from '../../ui/field-feedback';
-import { fieldErrors, focusFirstError } from './account-form';
+import { submission } from './account-form';
 
 /** API uvek odgovara isto (i kad nalog ne postoji); poruku "Ako nalog postoji..." daje AuthApi. */
 @Component({
@@ -34,26 +34,19 @@ import { fieldErrors, focusFirstError } from './account-form';
 export class ForgotPassword {
   private readonly api = inject(AuthApi);
   private readonly router = inject(Router);
+  private readonly model = signal({ email: '' });
 
   protected readonly form = form(
-    signal({ email: '' }),
+    this.model,
     path => {
       required(path.email, { message: 'Unesi email.' });
       email(path.email, { message: 'Unesi email u obliku ime@primer.rs.' });
     },
     {
-      submission: {
-        action: async field => {
-          try {
-            await firstValueFrom(this.api.requestPasswordReset(field.email().value()));
-            await this.router.navigateByUrl('/login');
-            return undefined;
-          } catch (error) {
-            return fieldErrors(error, { email: field.email });
-          }
-        },
-        onInvalid: focusFirstError,
-      },
+      submission: submission(async field => {
+        await firstValueFrom(this.api.requestPasswordReset(field.email().value()));
+        await this.router.navigateByUrl('/login');
+      }),
     },
   );
 }

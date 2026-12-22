@@ -6,7 +6,7 @@ import { AuthApi } from '../../core/auth/auth-api';
 import { FieldFeedback } from '../../ui/field-feedback';
 import { Icon } from '../../ui/icon';
 import { PasswordField } from '../../ui/password-field';
-import { fieldErrors, focusFirstError } from './account-form';
+import { submission } from './account-form';
 
 const empty = { email: '', password: '' };
 
@@ -74,23 +74,14 @@ export class EmailForm {
       required(path.password, { message: 'Unesi lozinku da potvrdiš promenu.' });
     },
     {
-      submission: {
-        action: async field => {
-          const address = field.email().value().trim();
-          this.sentTo.set(null);
-          try {
-            await firstValueFrom(this.api.changeEmail(address, field.password().value()));
-            this.model.set({ ...empty });
-            field().reset();
-            this.sentTo.set(address);
-            return undefined;
-          } catch (error) {
-            setTimeout(() => focusFirstError(field));
-            return fieldErrors(error, { email: field.email, password: field.password });
-          }
-        },
-        onInvalid: focusFirstError,
-      },
+      submission: submission(async field => {
+        const address = field.email().value().trim();
+        this.sentTo.set(null);
+        await firstValueFrom(this.api.changeEmail(address, field.password().value()));
+        this.model.set({ ...empty });
+        field().reset();
+        this.sentTo.set(address);
+      }),
     },
   );
 }

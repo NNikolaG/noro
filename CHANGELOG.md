@@ -16,6 +16,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Ispravljeno
 
+- Kad server odbije email ili ime, i obrasci „Zaboravljena lozinka” i „Profil” vraćaju fokus na polje sa greškom. Link za potvrdu emaila ne šalje se dvaput kad se dugme brzo pritisne dva puta.
+
 - Na telefonu polja za unos imaju veći tekst, pa iPhone ne zumira stranicu kad počneš da kucaš. Kad je telefon položen, mapa pri crtanju i uvozu staje cela u ekran.
 
 - „Odjavi se” sada odjavljuje i kad je aplikacija dugo stajala otvorena. Ranije je korisnik posle ponovnog učitavanja stranice mogao opet da bude prijavljen. Ako odjava ne uspe, aplikacija to kaže.

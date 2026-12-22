@@ -19,7 +19,7 @@ const lastUsed = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'lo
       <p>Uređaji na kojima si prijavljen. Odjavi one koje ne prepoznaješ.</p>
     </header>
     @if (sessions.error()) {
-      <p class="noro-caption">Lista uređaja nije učitana. <button type="button" class="link" (click)="reload()">Pokušaj ponovo</button></p>
+      <p class="noro-caption"><span role="alert">Lista uređaja nije učitana.</span> <button type="button" class="link" (click)="reload()">Pokušaj ponovo</button></p>
     } @else if (sessions.hasValue()) {
       <ul aria-labelledby="sessions-title">
         @for (session of rows(); track session.id) {

@@ -4,8 +4,9 @@ import { firstValueFrom } from 'rxjs';
 
 import { Auth } from '../../core/auth/auth';
 import { AuthApi } from '../../core/auth/auth-api';
+import { EmailVerification } from '../../core/auth/email-verification';
 import { FieldFeedback } from '../../ui/field-feedback';
-import { fieldErrors, focusFirstError } from './account-form';
+import { submission } from './account-form';
 
 @Component({
   selector: 'noro-profile-form',
@@ -33,7 +34,8 @@ import { fieldErrors, focusFirstError } from './account-form';
           </div>
           @if (!user.email_verified) {
             <span class="hint">Upozorenja na email stižu tek posle potvrde.
-              <button type="button" class="link" (click)="resend()">Pošalji link ponovo</button></span>
+              <button type="button" class="link" [attr.aria-disabled]="verification.sending()"
+                (click)="verification.resend()">Pošalji link ponovo</button></span>
           }
         </div>
       }
@@ -52,6 +54,7 @@ import { fieldErrors, focusFirstError } from './account-form';
 })
 export class ProfileForm {
   protected readonly auth = inject(Auth);
+  protected readonly verification = inject(EmailVerification);
   private readonly api = inject(AuthApi);
   private readonly model = linkedSignal(() => ({ name: this.auth.user()?.name ?? '' }));
 
@@ -62,21 +65,9 @@ export class ProfileForm {
       maxLength(path.name, 200, { message: 'Ime može imati najviše 200 znakova.' });
     },
     {
-      submission: {
-        action: async field => {
-          try {
-            this.auth.update(await firstValueFrom(this.api.updateName(field.name().value().trim())));
-            return undefined;
-          } catch (error) {
-            return fieldErrors(error, { name: field.name });
-          }
-        },
-        onInvalid: focusFirstError,
-      },
+      submission: submission(async field => {
+        this.auth.update(await firstValueFrom(this.api.updateName(field.name().value().trim())));
+      }),
     },
   );
-
-  protected resend() {
-    void firstValueFrom(this.api.resendEmailVerification()).catch(() => undefined);
-  }
 }
