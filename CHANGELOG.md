@@ -16,6 +16,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Ispravljeno
 
+- Čitač ekrana posle izbora parcele ili datuma kaže samo ime parcele i šta je na njoj nađeno. Ranije je mogao da pročita ceo panel sa detaljima pri svakoj promeni.
+
 - Kad server odbije email ili ime, i obrasci „Zaboravljena lozinka” i „Profil” vraćaju fokus na polje sa greškom. Link za potvrdu emaila ne šalje se dvaput kad se dugme brzo pritisne dva puta.
 
 - Na telefonu polja za unos imaju veći tekst, pa iPhone ne zumira stranicu kad počneš da kucaš. Kad je telefon položen, mapa pri crtanju i uvozu staje cela u ekran.

@@ -31,6 +31,7 @@
 <noro-collection-status [state]="data" loadingMessage="Učitavanje parcela…"
   errorMessage="Parcele nisu učitane." staleMessage="Osvežavanje nije uspelo. Prikazane su prethodne parcele." />
 @if (selected(); as current) {
+  <p class="visually-hidden announcement" role="status" aria-atomic="true">{{ announcement() }}</p>
   <div class="content">
     @if (!compact() && showList()) {
       <div id="parcel-list" class="side" [style.inline-size.rem]="listWidth.value()"><ng-container [ngTemplateOutlet]="list" /></div>
@@ -80,7 +81,7 @@
   </ng-template>
 
   <ng-template #details>
-    <section class="details noro-stack" aria-label="Detalji parcele" aria-live="polite">
+    <section class="details noro-stack" aria-label="Detalji parcele">
       @if (review(); as item) {
         @if (item.open) {
           <ng-container [ngTemplateOutlet]="checked" [ngTemplateOutletContext]="{ $implicit: item }" />

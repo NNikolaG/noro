@@ -484,3 +484,6 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
   from { background-position-x: 0%; }
   to { background-position-x: 100%; }
 }
+
+/* Tekst samo za čitač ekrana. */
+.visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }

@@ -290,6 +290,8 @@ Bočni panel koristi `dialog.noro-dialog.noro-drawer`, naslov povezan pomoću `a
 
 Pri prvom učitavanju `noro-collection-status` prikazuje tekst sa `role="status"` i statične redove `.noro-skeleton`. U detaljima parcele staje u jedan red sa indikatorom rada. Prazno stanje se prikazuje tek nakon uspešnog odgovora. Ako filter ne daje rezultate, korisniku ponudi da ga ukloni.
 
+Panel sa detaljima parcele nije živa oblast, jer bi čitač ekrana pri svakoj promeni pročitao ceo panel. Posle izbora parcele ili datuma i posle završenog pregleda skrivena poruka sa `role="status"` kaže samo ime parcele i ishod („Gornja šuma: Gubitak vegetacije, 10. decembar“).
+
 Tokom osvežavanja ostaju vidljivi poslednji podaci. Greška se najavljuje uz pogođeni sadržaj i nudi „Pokušaj ponovo“. Radnja ponavlja samo taj zahtev. Komanda „Osveži parcele i upozorenja“ u paleti osvežava oba spiska i čuva kadar mape dok je izabrana ista parcela.
 
 ## Provera stanja

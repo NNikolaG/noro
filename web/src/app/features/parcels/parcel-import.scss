@@ -71,7 +71,6 @@ button.number {
 li .area { grid-column: 5; text-align: end; }
 .title { grid-column: 3 / 5; overflow-wrap: anywhere; }
 .message { grid-column: 3 / -1; }
-.visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .created {
   margin-inline: calc(-1 * var(--noro-gap-inline));

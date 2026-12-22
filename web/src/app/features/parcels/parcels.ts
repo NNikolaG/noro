@@ -29,7 +29,7 @@ import { BoundaryEditor } from './boundary-editor';
 import { checkState, checkTitles, unfinished } from './check-state';
 import { ParcelCheckCard } from './parcel-check';
 import { ParcelTimeline } from './parcel-timeline';
-import { DayPipe } from '../../ui/day';
+import { DayPipe, formatDay } from '../../ui/day';
 
 /** Koliko često se pita za nezavršen pregled dok je ekran otvoren. */
 const checkInterval = 60_000;
@@ -157,6 +157,17 @@ export class Parcels {
     if (alert && isUnanswered(alert)) return { icon: 'warning' as const, title: alert.title };
     const review = this.review();
     return review?.open ? { icon: 'satellite' as const, title: review.title } : null;
+  });
+  /**
+   * Čitaču ekrana posle izbora parcele ili datuma i posle završenog pregleda: samo ishod, ne ceo panel.
+   * Dok podaci stižu ćuti, da se ista parcela ne najavi dvaput.
+   */
+  protected readonly announcement = computed(() => {
+    const parcel = this.selected();
+    if (!parcel || !this.alerts.ready() || this.check.isLoading()) return '';
+    const alert = this.alert();
+    const outcome = alert ? `${alert.title}, ${formatDay(alert.date)}` : this.review()?.title;
+    return outcome ? `${parcel.name}: ${outcome}` : parcel.name;
   });
   protected readonly parcelDays = computed(() => {
     const id = this.selected()?.id;
