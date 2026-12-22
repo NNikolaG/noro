@@ -362,7 +362,7 @@ export class ParcelMap {
     for (const [layer, property, token] of [
       ['halo', 'line-color', halo], ['casing', 'line-color', 'imagery-casing'], ['rim', 'line-color', 'warning'],
       ['focus', 'circle-color', 'action'], ['focus', 'circle-stroke-color', 'surface'],
-      ['base', 'background-color', 'canvas'], ['grid', 'line-color', 'outline'],
+      ['base', 'background-color', streets && dark ? 'streets-dimmed' : 'canvas'], ['grid', 'line-color', 'outline'],
       ['land', 'fill-color', line], ['edges', 'line-color', line], ['muted', 'line-color', line],
       ['active', 'line-color', line], ['change', 'fill-color', 'warning'],
       ['pins', 'circle-color', 'action'], ['pins', 'circle-stroke-color', 'surface'],

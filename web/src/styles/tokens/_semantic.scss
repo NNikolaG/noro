@@ -45,6 +45,8 @@
   --noro-progress-fill: var(--noro-action);
   --noro-progress-height: 3px;
   --noro-slider-thumb: .875rem;
+  /* Ispod ulične mape dok se učitava u tamnoj temi: blizu njenog prigušenog tona, da ne blešti. */
+  --noro-streets-dimmed: var(--noro-ref-gray-350);
   --noro-imagery-line: var(--noro-ref-gray-0);
   --noro-imagery-casing: var(--noro-ref-gray-950);
   --noro-imagery-boundary: var(--noro-ref-green-300);
