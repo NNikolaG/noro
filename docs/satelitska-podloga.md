@@ -1,6 +1,6 @@
 # Satelitska podloga za crtanje parcele
 
-Stanje: 22. 12. 2026. Odlučeno: podloga ide od besplatnih Copernicus snimaka, a upiti RGZ-u i Esri-ju se za sada ne šalju. Otvoreno: da li Srbiju slažemo od javnih snimaka (bez ključa) ili pravimo Copernicus ključ za gotov mozaik. Podloga još nije u aplikaciji. Ovo nije pravni savet.
+Stanje: 22. 12. 2026. Odlučeno: podloga ide od besplatnih Copernicus snimaka, a upiti RGZ-u i Esri-ju se za sada ne šalju. Za okolinu Užica i Požege podloga od javnog snimka radi u lokalnoj aplikaciji. Otvoreno: da li na isti način slažemo celu Srbiju ili pravimo Copernicus ključ za gotov mozaik. Ovo nije pravni savet.
 
 Potrebna je slika na kojoj vlasnik prepozna i nacrta svoju parcelu. Odlučuje **dozvola**, ne cena: mi čuvamo nacrtanu granicu i naplaćujemo uslugu, a većina provajdera precrtavanje preko svoje slike komercijalno zabranjuje.
 
@@ -37,6 +37,17 @@ Pregledan je Sentinel-2 snimak bez oblaka od 29. 7. 2026. (ploča 34TDP, Užice 
 - Prikaz direktno iz tuđe arhive je spor (3 do 17 sekundi po slici), pa podloga mora da bude kod nas.
 
 Mozaik nije preuzet: naš Copernicus ključ važi za merenja, a ne za preuzimanje datoteka („Token audience not allowed”). Mozaik traži poseban ključ sa istog naloga, koji pravi vlasnik. Druga mogućnost je da podlogu složimo od javnih snimaka bez oblaka, za šta ključ ne treba.
+
+## Podloga u lokalnoj aplikaciji
+
+Isti snimak (`S2B_34TDP_20260729_0_L2A`, datoteka `TCI.tif`, 321 MB) prerađen je u jednu sliku od 17 MB i stoji u lokalnom S3: `noro/basemap/uzice-pozega-2026-07-29-v2.tif`. Pokriva 19,77–21,12 i 43,27–44,25. Lokalni TiTiler vraća pločicu za 10 do 50 ms.
+
+- **Posvetljavanje:** vrednost piksela `255 · (min(v, 200) / 200)^(1/1,9)`. Šuma se vidi, a grad i kamenolom ne pobele.
+- **Format:** COG u projekciji veb mape (`rio-cogeo`, JPEG 88, pločice 512), najveće uvećanje 13.
+- **Zamena slike ide pod novim imenom.** TiTiler pamti delove stare datoteke, pa prepisivanje pod istim imenom daje greške u čitanju.
+- **Van područja** se ispod slike vidi ulična mapa (`imagery.bounds`), uz oba navoda izvora.
+- Podešeno je samo za razvoj (`environment.development.ts`). Na računaru bez te datoteke mapa prelazi na skicu, a ulična se bira u „Slojevi”.
+- Pri uvećanju za crtanje (oko 50 m na lenjiru) slika je mutna. Dobra je za nalaženje mesta i veće parcele, a za male treba uporediti sa uličnom mapom ili uvesti datoteku.
 
 ## Upit za slanje
 

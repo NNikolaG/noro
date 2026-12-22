@@ -76,7 +76,7 @@ Vremenska traka koristi datume upozorenja svih parcela. „Do” uključuje izab
 
 Prva tačka zatvara ispravnu granicu. Ostale tačke se prevlače, ili se biraju za pomeranje i uklanjanje. Kad se linije seku, označena je tačka koju treba pomeriti. Na ekranu na dodir tačka se dodaje dugmetom, na mestu nišana u sredini mape. Nacrt se čuva u pregledaču, vezan za nalog, dok parcela ne bude sačuvana ili se korisnik ne odjavi. Link za potvrdu emaila vraća na započeti nacrt.
 
-Satelitska podloga se podešava u `environments/` (`imagery`). Dok provajder nije izabran, sve mape počinju od ulične, a sloj „Satelitska slika” se ne prikazuje.
+Satelitska podloga se podešava u `environments/` (`imagery`). Kad je `imagery` `null`, sve mape počinju od ulične, a sloj „Satelitska slika” se ne prikazuje. Kad slika pokriva samo deo zemlje (`imagery.bounds`), van njega se vidi ulična mapa i stoje oba navoda izvora.
 
 Mapa zauzima ceo ekran, a korake vodi jedan panel gore levo (`.noro-map-screen`, `.noro-map-panel`). Do 52 rem panel je ispod mape. Mapa iz `--noro-map-inset` zna koliko joj panel zaklanja, pa granicu kadrira u slobodnom delu. Linija nacrta ima obrub da se vidi na svakoj podlozi. Ulična mapa je svetla u obe teme, pa granice, promene i nacrt na njoj koriste boje svetle teme. Na satelitskoj slici, koja je tamna u obe teme, granice koriste `--noro-imagery-*`. Tačka koju treba pomeriti je crvena i veća od ostalih. Nišan se vidi na dodir i pri radu tastaturom.
 

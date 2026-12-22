@@ -20,6 +20,8 @@ export interface ImageryConfig {
   readonly tiles: string;
   readonly tileSize: number;
   readonly maxZoom: number;
+  /** Područje slike [zapad, jug, istok, sever]. Van njega se ispod vidi ulična mapa. */
+  readonly bounds?: [number, number, number, number];
   /** Obavezan navod provajdera i stranica sa uslovima. */
   readonly attribution: string;
   readonly attributionUrl: string;

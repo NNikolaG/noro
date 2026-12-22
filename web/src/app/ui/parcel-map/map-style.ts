@@ -19,7 +19,10 @@ export function mapStyle(
         tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
       },
       ...imagery && {
-        satellite: { type: 'raster' as const, tileSize: imagery.tileSize, maxzoom: imagery.maxZoom, tiles: [imagery.tiles] },
+        satellite: {
+          type: 'raster' as const, tileSize: imagery.tileSize, maxzoom: imagery.maxZoom, tiles: [imagery.tiles],
+          ...imagery.bounds && { bounds: imagery.bounds },
+        },
       },
     },
     layers: [
@@ -28,10 +31,10 @@ export function mapStyle(
         id: 'grid', source: 'grid', type: 'line',
         paint: { 'line-opacity': ['case', ['get', 'major'], 0.23, 0.085] },
       },
+      { id: 'streets', type: 'raster', source: 'streets', layout: { visibility: 'none' } },
       ...imagery ? [{
         id: 'satellite', type: 'raster' as const, source: 'satellite', layout: { visibility: 'none' as const },
       }] : [],
-      { id: 'streets', type: 'raster', source: 'streets', layout: { visibility: 'none' } },
       {
         id: 'land', type: 'fill', source: 'land', filter: ['==', 'kind', 'parcel'],
         paint: { 'fill-opacity': ['case', ['==', ['get', 'muted'], true], 0.03, 0.16] },

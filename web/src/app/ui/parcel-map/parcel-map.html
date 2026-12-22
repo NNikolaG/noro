@@ -61,7 +61,12 @@
         <a class="credit noro-caption" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
       }
       @case ('satellite') {
-        <a class="credit noro-caption" [href]="imagery?.attributionUrl" target="_blank" rel="noopener">{{ imagery?.attribution }}</a>
+        <span class="credit noro-caption">
+          <a [href]="imagery?.attributionUrl" target="_blank" rel="noopener">{{ imagery?.attribution }}</a>
+          @if (imagery?.bounds) {
+            · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+          }
+        </span>
       }
     }
   }

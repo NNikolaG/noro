@@ -138,7 +138,7 @@ export class ParcelMap {
       for (const id of ['land', 'edges', 'muted', 'halo', 'active', 'pins', 'focus']) this.visible(id, this.boundaries());
       for (const id of ['change', 'hatch', 'rim']) this.visible(id, this.changes());
       const backdrop = this.backdrop();
-      this.visible('streets', backdrop === 'streets');
+      this.visible('streets', backdrop === 'streets' || (backdrop === 'satellite' && !!this.imagery?.bounds));
       if (this.imagery) this.visible('satellite', backdrop === 'satellite');
       this.visible('grid', backdrop === 'sketch');
       this.colors();
