@@ -55,6 +55,7 @@
   padding-inline-start: calc(var(--map-inset) + var(--noro-gap-inline));
   background: var(--noro-surface);
   a { color: inherit; }
+  .old { color: var(--noro-text); font-weight: 600; }
 }
 .layers {
   position: absolute;

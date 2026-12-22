@@ -6,7 +6,7 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Dodato
 
-- Mapa sada ima oštru satelitsku sliku na kojoj se vide krošnje, putevi i kuće, pa parcelu lakše nađeš i nacrtaš. Slika može da bude stara više godina i ne pokazuje stanje na dan upozorenja; to piše ispod mape, uz izvor. Kad slika nije dostupna, mapa prelazi na besplatnu satelitsku ili uličnu podlogu.
+- Mapa sada ima oštru satelitsku sliku na kojoj se vide krošnje, putevi i kuće, pa parcelu lakše nađeš i nacrtaš. Slika služi za orijentaciju: može da bude stara više godina i ne pokazuje stanje na dan upozorenja; to piše ispod mape, uz izvor. Kad slika nije dostupna, mapa prelazi na besplatnu satelitsku ili uličnu podlogu.
 
 - Pet dana pre kraja probnog perioda stiže mejl koji kaže kada proba ističe, šta besplatan paket nastavlja da prati i gde se bira paket. Ko je već kupio paket ne dobija ga.
 

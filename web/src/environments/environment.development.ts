@@ -11,6 +11,7 @@ export const environment: Environment = {
     attribution: 'Sadrži izmenjene Copernicus Sentinel podatke 2026',
     attributionUrl: '/terms#tacka-9',
   },
+  imageryDates: true,
   paddle: {
     environment: 'sandbox',
     token: 'test_1313ab487151612c224db45b4f5',
