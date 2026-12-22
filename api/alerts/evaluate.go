@@ -243,8 +243,8 @@ func notifyFirstCheck(ctx context.Context, webURL string, parcel models.Parcel, 
 
 	return mail.To(owner).Queue(ctx, mail.Message{
 		Subject: fmt.Sprintf("Noro: prvi pregled parcele %s je gotov", parcel.Name),
-		Text: fmt.Sprintf("Zdravo %s,\n\npregledali smo satelitske snimke parcele %s. Upotrebljivih snimaka: %d, poslednji od %s. "+
-			"Poređenje važi za period od %s.\n\n%s\n\nPogledaj parcelu:\n%s/parcels?id=%s\n\n"+
+		Text: fmt.Sprintf("Zdravo %s,\n\npregledali smo satelitske snimke parcele %s. Upotrebljivih snimaka: %d, poslednji od %s "+
+			"Poređenje važi za period od %s\n\n%s\n\nPogledaj parcelu:\n%s/parcels?id=%s\n\n"+
 			"Nove snimke nastavljamo da pratimo i javljamo ti emailom kad potvrdimo promenu.\n\nNoro\n\n"+
 			"Sadrži izmenjene Copernicus Sentinel podatke %d–%d.",
 			owner.Name, parcel.Name, c.Images, c.Last.Format("2. 1. 2006."), c.ComparedFrom.Format("2. 1. 2006."),
@@ -263,12 +263,12 @@ func notify(ctx context.Context, webURL string, parcel models.Parcel, dates []ti
 	last := dates[len(dates)-1]
 	seen := last.Format("2. 1. 2006.")
 	if len(dates) > 1 {
-		seen = fmt.Sprintf("%s (i još %d)", seen, len(dates)-1)
+		seen = fmt.Sprintf("%s (i još %d).", seen, len(dates)-1)
 	}
 
 	return mail.To(owner).Queue(ctx, mail.Message{
 		Subject: fmt.Sprintf("Noro: promena na parceli %s", parcel.Name),
-		Text: fmt.Sprintf("Zdravo %s,\n\nna parceli %s satelit je video promenu vegetacije, na snimku od %s.\n\n"+
+		Text: fmt.Sprintf("Zdravo %s,\n\nna parceli %s satelit je video promenu vegetacije, na snimku od %s\n\n"+
 			"Pogledaj upozorenje u aplikaciji:\n%s/alerts\n\n"+
 			"Kad proveriš, javi nam u aplikaciji da li je promena tačna, lažna uzbuna ili tvoja seča. Tako upozorenja postaju preciznija.\n\nNoro\n\n"+
 			"Sadrži izmenjene Copernicus Sentinel podatke %d.",
