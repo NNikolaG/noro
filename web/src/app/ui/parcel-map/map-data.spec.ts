@@ -1,4 +1,4 @@
-import { bounds, mapData, type MapParcel } from './map-data';
+import { bounds, mapData, reach, type MapParcel } from './map-data';
 
 const parcel = {
   id: 'field', place: 'Polje', outline: '', center: [19, 42],
@@ -24,5 +24,13 @@ describe('Parcel map', () => {
     expect(features.map(f => f.properties)).toEqual([
       { id: 'field', kind: 'parcel' }, { id: 'forest', kind: 'parcel' }, { id: 'forest', kind: 'change' },
     ]);
+  });
+
+  it('keeps a parcel outside the region reachable', () => {
+    const region = reach([]);
+    expect(reach([parcel])).toEqual(region);
+    const [[west, south], [east, north]] = reach([{ boundary: [[14, 39.2], [14.1, 39.2], [14, 39.3]] }]);
+    expect(south).toBeLessThan(39.2);
+    expect([west, east, north]).toEqual([region[0][0], region[1][0], region[1][1]]);
   });
 });

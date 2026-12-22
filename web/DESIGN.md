@@ -94,6 +94,8 @@ Prva tačka zatvara ispravnu granicu. Ostale tačke se prevlače, ili se biraju 
 
 Satelitska podloga ima dva izvora, a u „Slojevi” je jedan prekidač „Satelitska slika”. Oštra slika stiže iz API-ja (`SHARP_IMAGERY`), a besplatna iz `environments/` (`imagery`). Redosled je oštra, besplatna, ulična, skica; pravilo je u `chooseBase` (`ui/parcel-map/imagery.ts`). Kad API kaže da crtanje preko oštre slike nije dozvoljeno, mapa dok traje nacrt koristi sledeću podlogu. Navod izvora satelitske slike je obavezan i dugačak, pa stoji ceo u traci ispod mape, uz napomenu „Slika za orijentaciju, može da bude stara više godina”. Datum snimanja se ne prikazuje. Kad besplatna slika pokriva samo deo zemlje (`imagery.bounds`), van njega se vidi ulična mapa i stoje oba navoda. Mapa sa slikom se ne izvozi i ne štampa iz aplikacije.
 
+Mapa se pomera samo u regionu: Srbija, Bosna i Hercegovina, Hrvatska, Crna Gora, Severna Makedonija i Bugarska (`region` u `ui/parcel-map/map-data.ts`). Tako se ne troše pločice van njega. Ista oblast važi za koordinate i „Moja lokacija”. Ako je neka parcela van regiona, područje se širi da je obuhvati.
+
 Mapa zauzima ceo ekran, a korake vodi jedan panel gore levo (`.noro-map-screen`, `.noro-map-panel`). Do 52 rem panel je ispod mape. Mapa iz `--noro-map-inset` zna koliko joj panel zaklanja, pa granicu kadrira u slobodnom delu. Linija nacrta ima obrub da se vidi na svakoj podlozi. Ulična mapa je svetla u obe teme, pa granice, promene i nacrt na njoj koriste boje svetle teme. Na satelitskoj slici, koja je tamna u obe teme, granice koriste `--noro-imagery-*`, a promene boje tamne teme. Tačka koju treba pomeriti je crvena i veća od ostalih. Nišan se vidi na dodir i pri radu tastaturom.
 
 ## Prvi pregled

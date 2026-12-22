@@ -49,6 +49,19 @@ export function bounds(parcels: readonly Pick<MapParcel, 'boundary'>[]): [Point,
   return [min, max];
 }
 
+/** Srbija, Bosna i Hercegovina, Hrvatska, Crna Gora, Severna Makedonija i Bugarska, sa malo prostora uz ivicu. */
+export const region = { min: [13, 40.4], max: [29.1, 47] } as const;
+
+/** Područje u kom se mapa pomera; širi se samo kad je neka granica van regiona, da ostane dostupna. */
+export function reach(shapes: readonly Pick<MapParcel, 'boundary'>[]): [Point, Point] {
+  const [min, max] = bounds(shapes);
+  const around = 0.4;
+  return [
+    [Math.min(region.min[0], min[0] - around), Math.min(region.min[1], min[1] - around)],
+    [Math.max(region.max[0], max[0] + around), Math.max(region.max[1], max[1] + around)],
+  ];
+}
+
 // Lokalna mreža sa približnim razmakom u metrima oko izabrane parcele.
 export function grid([lon, lat]: Point, spacing = 50): FeatureCollection<LineString> {
   const dy = spacing / 111_320;

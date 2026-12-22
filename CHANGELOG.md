@@ -8,6 +8,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 - Mapa sada ima oštru satelitsku sliku na kojoj se vide krošnje, putevi i kuće, pa parcelu lakše nađeš i nacrtaš. Slika služi za orijentaciju: može da bude stara više godina i ne pokazuje stanje na dan upozorenja; to piše ispod mape, uz izvor. Kad slika nije dostupna, mapa prelazi na besplatnu satelitsku ili uličnu podlogu.
 
+- Mapa se pomera samo u regionu: Srbija, Bosna i Hercegovina, Hrvatska, Crna Gora, Severna Makedonija i Bugarska. Parcela van regiona i dalje je dostupna.
+
 - Pet dana pre kraja probnog perioda stiže mejl koji kaže kada proba ističe, šta besplatan paket nastavlja da prati i gde se bira paket. Ko je već kupio paket ne dobija ga.
 
 - Parcela može da se nacrta na mapi, bez datoteke od geometra. Mesto nalaziš po imenu naselja, potesa ili vrha, koordinatama ili lokaciji uređaja, a površina se računa dok crtaš. Nacrt ostaje sačuvan u pregledaču, pa možeš prvo da potvrdiš email i da nastaviš gde si stao. Kad parcela ne staje u paket, piše zašto i šta možeš da uradiš.

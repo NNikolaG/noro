@@ -1,10 +1,8 @@
-import type { Point } from '../../ui/parcel-map/map-data';
+import { type Point, region } from '../../ui/parcel-map/map-data';
 
-/** Oblast koju prima API (createParcel): Srbija i susedne zemlje. */
-const region = { west: 13, east: 30, south: 39, north: 49 };
-
+/** Mesto koje mapa može da prikaže; API prima i malo šire (createParcel). */
 export function inRegion([lon, lat]: Point): boolean {
-  return lon >= region.west && lon <= region.east && lat >= region.south && lat <= region.north;
+  return lon >= region.min[0] && lon <= region.max[0] && lat >= region.min[1] && lat <= region.max[1];
 }
 
 /**

@@ -77,7 +77,7 @@ export class PlaceFinder {
     if (this.places.hasValue()) {
       return this.results().length ? `Pronađeno mesta: ${this.results().length}` : 'Nismo našli to mesto. Probaj susedno selo ili pomeri mapu.';
     }
-    return /\d.*\d/.test(this.query()) ? 'Upiši širinu i dužinu, npr. 43.8563, 19.8425.' : '';
+    return /\d.*\d/.test(this.query()) ? 'Upiši širinu i dužinu mesta u regionu, npr. 43.8563, 19.8425.' : '';
   });
 
   /** Enter u polju otvara koordinate ili prvi rezultat. */
