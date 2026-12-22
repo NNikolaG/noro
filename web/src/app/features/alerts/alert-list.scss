@@ -1,0 +1,55 @@
+// Širinu meri ekran upozorenja (container-type u alerts.ts).
+:host { display: block; }
+ul {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto auto auto;
+  column-gap: var(--noro-gap-control);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li, a.noro-list-item {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: inherit;
+}
+li { border-block-end: 1px solid var(--noro-hairline); padding-inline: var(--noro-gap-inline); }
+li a.noro-list-item { border-radius: 0; }
+li, a, button { scroll-margin-block-start: calc(var(--noro-header-height) + var(--noro-gap-inline)); }
+li { align-items: center; }
+li.open { background: var(--noro-row-selected); }
+.title, .meta { overflow-wrap: anywhere; }
+button { color: var(--noro-metadata); }
+button[aria-expanded="true"] noro-icon { transform: rotate(90deg); }
+noro-alert-preview { grid-column: 1 / -1; }
+button noro-icon, noro-alert-preview { transition: none; }
+/* Kretanje strelicama ostaje trenutno; prelaz je samo za klik. */
+@media (prefers-reduced-motion: no-preference) {
+  li:not(:has(:focus-visible)) {
+    button noro-icon { transition: transform var(--noro-motion-popup); }
+    noro-alert-preview {
+      transition: opacity var(--noro-motion-popup);
+      @starting-style { opacity: 0; }
+    }
+  }
+}
+a.noro-list-item {
+  grid-column: 1 / -2;
+  text-decoration: none;
+  padding-block: var(--noro-gap-inline);
+  row-gap: var(--noro-gap-tight);
+}
+.status { display: flex; color: var(--noro-warning); }
+.quiet { color: var(--noro-metadata); }
+.dismissed .title { color: var(--noro-text-muted); }
+.meta, .area, .day { color: var(--noro-metadata); font: var(--noro-caption); }
+.area, .day { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.day { padding-inline-start: var(--noro-gap-control); }
+li.empty { display: block; border: 0; }
+@container (max-width: 40rem) {
+  ul { grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: var(--noro-gap-tight); }
+  .meta { grid-area: 2 / 2; }
+  .area { grid-area: 2 / 3; }
+  .day { padding: 0; }
+}

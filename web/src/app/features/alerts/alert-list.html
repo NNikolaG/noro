@@ -1,0 +1,35 @@
+<ul>
+  @for (item of items(); track item.id; let index = $index) {
+    @let open = preview() === item.id;
+    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- Hvata tastere linka i pregleda u redu; sam red ne prima fokus. -->
+    <li #entry (keydown)="navigate($event, index)" [class.open]="open" [class.dismissed]="item.status === 'dismissed'" (focusin)="workspace.lastAlert.set(item.id)">
+      <a #row class="noro-list-item" [state]="{sourceAlert: item.id}" routerLink="/parcels" [queryParams]="{id: item.parcel.id, day: item.date}">
+        @let status = item.status === 'candidate' ? 'Čeka potvrdu' : item.status === 'dismissed' ? 'Nije potvrđeno'
+          : item.feedback ? 'Odgovoreno' : 'Bez odgovora';
+        <span class="status" [class.quiet]="item.feedback || item.status !== 'confirmed'" role="img" [attr.aria-label]="status" [title]="status">
+          <noro-icon [name]="item.status === 'candidate' ? 'pending' : item.status === 'dismissed' ? 'unconfirmed' : item.feedback ? 'checkedCircle' : 'warning'" />
+        </span>
+        <span class="title">{{ item.title }}</span>
+        <span class="meta">
+          @if (showParcel()) { {{ item.parcel.name }} · }{{ item.location }}
+          @if (item.status === 'candidate') { · čeka potvrdu sledećim snimkom } @else if (item.status === 'dismissed') { · nije potvrđeno }
+        </span>
+        <span class="area">@if (item.area !== null) { {{ item.area | hectares }} }</span>
+        <span class="day">{{ item.date | day:'short' }}</span>
+      </a>
+      <button class="noro-button" data-variant="ghost" data-icon-only type="button"
+        [noroTooltip]="(open ? 'Zatvori pregled' : 'Brzi pregled') + ' · ' + item.parcel.name"
+        [attr.aria-expanded]="open" [attr.aria-controls]="open ? 'preview-' + item.id : null"
+        (click)="expand(index, !open)">
+        <noro-icon name="next" />
+      </button>
+      @if (open) {
+        <noro-alert-preview [id]="'preview-' + item.id" [item]="item" />
+      }
+    </li>
+  } @empty {
+    <li class="empty">
+      <ng-content />
+    </li>
+  }
+</ul>
