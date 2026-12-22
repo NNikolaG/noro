@@ -327,6 +327,41 @@ func (s Status) limitsText() string {
 	return "neograničeno"
 }
 
+// PlanDetails je paket i šta pokriva (ugovor: PlanDetails).
+type PlanDetails struct {
+	Plan       PlanRef    `json:"plan"`
+	Limits     Limits     `json:"limits"`
+	Monitoring Monitoring `json:"monitoring"`
+}
+
+// Plans su svi paketi, od najmanjeg ka najvećem.
+func Plans(ctx context.Context) ([]PlanDetails, error) {
+	type row struct {
+		Code                   string
+		Name                   string
+		MaxParcels             *int
+		MaxAreaHa              *float64
+		Radar                  bool
+		MonitoringIntervalDays int
+	}
+	rows, err := db.Select[row](ctx, `
+		select code, name, max_parcels, max_area_ha::float8 as max_area_ha, radar, monitoring_interval_days
+		from plans order by rank`)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]PlanDetails, len(rows))
+	for i, p := range rows {
+		out[i] = PlanDetails{
+			Plan:       PlanRef{Code: p.Code, Name: p.Name},
+			Limits:     Limits{Parcels: p.MaxParcels, AreaHa: p.MaxAreaHa},
+			Monitoring: Monitoring{Radar: p.Radar, IntervalDays: p.MonitoringIntervalDays},
+		}
+	}
+
+	return out, nil
+}
+
 // View je PlanStatus iz ugovora.
 type View struct {
 	Plan       PlanRef    `json:"plan"`

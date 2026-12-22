@@ -887,6 +887,42 @@ paths:
         default:
           $ref: '#/components/responses/Problem'
 
+  /plans:
+    get:
+      tags: [billing]
+      operationId: listPlans
+      summary: Svi paketi i šta koji pokriva
+      description: |
+        Za izbor paketa: po čemu se razlikuju, bez pisanja vrednosti u klijent. Radi i bez
+        prijave. Poredani su od najmanjeg ka najvećem, a prvi je besplatan.
+
+        Cene nisu ovde: drži ih izvor naplate. Klijent svoju cenu (npr. Paddle) vezuje za `code`,
+        a naziv i ograničenja uzima odavde. Paket za koji nema cenu ne nudi na prodaju: to može
+        biti besplatan paket ili stari, koji važi samo postojećim kupcima.
+      security: []
+      responses:
+        '200':
+          description: Paketi
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/PlanDetails'}
+              example:
+                data:
+                  - plan: {code: free, name: Besplatno}
+                    limits: {parcels: 1, area_ha: 10}
+                    monitoring: {radar: false, interval_days: 7}
+                  - plan: {code: cuvar, name: Čuvar}
+                    limits: {parcels: null, area_ha: 50}
+                    monitoring: {radar: true, interval_days: 3}
+        default:
+          $ref: '#/components/responses/Problem'
+
   /me/plan:
     get:
       tags: [billing]
@@ -1788,50 +1824,60 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Alert'
+    PlanRef:
+      type: object
+      required: [code, name]
+      properties:
+        code:
+          type: string
+          description: Stalni kod paketa (`free`, `cuvar`, `imanje`); mogu se dodati novi
+          examples: [cuvar]
+        name:
+          type: string
+          description: Naziv za prikaz
+          examples: [Čuvar]
+    PlanLimits:
+      type: object
+      required: [parcels, area_ha]
+      properties:
+        parcels:
+          type: [integer, 'null']
+          minimum: 1
+          description: Najviše parcela pod nadzorom; `null` je bez ograničenja
+        area_ha:
+          type: [number, 'null']
+          exclusiveMinimum: 0
+          description: Najviše hektara ukupno pod nadzorom; `null` je bez ograničenja
+    PlanMonitoring:
+      type: object
+      description: Šta paket meri i koliko često. Isto važi za sve parcele naloga pod nadzorom.
+      required: [radar, interval_days]
+      properties:
+        radar:
+          type: boolean
+          description: |
+            Da li se uz optiku (Sentinel-2) meri i radar (Sentinel-1). Optika daje upozorenja
+            samo od maja do septembra i ne vidi kroz oblake; radar radi cele godine. Kad je
+            `false`, klijent jasno kaže da od oktobra do aprila nema upozorenja, da vlasnik
+            izostanak upozorenja ne shvati kao da je parcela mirna.
+        interval_days:
+          type: integer
+          minimum: 1
+          description: Na koliko dana se traže novi snimci
+    PlanDetails:
+      type: object
+      required: [plan, limits, monitoring]
+      properties:
+        plan: {$ref: '#/components/schemas/PlanRef'}
+        limits: {$ref: '#/components/schemas/PlanLimits'}
+        monitoring: {$ref: '#/components/schemas/PlanMonitoring'}
     PlanStatus:
       type: object
       required: [plan, limits, monitoring, usage, ends_at, source, renews]
       properties:
-        plan:
-          type: object
-          required: [code, name]
-          properties:
-            code:
-              type: string
-              description: Stalni kod paketa (`free`, `cuvar`, `imanje`); mogu se dodati novi
-              examples: [cuvar]
-            name:
-              type: string
-              description: Naziv za prikaz
-              examples: [Čuvar]
-        limits:
-          type: object
-          required: [parcels, area_ha]
-          properties:
-            parcels:
-              type: [integer, 'null']
-              minimum: 1
-              description: Najviše parcela pod nadzorom; `null` je bez ograničenja
-            area_ha:
-              type: [number, 'null']
-              exclusiveMinimum: 0
-              description: Najviše hektara ukupno pod nadzorom; `null` je bez ograničenja
-        monitoring:
-          type: object
-          description: Šta paket meri i koliko često. Isto važi za sve parcele naloga pod nadzorom.
-          required: [radar, interval_days]
-          properties:
-            radar:
-              type: boolean
-              description: |
-                Da li se uz optiku (Sentinel-2) meri i radar (Sentinel-1). Optika daje upozorenja
-                samo od maja do septembra i ne vidi kroz oblake; radar radi cele godine. Kad je
-                `false`, klijent jasno kaže da od oktobra do aprila nema upozorenja, da vlasnik
-                izostanak upozorenja ne shvati kao da je parcela mirna.
-            interval_days:
-              type: integer
-              minimum: 1
-              description: Na koliko dana se traže novi snimci
+        plan: {$ref: '#/components/schemas/PlanRef'}
+        limits: {$ref: '#/components/schemas/PlanLimits'}
+        monitoring: {$ref: '#/components/schemas/PlanMonitoring'}
         usage:
           type: object
           required: [parcels, area_ha]

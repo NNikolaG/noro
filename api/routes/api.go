@@ -42,6 +42,8 @@ func API(route *routing.Router, cfg *config.Config) {
 
 	route.Post("/webhooks/paddle", paddlewebhook.Store)
 
+	route.Get("/plans", plan.Index)
+
 	route.Middleware(authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/auth/logout", logout.Store)
 		route.Get("/me", me.Show)

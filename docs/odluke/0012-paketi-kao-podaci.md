@@ -17,7 +17,7 @@ Datum: 12. 12. 2026.
   - Pretplate smeju da se preklapaju (kupljena na vebu i u aplikaciji, probni period uz plaćenu). Važi najbolji paket po `rank`.
   - Ko naplaćuje, taj upisuje pretplatu. Svaka integracija naplate je samo novi izvor koji upisuje u istu tabelu.
 - **Cene nisu u našoj bazi.** Drži ih onaj ko naplaćuje (valuta, porez, cene po prodavnici). Kad dođe integracija, uz paket se upiše šifra proizvoda kod tog izvora.
-- **Klijenti ograničenja čitaju iz API-ja** (`GET /me/plan`: paket, ograničenja, potrošnja, kraj važenja) i ne pišu ih u kod.
+- **Klijenti ograničenja čitaju iz API-ja** (`GET /me/plan`: paket, ograničenja, potrošnja, kraj važenja) i ne pišu ih u kod. Za izbor paketa čitaju `GET /plans`: sve pakete sa nazivom i ograničenjima, a svoju cenu vezuju za kod paketa.
 - **API proverava ograničenje pri upisu**, u istoj transakciji, uz zaključan red korisnika:
   - nova parcela ili veća granica koja ne staje dobija 403 `/problems/plan-limit-exceeded`, sa porukom šta paket pokriva;
   - u potrošnju ulaze samo parcele pod nadzorom (pauzirane ne).

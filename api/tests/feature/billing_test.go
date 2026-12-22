@@ -3,6 +3,7 @@ package feature_test
 import (
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -87,6 +88,15 @@ func TestPlanLimitsComeFromThePlanAndOutliveTheSubscription(t *testing.T) {
 		cuvar.EndsAt.Format(time.DateOnly) != time.Now().AddDate(1, 0, 1).UTC().Format(time.DateOnly) ||
 		sourceOf(cuvar) != "manual" || cuvar.Renews {
 		t.Fatalf("dodeljen Čuvar je bez ograničenja broja parcela, do 50 ha, do kraja dana --until, bez obnavljanja: %+v", cuvar)
+	}
+	// Ponuda pre kupovine (bez prijave) mora da obeća isto što kupac posle dobije.
+	offered := client.Get("/v1/plans").AssertOK().JSON[struct {
+		Data []planBody `json:"data"`
+	}]().Data
+	if i := slices.IndexFunc(offered, func(p planBody) bool { return p.Plan.Code == "cuvar" }); i < 0 ||
+		offered[i].Plan != cuvar.Plan || *offered[i].Limits.AreaHa != *cuvar.Limits.AreaHa ||
+		offered[i].Limits.Parcels != nil || offered[i].Monitoring != cuvar.Monitoring {
+		t.Errorf("ponuda se ne slaže sa dodeljenim paketom: %+v", offered)
 	}
 	createParcel(t, as, "Druga", rectangle(19.90, 45.15, 0.002, 0.002))
 	tooBig := as.PostJSON("/v1/parcels", map[string]any{"name": "Velika", "land_type": "forest", "geometry": rectangle(19.95, 45.15, 0.01, 0.006)})

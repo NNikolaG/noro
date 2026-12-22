@@ -25,3 +25,13 @@ func Show(r *web.Request) *web.Response {
 
 	return web.JSON(v)
 }
+
+// Index: svi paketi i šta pokrivaju, za izbor paketa (ugovor: listPlans).
+func Index(r *web.Request) *web.Response {
+	plans, err := billing.Plans(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(map[string]any{"data": plans})
+}
