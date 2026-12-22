@@ -1,28 +1,46 @@
-<a routerLink="/admin/users">Svi korisnici</a>
+<div class="bar"><a routerLink="/admin/users">Korisnici</a><noro-icon name="next" />
+  <span>{{ account.hasValue() ? account.value().user.name : 'Korisnik' }}</span></div>
 <noro-load-status [state]="account" />
 @if (account.hasValue()) {
   @let user = account.value().user;
   @let plan = account.value().plan;
-  <h1>{{ user.name }}</h1>
-  <dl class="details">
-    <div><dt>Email</dt><dd>{{ user.email }} · {{ user.email_verified ? 'potvrđen' : 'nije potvrđen' }}</dd></div>
-    <div><dt>Registracija</dt><dd>{{ date(user.created_at) }}</dd></div>
-    <div><dt>ID naloga</dt><dd>{{ user.id }}</dd></div>
-  </dl>
-  <noro-user-access [user]="user" (updated)="account.set($event)" (refresh)="account.reload()" />
-  <h2>Paket i korišćenje</h2>
-  <dl>
-    <div><dt>Važeći paket</dt><dd>{{ plan.plan.name }}</dd></div>
-    <div><dt>{{ plan.renews ? 'Obnova' : 'Kraj perioda' }}</dt><dd>{{ plan.ends_at ? date(plan.ends_at) : 'Bez roka' }}</dd></div>
-    <div><dt>Praćene parcele</dt><dd>{{ plan.usage.parcels }}@if (plan.limits.parcels !== null) { od {{ plan.limits.parcels }} } @else { · bez ograničenja }</dd></div>
-    <div><dt>Površina</dt><dd>{{ plan.usage.area_ha | hectares }} · limit {{ plan.limits.area_ha === null ? 'bez ograničenja' : (plan.limits.area_ha | hectares) }}</dd></div>
-  </dl>
-  @if (can('subscriptions.read')) {
-    <h2>Istorija pretplata</h2>
-    <noro-load-status [state]="history.result" />
-    @if (history.result.hasValue()) {
-      <noro-subscription-list [rows]="history.result.value().data" [showOwner]="false" empty="Nalog nema pretplata." />
+  <div class="details">
+    <div class="person">
+      <noro-avatar aria-hidden="true" [name]="user.name" />
+      <div>
+        <h1>{{ user.name }}</h1>
+        <p>{{ user.email }}</p>
+      </div>
+    </div>
+    <noro-user-access [user]="user" (updated)="account.set($event)" (refresh)="account.reload()" />
+    <section>
+      <h2>Paket i korišćenje</h2>
+      <dl class="noro-settings">
+        <div class="noro-setting"><dt>Važeći paket</dt><dd>{{ plan.plan.name }}</dd></div>
+        <div class="noro-setting"><dt>{{ plan.renews ? 'Obnova' : 'Kraj perioda' }}</dt><dd>{{ plan.ends_at ? date(plan.ends_at) : 'Bez roka' }}</dd></div>
+        <div class="noro-setting"><dt>Praćene parcele</dt><dd>{{ plan.usage.parcels }}{{ plan.limits.parcels === null ? ', bez ograničenja' : ' od ' + plan.limits.parcels }}</dd></div>
+        <div class="noro-setting"><dt>Površina</dt><dd>{{ plan.usage.area_ha | hectares }}@if (plan.limits.area_ha === null) {, bez ograničenja} @else { od {{ plan.limits.area_ha | hectares }}}</dd></div>
+      </dl>
+    </section>
+    @if (can('subscriptions.read')) {
+      <section>
+        <h2>Istorija pretplata</h2>
+        <div class="noro-settings">
+          <noro-load-status [state]="history.result" />
+          @if (history.result.hasValue()) {
+            <noro-subscription-list [rows]="history.result.value().data" [showOwner]="false" empty="Nalog nema pretplata." />
+          }
+        </div>
+        <noro-page-controls [page]="history" />
+      </section>
     }
-    <noro-page-controls [page]="history" />
-  }
+    <section>
+      <h2>Za podršku</h2>
+      <dl class="noro-settings">
+        <div class="noro-setting"><dt>Email</dt><dd>{{ user.email_verified ? 'Potvrđen' : 'Nije potvrđen' }}</dd></div>
+        <div class="noro-setting"><dt>Registracija</dt><dd>{{ date(user.created_at) }}</dd></div>
+        <div class="noro-setting"><dt>ID naloga</dt><dd class="id">{{ user.id }}</dd></div>
+      </dl>
+    </section>
+  </div>
 }

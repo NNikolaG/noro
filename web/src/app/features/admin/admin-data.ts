@@ -38,8 +38,14 @@ export function adminPage<T>(path: 'users' | 'subscriptions' | 'audit-log', filt
   const result = adminData<Page<T>>(() => path, () => ({
     ...filters(), cursor: cursors().at(-1) ?? '',
   }));
+  // Dok stiže nova strana ili filter ostaju prethodni redovi. Greška i oduzeta dozvola ih uklanjaju.
+  const rows = linkedSignal<{ page?: Page<T>; loading: boolean }, readonly T[] | undefined>({
+    source: () => ({ page: result.hasValue() ? result.value() : undefined, loading: result.isLoading() }),
+    computation: ({ page, loading }, previous) => page?.data ?? (loading ? previous?.value : undefined),
+  });
   return {
     result,
+    rows: rows.asReadonly(),
     number: computed(() => cursors().length + 1),
     hasNext: computed(() => result.hasValue() && !!result.value().meta.next_cursor),
     next() {

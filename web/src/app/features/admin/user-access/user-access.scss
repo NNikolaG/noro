@@ -1,24 +1,10 @@
-:host { display: block; margin-block-end: var(--noro-gap-section); font: var(--noro-label); }
-h2 { font: var(--noro-panel-title); margin: 0 0 var(--noro-gap-stack); }
+:host { display: block; font: var(--noro-label); }
+h2 { font: var(--noro-panel-title); margin: 0 0 var(--noro-gap-control); }
 small, legend { display: block; font: var(--noro-caption); color: var(--noro-text-muted); }
-.line, .actions, label { display: flex; align-items: center; gap: var(--noro-gap-inline); }
-.line, .actions { flex-wrap: wrap; }
-.line {
-  justify-content: space-between;
-  border-block-start: 1px solid var(--noro-hairline);
-  padding-block: var(--noro-gap-control);
-  > div:first-child { flex: 1 1 14rem; }
-}
-.line:last-of-type { border-block-end: 1px solid var(--noro-hairline); }
-.line .noro-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--noro-gap-inline);
-  color: var(--noro-text);
-  noro-icon { flex: none; color: var(--noro-text-muted); }
-  &:focus-visible { outline-offset: 0; }
-}
+.actions, label { display: flex; align-items: center; gap: var(--noro-gap-inline); }
+.actions { flex-wrap: wrap; }
+.line > :first-child { flex-basis: 5rem; }
+.line .noro-button noro-icon { color: var(--noro-text-muted); }
 .status {
   display: inline-flex;
   align-items: center;
@@ -31,10 +17,6 @@ small, legend { display: block; font: var(--noro-caption); color: var(--noro-tex
     background: var(--noro-success);
   }
   &.suspended::before { background: currentColor; }
-}
-@media (max-width: 34rem) {
-  .line .noro-button { margin-inline-start: auto; padding-inline: var(--noro-gap-tight); }
-  .line > div:first-child { flex-basis: 100%; }
 }
 .suspended, [role=alert] { color: var(--noro-error); }
 fieldset { padding: 0; border: none; margin: var(--noro-gap-panel) 0; min-inline-size: 0; }

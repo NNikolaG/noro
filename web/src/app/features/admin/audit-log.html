@@ -1,30 +1,32 @@
-<h1>Dnevnik aktivnosti</h1>
-<noro-list-filters section="audit-log" (apply)="filters.set($event)" />
-<noro-load-status [state]="page.result" />
-@if (page.result.hasValue()) {
-  <div class="rows">
-    @for (entry of page.result.value().data; track entry.id) {
-      <div class="row">
-        <span>{{ date(entry.created_at) }}</span>
-        <span>{{ entry.actor?.email ?? 'Sistem' }}</span>
-        <span>{{ actions.get(entry.action) ?? entry.action }}
-          @if (entry.target_id) {
-            <small>
-              @if (can(entry.action === 'subscription' ? 'subscriptions.read' : 'users.read')) {
-                <a [routerLink]="['/admin', entry.action === 'subscription' ? 'subscriptions' : 'users', entry.target_id]">{{ entry.target_id }}</a>
-              } @else { {{ entry.target_id }} }
-            </small>
+<div class="bar">
+  <h1>Dnevnik</h1>
+  <noro-list-filters section="audit-log" (apply)="filters.set($event)" />
+</div>
+@if (page.rows(); as rows) {
+  @if (rows.length) {
+    <div class="rows log">
+      <div class="head" aria-hidden="true"><span>Vreme</span><span>Administrator</span><span>Radnja</span><span>Zapis</span></div>
+      @for (entry of rows; track entry.id) {
+        <div class="row">
+          <span>{{ date(entry.created_at) }}</span>
+          <span>{{ entry.actor?.email ?? 'Sistem' }}</span>
+          <span class="notable">{{ actions.get(entry.action) ?? entry.action }}</span>
+          @if (entry.target_id; as target) {
+            @let subscription = entry.action === 'subscription';
+            @if (can(subscription ? 'subscriptions.read' : 'users.read')) {
+              <a [routerLink]="['/admin', subscription ? 'subscriptions' : 'users', target]" [title]="target">{{ subscription ? 'Otvori pretplatu' : 'Otvori nalog' }}</a>
+            } @else { <span class="id" [title]="target">{{ target }}</span> }
           }
           @if (entry.before && entry.after) {
-            <details>
+            <details class="changes wide">
               <summary>Promene pristupa</summary>
-              <p>Pre izmene · {{ describe(entry.before) }}</p>
-              <p>Posle izmene · {{ describe(entry.after) }}</p>
+              <p>Pre: {{ describe(entry.before) }}</p>
+              <p>Posle: {{ describe(entry.after) }}</p>
             </details>
           }
-        </span>
-      </div>
-    } @empty { <p role="status">Nema zapisa za izabrane uslove.</p> }
-  </div>
-}
+        </div>
+      }
+    </div>
+  } @else { <p role="status">Nema zapisa za izabrane uslove.</p> }
+} @else { <noro-load-status [state]="page.result" /> }
 <noro-page-controls [page]="page" />

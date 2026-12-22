@@ -104,7 +104,7 @@ describe('Administracija', () => {
     const input = root.querySelector('input')!;
     input.value = 'Ana';
     input.dispatchEvent(new Event('input'));
-    root.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+    root.querySelector('form')!.dispatchEvent(new Event('submit'));
     TestBed.tick();
     http.expectOne(req => req.params.get('q') === 'Ana' && !req.params.has('cursor')).flush(
       { type: '/problems/forbidden', title: 'Zabranjeno', status: 403 }, { status: 403, statusText: 'Forbidden' });

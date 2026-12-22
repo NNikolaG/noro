@@ -16,6 +16,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Ispravljeno
 
+- Administracija ima gušće spiskove sa nazivima kolona, a detalje u istom obliku kao Podešavanja. Filteri važe čim ih izabereš, bez dugmeta „Prikaži”. Dnevnik umesto dugih oznaka ima link do naloga ili pretplate.
+
 - Prijava, registracija i ekrani za lozinku i potvrdu emaila imaju isti izgled, sa izborom teme na svakom. „Pogrešan email ili lozinka” sada piše uz polje, a ne samo u obaveštenju na dnu. Zaboravljena lozinka preuzima adresu sa prijave i posle slanja prikazuje na koju je adresu link poslat.
 
 - Parcela na kojoj je već nađena promena ne dobija drugo, lažno upozorenje kad šuma sledećeg proleća kasnije olista. Optički snimci se posle promene porede ponovo tek posle oko 13 meseci, a mejl o promeni to i kaže. Radar nastavlja bez čekanja.

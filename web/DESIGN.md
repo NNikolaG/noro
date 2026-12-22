@@ -52,6 +52,12 @@ Uz svaki prikaz satelitskih rezultata stoji `noro-satellite-source`: „Sadrži 
 
 Kad paket nema radar, `noro-season-notice` kaže da od oktobra do aprila nema upozorenja o novim promenama. Stoji na ekranu Paket, ispod spiska upozorenja (i praznog) i u detaljima parcele koja se prati. Izostanak upozorenja nikad ne sme da izgleda kao da je parcela mirna, pa tekst postaje uslovan kad podaci o paketu nisu učitani.
 
+### Administracija
+
+Administracija ima isti raspored kao aplikacija: navigacija levo i jedan red zaglavlja sa naslovom i filterima. Izbor filtera važi odmah, a pretraga posle kratke pauze u kucanju ili na Enter, jer API svako čitanje liste upisuje u dnevnik. „Poništi” postoji samo kad je filter promenjen. Prethodni redovi ostaju dok novi ne stignu, a nestaju pri grešci ili kad korisnik izgubi dozvolu.
+
+Spisak ide od ivice do ivice i ima jedan red po zapisu. Naziv kolone stoji jednom, u zaglavlju. Čitač ekrana ga dobija uz svaku vrednost, a na uskom ekranu, gde zaglavlja nema, vidi se samo uz broj parcela i datum registracije. U spisku je datum bez vremena. Detalji koriste grupe `.noro-settings`, kao Podešavanja, a ID i šifre su na kraju, u odeljku „Za podršku”. Dnevnik umesto ID-ja nudi link do naloga ili pretplate.
+
 ### Ekrani bez prijave
 
 Prijava, registracija, zaboravljena i nova lozinka i potvrda emaila dele `noro-account-frame`. Znak, izbor teme i primeri upozorenja ostaju na mestu dok se menja samo obrazac. Obrazac je širok `--noro-account-width` i poravnat ulevo. Polazi od iste visine umesto iz sredine, pa se naslov ne pomera kad se ekran promeni ili stigne greška. Uz miš su kontrole visoke 2,25 rem. Ispod 58 rem primeri su ispod obrasca, i to samo na prijavi i registraciji.

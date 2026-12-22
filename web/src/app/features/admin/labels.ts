@@ -19,6 +19,12 @@ export function date(value: string | null) {
   return value ? timestamp.format(new Date(value)) : '—';
 }
 
+const calendarDay = new Intl.DateTimeFormat('sr-Latn', { dateStyle: 'medium' });
+/** U spisku je dovoljan dan; tačno vreme je u detaljima. */
+export function day(value: string) {
+  return calendarDay.format(new Date(value));
+}
+
 export const permissionLabels: Record<Schema['AdminPermission'], string> = {
   'overview.read': 'Statistika naloga i pretplata',
   'users.read': 'Nalozi, paketi i korišćenje',

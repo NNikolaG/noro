@@ -1,7 +1,9 @@
 import { injectAccess } from '../../core/auth/admin-access';
 import { Component, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Avatar } from '../../ui/avatar/avatar';
 import { HectaresPipe } from '../../ui/hectares';
+import { Icon } from '../../ui/icon';
 import type { Schema } from './admin-api';
 import { adminData, adminPage, routeId } from './admin-data';
 import { date } from './labels';
@@ -12,7 +14,7 @@ import { SubscriptionList } from './subscription-list';
 
 @Component({
   selector: 'noro-user-details',
-  imports: [RouterLink, HectaresPipe, LoadStatus, PageControls, SubscriptionList, UserAccess],
+  imports: [Avatar, Icon, RouterLink, HectaresPipe, LoadStatus, PageControls, SubscriptionList, UserAccess],
   templateUrl: './user-details.html',
   styleUrl: './content.scss',
 })

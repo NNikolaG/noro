@@ -1,18 +1,25 @@
-<h1>Korisnici</h1>
-<noro-list-filters section="users" (apply)="filters.set($event)" />
-<noro-load-status [state]="page.result" />
-@if (page.result.hasValue()) {
-  <div class="rows">
-    @for (row of page.result.value().data; track row.user.id) {
-      <a class="row with-owner" [routerLink]="['/admin/users', row.user.id]">
-        <span class="person"><noro-avatar aria-hidden="true" [name]="row.user.name" /><span>{{ row.user.name }}<small>{{ row.user.email }}</small></span></span>
-        <span>{{ roles[row.user.role] }}<small>@if (row.user.suspended) { <strong>Suspendovan</strong> }
-          @else if (row.user.permissions.length) { Dozvole · {{ row.user.permissions.length }} }
-          @else { {{ row.user.email_verified ? 'Email potvrđen' : 'Email nije potvrđen' }} }</small></span>
-        <span>{{ row.plan.plan.name }}<small>Praćene parcele · {{ row.plan.usage.parcels }}</small></span>
-        <span><small>Registracija</small>{{ date(row.user.created_at) }}</span>
-      </a>
-    } @empty { <p role="status">Nema korisnika za izabrane uslove.</p> }
-  </div>
-}
+<div class="bar">
+  <h1>Korisnici</h1>
+  <noro-list-filters section="users" (apply)="filters.set($event)" />
+</div>
+@if (page.rows(); as rows) {
+  @if (rows.length) {
+    <div class="rows users">
+      <div class="head" aria-hidden="true">
+        <span>Korisnik</span><span>Uloga</span><span>Stanje</span><span>Paket</span><span class="number">Parcele</span><span>Registracija</span>
+      </div>
+      @for (row of rows; track row.user.id) {
+        <a class="row" [routerLink]="['/admin/users', row.user.id]">
+          <span class="wide"><span class="name">{{ row.user.name }}</span> {{ row.user.email }}</span>
+          <span [class.notable]="row.user.role !== 'user'"><span class="label">Uloga </span>{{ roles[row.user.role] }}@if (row.user.permissions.length) { · dozvole {{ row.user.permissions.length }} }</span>
+          <span><span class="label">Stanje </span>@if (row.user.suspended) { <strong>Suspendovan</strong> }
+            @else { {{ row.user.email_verified ? 'Aktivan' : 'Email nije potvrđen' }} }</span>
+          <span><span class="label">Paket </span>{{ row.plan.plan.name }}</span>
+          <span class="number"><span class="label needed">Parcele </span>{{ row.plan.usage.parcels }}</span>
+          <span><span class="label needed">Registracija </span>{{ day(row.user.created_at) }}</span>
+        </a>
+      }
+    </div>
+  } @else { <p role="status">Nema korisnika za izabrane uslove.</p> }
+} @else { <noro-load-status [state]="page.result" /> }
 <noro-page-controls [page]="page" />

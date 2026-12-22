@@ -2,13 +2,14 @@ import { injectAccess } from '../../core/auth/admin-access';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Schema } from './admin-api';
+import { Icon } from '../../ui/icon';
 import { adminData, routeId } from './admin-data';
 import { date, sources, statuses } from './labels';
 import { LoadStatus } from './load-status';
 
 @Component({
   selector: 'noro-subscription-details',
-  imports: [RouterLink, LoadStatus],
+  imports: [Icon, RouterLink, LoadStatus],
   templateUrl: './subscription-details.html',
   styleUrl: './content.scss',
 })

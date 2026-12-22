@@ -1,16 +1,18 @@
 @if (rows().length) {
-  <div class="rows">
+  <div class="rows subscriptions" [class.own]="!showOwner()">
+    <div class="head" aria-hidden="true">
+      @if (showOwner()) { <span>Korisnik</span> }
+      <span>Paket</span><span>Izvor</span><span>Stanje</span><span>Period</span>
+    </div>
     @for (item of rows(); track item.id) {
-      <a class="row" [class.with-owner]="showOwner()" [routerLink]="['/admin/subscriptions', item.id]">
+      <a class="row" [routerLink]="['/admin/subscriptions', item.id]">
         @if (showOwner()) {
-          <span class="person"><noro-avatar aria-hidden="true" [name]="item.user.name" /><span>{{ item.user.name }}<small>{{ item.user.email }}</small></span></span>
+          <span class="wide"><span class="name">{{ item.user.name }}</span> {{ item.user.email }}</span>
         }
-        <span>{{ item.plan_name }}<small>{{ sources[item.source] ?? item.source }}</small></span>
-        <span class="state" [class.active]="item.status === 'active'">{{ statuses[item.status] ?? item.status }}</span>
-        <span>
-          <small>{{ item.renews ? 'Obnova' : 'Kraj perioda' }}</small>
-          {{ item.ends_at ? date(item.ends_at) : 'Bez roka' }}
-        </span>
+        <span class="notable"><span class="label">Paket </span>{{ item.plan_name }}</span>
+        <span><span class="label">Izvor </span>{{ sources[item.source] ?? item.source }}</span>
+        <span [class.active]="item.status === 'active'"><span class="label">Stanje </span>{{ statuses[item.status] ?? item.status }}</span>
+        <span>{{ item.ends_at ? (item.renews ? 'Obnova ' : 'Do ') + day(item.ends_at) : 'Bez roka' }}</span>
       </a>
     }
   </div>

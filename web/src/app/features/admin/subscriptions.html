@@ -1,7 +1,7 @@
-<h1>Pretplate</h1>
-<noro-list-filters section="subscriptions" (apply)="filters.set($event)" />
-<noro-load-status [state]="page.result" />
-@if (page.result.hasValue()) {
-  <noro-subscription-list [rows]="page.result.value().data" />
-}
+<div class="bar">
+  <h1>Pretplate</h1>
+  <noro-list-filters section="subscriptions" (apply)="filters.set($event)" />
+</div>
+@if (page.rows(); as rows) { <noro-subscription-list [rows]="rows" /> }
+@else { <noro-load-status [state]="page.result" /> }
 <noro-page-controls [page]="page" />
