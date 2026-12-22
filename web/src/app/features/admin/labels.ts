@@ -1,4 +1,4 @@
-import type { Schema } from './admin-data';
+import type { Schema } from './admin-api';
 
 type Subscription = Schema['AdminSubscription'];
 

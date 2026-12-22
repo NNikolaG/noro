@@ -1,14 +1,12 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, computed, DestroyRef, ElementRef, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField } from '@angular/forms/signals';
 import { finalize, type Observable } from 'rxjs';
 import { injectAccess, type Permission } from '../../../core/auth/admin-access';
 import { Auth } from '../../../core/auth/auth';
-import { apiBase, problemMessage, toApiError } from '../../../core/http/problem';
-import { quietly } from '../../../core/http/problem-interceptor';
+import { problemMessage, toApiError } from '../../../core/http/problem';
 import { Icon } from '../../../ui/icon';
-import type { Schema } from '../admin-data';
+import { AdminApi, type Schema } from '../admin-api';
 import { permissionLabels as labels, roles } from '../labels';
 
 type Access = Schema['AdminAccess'];
@@ -31,7 +29,7 @@ export class UserAccess {
   readonly updated = output<Schema['AdminUser']>();
   readonly refresh = output<void>();
   private readonly destroyRef = inject(DestroyRef);
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(AdminApi);
   private readonly auth = inject(Auth);
   private readonly can = injectAccess();
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('confirmation');
@@ -90,11 +88,9 @@ export class UserAccess {
     if (action === 'sessions' ? !this.revoke() : !this.manage()) return;
     if (action === 'edit' && !this.changed()) return;
     const user = this.user();
-    const path = apiBase + '/admin/users/' + encodeURIComponent(user.id);
-    const body: Schema['AdminAccessUpdate'] = { ...this.proposed(), expected: current(user) };
     const request: Observable<void | Schema['AdminUser']> = action === 'sessions'
-      ? this.http.delete<void>(path + '/sessions', { context: quietly() })
-      : this.http.put<Schema['AdminUser']>(path + '/access', body, { context: quietly() });
+      ? this.api.revokeSessions(user.id)
+      : this.api.updateAccess(user.id, { ...this.proposed(), expected: current(user) });
     this.pending.set(true);
     this.error.set('');
     request.pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.pending.set(false))).subscribe({

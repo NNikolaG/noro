@@ -1,15 +1,9 @@
-import { HttpClient } from '@angular/common/http';
 import { computed, inject, linkedSignal, type Signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import type { components } from '../../core/api/schema';
 import { injectAccess, type Permission } from '../../core/auth/admin-access';
-import type { Page } from '../../core/auth/auth-api';
-import { apiBase } from '../../core/http/problem';
-import { quietly } from '../../core/http/problem-interceptor';
-
-export type Schema = components['schemas'];
-type Filters = Record<string, string>;
+import type { Page } from '../../core/http/page';
+import { AdminApi, type Filters } from './admin-api';
 
 export function routeId() {
   const params = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
@@ -26,7 +20,7 @@ const readPermissions = {
 type Endpoint = keyof typeof readPermissions | `users/${string}` | `subscriptions/${string}`;
 
 export function adminData<T>(path: () => Endpoint, filters: () => Filters = () => ({})) {
-  const http = inject(HttpClient);
+  const api = inject(AdminApi);
   const can = injectAccess();
   return rxResource({
     params: () => {
@@ -34,10 +28,7 @@ export function adminData<T>(path: () => Endpoint, filters: () => Filters = () =
       const section = endpoint.split('/')[0] as keyof typeof readPermissions;
       return can(readPermissions[section]) ? { path: endpoint, filters: filters() } : undefined;
     },
-    stream: ({ params }) => http.get<T>(`${apiBase}/admin/${params.path}`, {
-      params: Object.fromEntries(Object.entries(params.filters).filter(([, value]) => value !== '')),
-      context: quietly(),
-    }),
+    stream: ({ params }) => api.read<T>(params.path, params.filters),
   });
 }
 

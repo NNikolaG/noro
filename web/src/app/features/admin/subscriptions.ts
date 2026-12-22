@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
-import { adminPage, type Schema } from './admin-data';
+import type { Schema } from './admin-api';
+import { adminPage } from './admin-data';
 import { ListFilters } from './list-filters';
 import { LoadStatus } from './load-status';
 import { PageControls } from './page-controls';

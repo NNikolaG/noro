@@ -1,7 +1,8 @@
 import { injectAccess } from '../../core/auth/admin-access';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { adminData, routeId, type Schema } from './admin-data';
+import type { Schema } from './admin-api';
+import { adminData, routeId } from './admin-data';
 import { date, sources, statuses } from './labels';
 import { LoadStatus } from './load-status';
 

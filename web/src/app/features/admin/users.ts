@@ -1,7 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { Avatar } from '../../ui/avatar/avatar';
 import { RouterLink } from '@angular/router';
-import { adminPage, type Schema } from './admin-data';
+import type { Schema } from './admin-api';
+import { adminPage } from './admin-data';
 import { date, roles } from './labels';
 import { ListFilters } from './list-filters';
 import { LoadStatus } from './load-status';

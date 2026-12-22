@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { Avatar } from '../../ui/avatar/avatar';
 import { RouterLink } from '@angular/router';
-import type { Schema } from './admin-data';
+import type { Schema } from './admin-api';
 import { date, sources, statuses } from './labels';
 
 @Component({

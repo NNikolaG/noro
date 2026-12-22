@@ -9,7 +9,7 @@ import { Auth, safeNext } from '../../core/auth/auth';
 import type { User } from '../../core/auth/auth-api';
 import { problemInterceptor } from '../../core/http/problem-interceptor';
 import { adminRoutes } from './admin.routes';
-import type { Schema } from './admin-data';
+import type { Schema } from './admin-api';
 
 @Component({ template: '' })
 class LandingPage {}

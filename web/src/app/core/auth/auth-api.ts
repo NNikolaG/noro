@@ -3,6 +3,7 @@ import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import type { components } from '../api/schema';
+import type { Page } from '../http/page';
 import { apiBase } from '../http/problem';
 import { notify, quietly } from '../http/problem-interceptor';
 
@@ -14,11 +15,6 @@ export type Session = Readonly<Schemas['Session']>;
 export type AccountExport = Readonly<Schemas['AccountExport']>;
 /** Veb nikad ne dobija `tokens`: tokeni su u HttpOnly kolačićima. */
 export type AuthSession = Readonly<Pick<Schemas['AuthSession'], 'user' | 'session'>>;
-
-export interface Page<T> {
-  readonly data: readonly T[];
-  readonly meta: Readonly<Schemas['PageMeta']>;
-}
 
 export interface PasswordChange {
   readonly current_password: string;
