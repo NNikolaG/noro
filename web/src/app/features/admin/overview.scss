@@ -14,6 +14,14 @@
   margin-inline: auto;
   padding: var(--noro-gap-panel);
 }
+/* Paneli u istom redu su jednako visoki: grafički deo uzima višak, a činjenice stoje uz dno. */
+.board > .panel:not(.wide) {
+  display: flex;
+  flex-direction: column;
+  > .plans { flex: 1; align-content: space-evenly; }
+  > .accuracy { flex: 1; align-content: center; }
+  > header + .facts { flex: 1; display: grid; > div { align-items: center; align-content: center; } }
+}
 .growth { grid-column: span 2; }
 .wide { grid-column: 1 / -1; }
 .wide > header { border-block-end: 1px solid var(--noro-hairline); }
