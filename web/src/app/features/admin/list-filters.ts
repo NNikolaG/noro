@@ -2,17 +2,35 @@ import { Component, computed, effect, input, output, signal, untracked } from '@
 import { form, FormField, maxLength } from '@angular/forms/signals';
 import { Icon } from '../../ui/icon';
 import { Select } from '../../ui/select/select';
-import { roles, sources, statuses } from './labels';
+import { sources } from './labels';
 
 function options(all: string, labels: Record<string, string>) {
   return [{ value: '', label: all }, ...Object.entries(labels).map(([value, label]) => ({ value, label }))];
 }
 
+type Values = typeof initial;
+
 const initial = { q: '', sort: 'newest', source: '', status: '', role: '', suspended: '' };
+const tabs: Record<'users' | 'subscriptions' | 'audit-log', readonly { label: string; values: Partial<Values> }[]> = {
+  users: [
+    { label: 'Svi', values: { role: '', suspended: '' } },
+    { label: 'Superadministratori', values: { role: 'superadmin', suspended: '' } },
+    { label: 'Suspendovani', values: { role: '', suspended: 'true' } },
+  ],
+  subscriptions: [
+    { label: 'Sve', values: { status: '' } },
+    { label: 'Aktivne', values: { status: 'active' } },
+    { label: 'Odložena naplata', values: { status: 'grace_period' } },
+    { label: 'Otkazane', values: { status: 'canceled' } },
+    { label: 'Istekle', values: { status: 'expired' } },
+    { label: 'Vraćen novac', values: { status: 'refunded' } },
+  ],
+  'audit-log': [],
+};
 /** Pauza u kucanju pre slanja: API svako čitanje liste upisuje u dnevnik. */
 const typingPause = 400;
 
-/** Izbor iz liste važi odmah, a tekst posle kratke pauze ili na Enter. */
+/** Kartica i izbor iz liste važe odmah, a tekst posle kratke pauze ili na Enter. */
 @Component({
   selector: 'noro-list-filters',
   imports: [Icon, Select, FormField],
@@ -26,20 +44,14 @@ export class ListFilters {
   private applied = JSON.stringify(initial);
   protected readonly fields = form(this.values, path => maxLength(path.q, 120));
   protected readonly sources = options('Svi izvori', sources);
-  protected readonly statuses = options('Sva stanja', statuses);
-  protected readonly roles = options('Sve uloge', roles);
-  protected readonly states = [
-    { value: '', label: 'Svi nalozi' },
-    { value: 'false', label: 'Aktivni' },
-    { value: 'true', label: 'Suspendovani' },
-  ];
+  protected readonly tabs = computed(() => tabs[this.section()]);
   protected readonly order = [
     { value: 'newest', label: 'Najnoviji prvo' },
     { value: 'oldest', label: 'Najstariji prvo' },
   ];
   protected readonly periods = [...this.order, { value: 'ends_at', label: 'Kraj perioda' }];
 
-  protected readonly changed = computed(() => JSON.stringify(this.values()) !== JSON.stringify(initial));
+  protected readonly narrowed = computed(() => !!(this.values().q || this.values().source));
 
   constructor() {
     let typed = '';
@@ -62,8 +74,17 @@ export class ListFilters {
     this.apply.emit(values);
   }
 
+  protected active(values: Partial<Values>) {
+    return Object.entries(values).every(([key, value]) => this.values()[key as keyof Values] === value);
+  }
+
+  protected show(values: Partial<Values>) {
+    this.values.update(current => ({ ...current, ...values }));
+  }
+
+  /** Kartica i redosled ostaju; briše se samo ono što je dodatno suzilo spisak. */
   protected clear() {
-    this.values.set(initial);
+    this.values.update(current => ({ ...current, q: '', source: '' }));
     this.search();
   }
 }

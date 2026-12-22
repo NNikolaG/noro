@@ -1,8 +1,8 @@
-<div class="bar">
+<header class="title">
   <h1>Pregled</h1>
   <button class="noro-button" type="button" data-icon-only data-variant="ghost" noroTooltip="Osveži"
     [disabled]="overview.isLoading()" (click)="refresh()"><noro-icon name="refresh" /></button>
-</div>
+</header>
 <noro-load-status [state]="overview" />
 @if (overview.hasValue()) {
   @let summary = overview.value();

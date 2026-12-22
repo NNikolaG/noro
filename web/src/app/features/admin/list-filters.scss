@@ -1,7 +1,42 @@
-.filters { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--noro-gap-inline); }
+form { display: grid; gap: var(--noro-gap-stack); margin-block: var(--noro-gap-panel) var(--noro-gap-stack); }
+.tabs {
+  display: flex;
+  gap: var(--noro-gap-panel);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: inset 0 -1px var(--noro-divider);
+  /* Na uskom ekranu kartice se pomeraju vodoravno umesto da se prelome. */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-block-size: var(--noro-control-height);
+  padding-block-end: var(--noro-gap-tight);
+  border-block-end: 2px solid transparent;
+  color: var(--noro-text-muted);
+  font: var(--noro-control);
+  white-space: nowrap;
+  cursor: pointer;
+  &:has(:checked) { color: var(--noro-text); border-color: var(--noro-text); }
+  &:has(:focus-visible) { outline: var(--noro-focus-width) solid var(--noro-focus); outline-offset: calc(-1 * var(--noro-focus-width)); border-radius: var(--noro-control-radius); }
+  @media (hover: hover) and (pointer: fine) { &:hover { color: var(--noro-text); } }
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--noro-gap-inline);
+  @media not (pointer: coarse) { --noro-control-height: 2.25rem; }
+}
+.order { display: flex; gap: var(--noro-gap-inline); margin-inline-start: auto; }
 .search {
   position: relative;
-  flex: 0 1 16rem;
+  flex: 0 1 20rem;
   noro-icon {
     position: absolute;
     inset-block: 0;
@@ -10,10 +45,11 @@
     color: var(--noro-metadata);
     pointer-events: none;
   }
-  input { inline-size: 100%; padding-inline-start: calc(2 * var(--noro-control-padding) + 1em); }
+  input { inline-size: 100%; padding-inline-start: calc(2 * var(--noro-control-padding) + 1em); border-color: var(--noro-button-border); }
 }
-[role='alert'] { color: var(--noro-error); font: var(--noro-caption); }
+[role='alert'] { margin: 0; color: var(--noro-error); font: var(--noro-caption); }
 @media (max-width: 52rem) {
-  .filters { justify-content: flex-start; }
   .search { flex: 1 0 100%; }
+  .order { margin-inline-start: 0; }
+  .tools > button { order: 1; }
 }

@@ -1,20 +1,28 @@
-<form class="filters" role="search" (submit)="$event.preventDefault(); search()">
-  @if (fields.q().invalid()) { <span role="alert" id="search-error">Najviše 120 znakova.</span> }
-  <div class="search">
-    <noro-icon name="search" />
-    <input type="search" class="noro-input" autocomplete="off" spellcheck="false" aria-describedby="search-error"
-      [attr.aria-label]="section() === 'audit-log' ? 'Pretraži administratore' : 'Pretraži korisnike'"
-      [placeholder]="section() === 'audit-log' ? 'Ime ili email administratora' : 'Ime ili email'" [formField]="fields.q">
+<form role="search" (submit)="$event.preventDefault(); search()">
+  @if (tabs().length) {
+    <fieldset class="tabs">
+      <legend class="visually-hidden">Prikaži</legend>
+      @for (tab of tabs(); track tab.label) {
+        <label><input class="visually-hidden" type="radio" name="view" [checked]="active(tab.values)" (change)="show(tab.values)">{{ tab.label }}</label>
+      }
+    </fieldset>
+  }
+  <div class="tools">
+    <div class="search">
+      <noro-icon name="search" />
+      <input type="search" class="noro-input" autocomplete="off" spellcheck="false" aria-describedby="search-error"
+        [attr.aria-label]="section() === 'audit-log' ? 'Pretraži administratore' : 'Pretraži korisnike'"
+        [placeholder]="section() === 'audit-log' ? 'Ime ili email administratora' : 'Ime ili email'" [formField]="fields.q">
+    </div>
+    @if (narrowed()) {
+      <button type="button" class="noro-button" data-variant="ghost" (click)="clear()">Poništi</button>
+    }
+    <div class="order">
+      @if (section() === 'subscriptions') {
+        <noro-select labelHidden label="Izvor" [options]="sources" [formField]="fields.source" />
+      }
+      <noro-select labelHidden label="Redosled" [options]="section() === 'subscriptions' ? periods : order" [formField]="fields.sort" />
+    </div>
   </div>
-  @if (section() === 'users') {
-    <noro-select labelHidden label="Uloga" [options]="roles" [formField]="fields.role" />
-    <noro-select labelHidden label="Pristup" [options]="states" [formField]="fields.suspended" />
-  } @else if (section() === 'subscriptions') {
-    <noro-select labelHidden label="Izvor" [options]="sources" [formField]="fields.source" />
-    <noro-select labelHidden label="Stanje" [options]="statuses" [formField]="fields.status" />
-  }
-  <noro-select labelHidden label="Redosled" [options]="section() === 'subscriptions' ? periods : order" [formField]="fields.sort" />
-  @if (changed()) {
-    <button type="button" class="noro-button" data-variant="ghost" (click)="clear()">Poništi</button>
-  }
+  @if (fields.q().invalid()) { <p role="alert" id="search-error">Najviše 120 znakova.</p> }
 </form>

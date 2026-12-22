@@ -1,12 +1,14 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Avatar } from '../../ui/avatar/avatar';
+import { Icon } from '../../ui/icon';
 import type { Schema } from './admin-api';
 import { day, sources, statuses, statusTones } from './labels';
 
 @Component({
   selector: 'noro-subscription-list',
-  imports: [Avatar, RouterLink],
+  imports: [Avatar, Icon, NgTemplateOutlet, RouterLink],
   templateUrl: './subscription-list.html',
   styleUrls: ['./content.scss', './list.scss'],
 })

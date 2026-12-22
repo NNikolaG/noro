@@ -1,9 +1,10 @@
-<div class="bar">
-  <h1>Korisnici</h1>
+<div class="page">
+  <header class="title">
+    <h1>Korisnici</h1>
+    <p>Nalozi, paketi i pristup administraciji.</p>
+  </header>
   <noro-list-filters section="users" (apply)="filters.set($event)" />
+  @if (page.rows(); as rows) { <noro-user-list [rows]="rows" /> }
+  @else { <noro-load-status [state]="page.result" /> }
+  <noro-page-controls [page]="page" />
 </div>
-@if (page.rows(); as rows) {
-  @if (rows.length) { <noro-user-list [rows]="rows" /> }
-  @else { <p role="status">Nema korisnika za izabrane uslove.</p> }
-} @else { <noro-load-status [state]="page.result" /> }
-<noro-page-controls [page]="page" />

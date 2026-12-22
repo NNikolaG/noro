@@ -1,3 +1,11 @@
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: var(--noro-gap-section) var(--noro-gap-panel) 0;
+}
 .board {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -96,6 +104,7 @@
   .growth { grid-column: 1 / -1; }
 }
 @media (max-width: 52rem) {
+  .title { padding: var(--noro-gap-panel) var(--noro-gap-stack) 0; }
   .board { grid-template-columns: minmax(0, 1fr); padding: var(--noro-gap-stack); }
 }
 @media (max-width: 34rem) {

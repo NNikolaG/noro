@@ -112,7 +112,7 @@ describe('Administracija', () => {
     TestBed.tick();
     http.expectOne('/api/v1/admin/subscriptions?cursor=abc').flush({ data: [item], meta: { next_cursor: null } });
     await harness.fixture.whenStable();
-    const input = root.querySelector('input')!;
+    const input = root.querySelector<HTMLInputElement>('input[type=search]')!;
     input.value = 'Ana';
     input.dispatchEvent(new Event('input'));
     root.querySelector('form')!.dispatchEvent(new Event('submit'));

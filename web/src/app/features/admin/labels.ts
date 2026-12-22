@@ -34,15 +34,19 @@ export function day(value: string) {
 }
 
 const relative = new Intl.RelativeTimeFormat('sr-Latn', { numeric: 'auto' });
-/** „pre 5 minuta”, „juče”; posle mesec dana datum govori više. Bez vremena ne znači nikad: stare sesije se brišu. */
+function past(value: number, unit: Intl.RelativeTimeFormatUnit) {
+  const text = relative.format(value, unit);
+  return text.charAt(0).toLocaleUpperCase('sr-Latn') + text.slice(1);
+}
+/** „Pre 5 minuta”, „Juče”; posle mesec dana datum govori više. Bez vremena ne znači nikad: stare sesije se brišu. */
 export function ago(value: string | null, now = Date.now()) {
   if (!value) return 'Nema podataka';
   const minutes = Math.max(0, (now - Date.parse(value)) / 60_000);
   if (minutes < 1) return 'Upravo sada';
-  if (minutes < 60) return relative.format(-Math.floor(minutes), 'minute');
-  if (minutes < 24 * 60) return relative.format(-Math.floor(minutes / 60), 'hour');
+  if (minutes < 60) return past(-Math.floor(minutes), 'minute');
+  if (minutes < 24 * 60) return past(-Math.floor(minutes / 60), 'hour');
   const days = Math.floor(minutes / 60 / 24);
-  return days <= 30 ? relative.format(-days, 'day') : day(value);
+  return days <= 30 ? past(-days, 'day') : day(value);
 }
 
 const whole = new Intl.NumberFormat('sr-Latn', { maximumFractionDigits: 0 });

@@ -1,30 +1,28 @@
-<div class="rows users">
-  <div class="head" aria-hidden="true">
-    <span>Korisnik</span><span>Stanje</span><span>Paket</span><span>Parcele</span><span>Poslednja aktivnost</span><span>Registracija</span>
-  </div>
-  @for (row of rows(); track row.user.id) {
-    @let user = row.user;
-    @let limit = row.plan.limits.parcels;
-    @let used = row.plan.usage.parcels;
-    <a class="row" [routerLink]="['/admin/users', user.id]">
-      <span class="who wide">
-        <noro-avatar aria-hidden="true" [name]="user.name" />
-        <span>
-          <span class="name">{{ user.name }}
-            @if (user.role !== 'user') { <span class="noro-badge">{{ roles[user.role] }}</span> }
-            @else if (user.permissions.length) { <span class="noro-badge">Ima dozvole</span> }
-          </span>
-          <small>{{ user.email }}</small>
-        </span>
-      </span>
-      <span><span class="label">Stanje </span><span class="noro-badge" [attr.data-tone]="state(user).tone">{{ state(user).label }}</span></span>
-      <span class="notable"><span class="label">Paket </span>{{ row.plan.plan.name }}</span>
-      <span class="usage">
-        <span><span class="label needed">Parcele </span>{{ used }}@if (limit !== null) { od {{ limit }} }</span>
-        @if (limit !== null) { <progress class="noro-progress" aria-hidden="true" [max]="limit" [value]="used"></progress> }
-      </span>
-      <span [title]="date(row.last_active_at)"><span class="label needed">Aktivnost </span>{{ ago(row.last_active_at) }}</span>
-      <span><span class="label needed">Registracija </span>{{ day(user.created_at) }}</span>
-    </a>
+<div class="tray users">
+  @if (rows().length) {
+    <div class="head" aria-hidden="true"><span>Korisnik</span><span>Paket</span><span>Poslednja aktivnost</span></div>
   }
+  <div class="inner">
+    @for (row of rows(); track row.user.id) {
+      @let user = row.user;
+      <a class="row" [routerLink]="['/admin/users', user.id]">
+        <span class="who">
+          <noro-avatar aria-hidden="true" [name]="user.name" />
+          <span class="pair">
+            <span class="name"><span>{{ user.name }}</span>
+              @if (user.role !== 'user') { <span class="noro-badge">{{ roles[user.role] }}</span> }
+              @else if (user.permissions.length) { <span class="noro-badge">Ima dozvole</span> }
+              @if (user.suspended || !user.email_verified) {
+                <span class="noro-badge" [attr.data-tone]="state(user).tone">{{ state(user).label }}</span>
+              }
+            </span>
+            <small>{{ user.email }}</small>
+          </span>
+        </span>
+        <span class="pair"><span><span class="label">Paket </span>{{ row.plan.plan.name }}</span><small>{{ parcels(row) }}</small></span>
+        <span class="quiet" [title]="date(row.last_active_at)"><span class="label">Poslednja aktivnost </span>{{ ago(row.last_active_at) }}</span>
+        <noro-icon name="next" />
+      </a>
+    } @empty { <p role="status">Nema korisnika za izabrane uslove.</p> }
+  </div>
 </div>
