@@ -13,6 +13,7 @@ import { panelDefault, panelMaximum, panelMinimum, panelWidth } from './panel-wi
 import { Icon } from '../../ui/icon';
 import { SeasonNotice } from '../../core/billing/season-notice';
 import { SatelliteSource } from '../../ui/satellite-source';
+import { changeShare, isStale } from '../../core/parcels/alert-change';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import type { EarlierChange, Parcel, ParcelAlert } from '../../core/parcels/parcel';
 import { ParcelsApi } from '../../core/parcels/parcels-api';
@@ -28,14 +29,6 @@ import { checkState, checkTitles, unfinished } from './check-state';
 import { ParcelCheckCard } from './parcel-check';
 import { ParcelTimeline } from './parcel-timeline';
 import { DayPipe } from '../../ui/day';
-import { Notices } from '../../core/notices';
-import { ApiError, problemMessage } from '../../core/http/problem';
-
-const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSignificantDigits: 2 });
-
-function staleZone(alert: ParcelAlert) {
-  return Date.parse(alert.createdAt) < Date.parse(alert.parcel.geometryUpdatedAt);
-}
 
 /** Koliko često se pita za nezavršen pregled dok je ekran otvoren. */
 const checkInterval = 60_000;
@@ -76,7 +69,6 @@ export class Parcels {
   protected readonly workspace = inject(Workspace);
   protected readonly showList = this.workspace.showList;
   protected readonly showDetails = this.workspace.showDetails;
-  private readonly notices = inject(Notices);
   protected readonly saving = signal(false);
   protected readonly switching = signal(false);
   /** Nepotvrđena moguća promena se ne vidi na mapi; ostaje u istoriji upozorenja parcele. */
@@ -104,7 +96,7 @@ export class Parcels {
   protected readonly mapParcels = computed(() => {
     const zones = new Map<string, NonNullable<ParcelAlert['zone']> | undefined>();
     for (const alert of this.confirmedAlerts()) {
-      if (!zones.has(alert.parcel.id)) zones.set(alert.parcel.id, staleZone(alert) ? undefined : alert.zone ?? undefined);
+      if (!zones.has(alert.parcel.id)) zones.set(alert.parcel.id, isStale(alert) ? undefined : alert.zone ?? undefined);
     }
     return this.parcels().map(parcel => ({ ...parcel, change: zones.get(parcel.id) }));
   });
@@ -120,15 +112,15 @@ export class Parcels {
   /** Granica je menjana posle otkrivanja promene, pa se zona odnosi na prethodnu granicu. */
   protected readonly stale = computed(() => {
     const alert = this.alert();
-    return !!alert && staleZone(alert);
+    return !!alert && isStale(alert);
   });
   /** Opis zone na mapi, za isto upozorenje čija se zona crta. */
   protected readonly changeSummary = computed(() => {
     const alert = this.confirmedAlerts().find(a => a.parcel.id === this.selected()?.id);
-    if (!alert || staleZone(alert)) return undefined;
+    if (!alert || isStale(alert)) return undefined;
     if (alert.area === null) return 'Mesto promene nije izmereno';
-    const share = alert.parcel.area > 0 ? ' · ' + percent.format(alert.area / alert.parcel.area) : '';
-    return formatHectares(alert.area) + share;
+    const share = changeShare(alert);
+    return formatHectares(alert.area) + (share ? ' · ' + share : '');
   });
   /** Pregled izabrane parcele. Ponovo se čita kad se promeni granica ili pauza, i dok ne bude završen. */
   protected readonly check = rxResource({
@@ -241,26 +233,17 @@ export class Parcels {
         this.saving.set(false);
         if (this.draft() === draft) this.draft.set(null);
       },
-      // Ostale greške prikazuje problemInterceptor; nacrt ostaje otvoren za ispravku.
-      error: (error: unknown) => {
-        this.saving.set(false);
-        if (error instanceof ApiError && error.is('validation-failed')) {
-          this.notices.error(error.problem.errors?.['geometry']?.[0] ?? problemMessage(error.problem));
-        }
-      },
+      // Razlog prikazuje problemInterceptor; nacrt ostaje otvoren za ispravku.
+      error: () => this.saving.set(false),
     });
   }
 
-  /** Nastavak koji ne staje u paket API odbija, a poruku sa razlogom prikazuje problemInterceptor. */
+  /** Ishod prikazuje problemInterceptor, i kad API odbije nastavak koji ne staje u paket. */
   protected setMonitoring(parcel: Parcel) {
     if (this.switching()) return;
     this.switching.set(true);
-    const resume = parcel.pausedBy !== null;
-    this.store.setMonitoring(parcel.id, resume).subscribe({
-      next: () => {
-        this.switching.set(false);
-        this.notices.success(resume ? 'Praćenje je nastavljeno.' : 'Praćenje je pauzirano.');
-      },
+    this.store.setMonitoring(parcel.id, parcel.pausedBy !== null).subscribe({
+      next: () => this.switching.set(false),
       error: () => this.switching.set(false),
     });
   }

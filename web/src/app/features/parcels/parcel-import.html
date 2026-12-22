@@ -45,19 +45,7 @@
         <span class="noro-caption area">{{ boundaries()[0].area | hectares }}</span>
       </div>
       <form [formRoot]="form" aria-labelledby="import-title">
-        <div class="noro-field">
-          <label for="import-name">Ime parcele</label>
-          <input id="import-name" class="noro-input" autocomplete="off" [formField]="row.name" #name="noroField">
-          <span class="noro-field-error" [id]="name.errorId">{{ name.message() }}</span>
-        </div>
-        <fieldset class="noro-radio-group">
-          <legend>Šta je na njoj?</legend>
-          <div class="noro-segments">
-            @for (type of landTypes; track type.value) {
-              <label><input type="radio" [value]="type.value" [formField]="row.landType"> {{ type.label }}</label>
-            }
-          </div>
-        </fieldset>
+        <noro-parcel-fields [name]="row.name" [landType]="row.landType" />
         @if (followed().has(0)) { <p class="noro-caption" role="status">Ovu granicu već pratiš.</p> }
         @if (failures().get(0); as message) { <p class="noro-field-error" role="alert">{{ message }}</p> }
         <p class="noro-caption">Granica je iz datoteke {{ file()?.name }}.</p>

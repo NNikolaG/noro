@@ -9,6 +9,8 @@ export const landTypes: Readonly<Record<LandType, string>> = {
   forest: 'Šuma', orchard: 'Voćnjak', field: 'Njiva', meadow: 'Livada', plot: 'Plac',
 };
 
+export const landTypeOptions = (Object.keys(landTypes) as LandType[]).map(value => ({ value, label: landTypes[value] }));
+
 /** `plan`: parcela ne staje u paket i nastavlja se sama kad paket opet dozvoli; `user`: samo korisnik je nastavlja. */
 export type PausedBy = NonNullable<components['schemas']['Parcel']['monitoring_paused_by']>;
 

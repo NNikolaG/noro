@@ -8,7 +8,6 @@ h3, strong { font: var(--noro-control); }
 p:not(.noro-caption, .noro-field-error) { color: var(--noro-text-muted); }
 p strong { color: var(--noro-text); }
 .noro-separator { inline-size: 100%; margin: 0; }
-a.noro-button { text-decoration: none; }
 .aside { align-self: flex-start; margin-inline-start: calc(-1 * var(--noro-control-padding)); }
 .grow { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .area { color: var(--noro-metadata); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -99,5 +98,3 @@ header { display: grid; gap: var(--noro-gap-tight); }
 @media (max-height: 30rem) {
   .actions { position: static; }
 }
-// Pet vrsta ne staje u jednake delove na uskom panelu.
-.noro-segments label { flex: auto; }

@@ -18,7 +18,6 @@ h2:focus { outline: none; }
 .wide { inline-size: 100%; justify-content: center; }
 .aside { align-self: flex-start; margin-inline-start: calc(-1 * var(--noro-control-padding)); }
 .noro-separator { inline-size: 100%; }
-a.noro-button { text-decoration: none; }
 .limit {
   display: grid;
   justify-items: start;
@@ -27,5 +26,3 @@ a.noro-button { text-decoration: none; }
   border-radius: var(--noro-panel-radius);
   background: var(--noro-canvas);
 }
-// Pet vrsta ne staje u jednake delove na uskom panelu.
-.noro-segments label { flex: auto; }

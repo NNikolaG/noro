@@ -11,6 +11,7 @@
 }
 
 .noro-button {
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -379,6 +380,9 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
       @media (forced-colors: active) { display: none; }
     }
   }
+
+  /* Opcije nejednake dužine dele prostor po sadržaju, npr. pet vrsta zemljišta na uskom panelu. */
+  &[data-fit='content'] label { flex: auto; }
 
   label {
     position: relative;

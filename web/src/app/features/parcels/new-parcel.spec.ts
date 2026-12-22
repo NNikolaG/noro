@@ -94,7 +94,7 @@ describe('NewParcel', () => {
 
     map.vertex.emit(0);
     await harness.fixture.whenStable();
-    const name = root.querySelector<HTMLInputElement>('#new-parcel-name')!;
+    const name = root.querySelector<HTMLInputElement>('#parcel-name')!;
     expect(name.value).toBe('Šuma');
     name.value = ' Bukvik ';
     name.dispatchEvent(new Event('input'));

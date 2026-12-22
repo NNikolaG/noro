@@ -1,13 +1,15 @@
-import { Component, computed, ElementRef, inject, input, output, signal, viewChildren } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 
 import { Auth } from '../../core/auth/auth';
 import { EmailReminder } from '../../core/auth/email-reminder';
 import { PlanStore } from '../../core/billing/plan-store';
-import type { AlertFeedback, EarlierChange, Parcel, ParcelCheck } from '../../core/parcels/parcel';
+import { AlertAnswer, type AnswerOption } from '../../core/parcels/alert-answer';
+import type { EarlierChange, Parcel, ParcelCheck } from '../../core/parcels/parcel';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import { formatDay } from '../../ui/day';
 import { HectaresPipe } from '../../ui/hectares';
 import { Icon, type IconName } from '../../ui/icon';
+import { formatDays, plural } from '../../ui/plural';
 import { SatelliteSource } from '../../ui/satellite-source';
 import { type CheckState, checkTitles } from './check-state';
 
@@ -16,35 +18,21 @@ const checkIcons: Readonly<Record<CheckState, IconName>> = {
   earlier: 'warning', clear: 'checkedCircle', reviewed: 'checkedCircle',
 };
 
-function imagesWord(count: number) {
-  const last = count % 10;
-  const teen = count % 100 >= 11 && count % 100 <= 14;
-  return last === 1 && !teen ? 'upotrebljiv snimak' : last >= 2 && last <= 4 && !teen ? 'upotrebljiva snimka' : 'upotrebljivih snimaka';
-}
-
 /** Prvi pregled parcele: šta je pregledano, šta je nađeno i kad se javljamo. */
 @Component({
   selector: 'noro-parcel-check',
-  imports: [EmailReminder, HectaresPipe, Icon, SatelliteSource],
+  imports: [AlertAnswer, EmailReminder, HectaresPipe, Icon, SatelliteSource],
   template: `
     <h2 id="check-title"><noro-icon [name]="icons[state()]" [attr.data-state]="state()" /><span>{{ titles[state()] }}</span></h2>
     @if (state() === 'earlier') {
       @for (change of check().earlier; track change.id) {
-        <fieldset class="noro-radio-group" [disabled]="saving() === change.id">
+        <fieldset [noroAlertAnswer]="change.id" [feedback]="change.feedback" [options]="answers"
+          (answered)="answered.emit({ ...change, feedback: $event.feedback })">
           <legend>
             {{ period(change) }} {{ change.kind === 'vegetation_loss' ? 'na parceli je nestao deo rastinja.' : 'parcela se promenila.' }}
             @if (change.area !== null) { {{ change.location }}, oko {{ change.area | hectares }}. }
             Da li znaš za to?
           </legend>
-          <div class="noro-segments">
-            @for (option of answers; track option.value) {
-              <label>
-                <input #option type="radio" [name]="'earlier-' + change.id" [value]="option.value"
-                  [checked]="chosen(change) === option.value" (change)="answer(change, option.value)">
-                {{ option.label }}
-              </label>
-            }
-          </div>
         </fieldset>
       }
       @if (parcel().landType !== 'forest') {
@@ -92,7 +80,6 @@ function imagesWord(count: number) {
     p, dl, dd { margin: 0; }
     dt { color: var(--noro-metadata); }
     dd + dt { margin-block-start: var(--noro-gap-inline); }
-    .noro-segments label { flex: auto; }
   `,
   host: { role: 'group', 'aria-labelledby': 'check-title' },
 })
@@ -107,7 +94,7 @@ export class ParcelCheckCard {
   readonly answered = output<EarlierChange>();
   protected readonly titles = checkTitles;
   protected readonly icons = checkIcons;
-  protected readonly answers: readonly { value: AlertFeedback; label: string }[] = [
+  protected readonly answers: readonly AnswerOption[] = [
     { value: 'own_activity', label: 'Moja seča' },
     { value: 'confirmed', label: 'Nisam znao' },
     { value: 'false_alarm', label: 'Nije tačno' },
@@ -116,7 +103,7 @@ export class ParcelCheckCard {
     const { images, lastImage, comparedFrom } = this.check();
     // Datum sa godinom već ima tačku na kraju.
     const until = (day: string) => formatDay(day, 'until').replace(/\.$/, '') + '.';
-    return `Pregledali smo ${images} ${imagesWord(images)}` + (lastImage ? `, poslednji od ${until(lastImage)}` : '.')
+    return `Pregledali smo ${images} ${plural(images, 'upotrebljiv snimak', 'upotrebljiva snimka', 'upotrebljivih snimaka')}` + (lastImage ? `, poslednji od ${until(lastImage)}` : '.')
       + (comparedFrom ? ` Poređenje važi za period od ${until(comparedFrom)}` : '');
   });
   protected readonly email = computed(() => this.user()?.email);
@@ -127,38 +114,6 @@ export class ParcelCheckCard {
     const { firstImage, lastImage } = this.check();
     return [firstImage, lastImage].filter(day => day !== null);
   });
-  /** Izbor se vidi odmah; ako čuvanje ne uspe, vraća se sačuvani odgovor. */
-  private readonly choice = signal<{ id: string; feedback: AlertFeedback } | null>(null);
-  protected readonly saving = signal<string | null>(null);
-
-  private readonly options = viewChildren<ElementRef<HTMLInputElement>>('option');
-
-  protected chosen(change: EarlierChange) {
-    const choice = this.choice();
-    return choice?.id === change.id ? choice.feedback : change.feedback;
-  }
-
-  protected answer(change: EarlierChange, feedback: AlertFeedback) {
-    this.choice.set({ id: change.id, feedback });
-    this.saving.set(change.id);
-    this.store.answer(change.id, feedback).subscribe({
-      next: saved => {
-        this.saving.set(null);
-        this.choice.set(null);
-        this.answered.emit({ ...change, feedback: saved.feedback });
-      },
-      // Grešku prikazuje problemInterceptor.
-      error: () => {
-        this.saving.set(null);
-        this.choice.set(null);
-        // Vraćanje na istu vrednost ne menja vezivanje, pa se dugmad vraćaju ručno.
-        for (const { nativeElement } of this.options()) {
-          if (nativeElement.name === `earlier-${change.id}`) nativeElement.checked = nativeElement.value === change.feedback;
-        }
-      },
-    });
-  }
-
   /** „Između 3. i 13. avgusta 2025.”; bez čistog snimka pre promene zna se samo do kada se desila. */
   protected period({ from, to }: EarlierChange) {
     if (from === to) return `Do ${formatDay(to, 'until')}`;
@@ -167,6 +122,6 @@ export class ParcelCheckCard {
   }
 
   protected interval(days: number) {
-    return days === 7 ? 'jednom nedeljno' : days === 1 ? 'svakog dana' : `na ${days} ${days % 10 === 1 && days % 100 !== 11 ? 'dan' : 'dana'}`;
+    return days === 7 ? 'jednom nedeljno' : days === 1 ? 'svakog dana' : `na ${formatDays(days)}`;
   }
 }

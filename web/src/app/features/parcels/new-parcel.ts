@@ -1,26 +1,26 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
-import { form, FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
+import { form, FormRoot } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { Auth } from '../../core/auth/auth';
 import { overflow } from '../../core/billing/plan-api';
 import { PlanStore } from '../../core/billing/plan-store';
-import { ApiError } from '../../core/http/problem';
+import { ApiError, fieldMessage } from '../../core/http/problem';
 import { Notices } from '../../core/notices';
 import { type LandType, landTypes } from '../../core/parcels/parcel';
 import { clearDraft, readDraft, saveDraft } from '../../core/parcels/parcel-draft';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import { PageToolbarContent } from '../../core/shell/page-toolbar';
 import { Workspace } from '../../core/shell/workspace';
-import { FieldFeedback } from '../../ui/field-feedback';
 import { HectaresPipe } from '../../ui/hectares';
 import { Icon } from '../../ui/icon';
 import type { MapParcel, Point } from '../../ui/parcel-map/map-data';
 import { type MapView, ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { BoundaryDraft } from './boundary';
 import { EmailUnlock } from './email-unlock';
+import { ParcelFields, parcelNameRules } from './parcel-fields';
 import { PlaceFinder } from './place-finder';
 
 type Step = 'place' | 'draw' | 'details';
@@ -31,7 +31,6 @@ const drawZoom = 14.5;
 /** Ispod 0,5 ha API parcelu označava kao malu (`monitoring_limited`); usku prepoznaje tek posle čuvanja. */
 const smallArea = 0.5;
 
-const landTypeOptions = Object.entries(landTypes).map(([value, label]) => ({ value, label }));
 const defaultNames: readonly string[] = Object.values(landTypes);
 
 /**
@@ -41,8 +40,8 @@ const defaultNames: readonly string[] = Object.values(landTypes);
 @Component({
   selector: 'noro-new-parcel',
   imports: [
-    EmailUnlock, FieldFeedback, FormField, FormRoot, HectaresPipe, Icon, NgTemplateOutlet, PageToolbarContent, ParcelMap,
-    PlaceFinder, RouterLink,
+    EmailUnlock, FormRoot, HectaresPipe, Icon, NgTemplateOutlet, PageToolbarContent, ParcelFields,
+    ParcelMap,    PlaceFinder, RouterLink,
   ],
   templateUrl: './new-parcel.html',
   styleUrl: './new-parcel.scss',
@@ -56,7 +55,6 @@ export class NewParcel {
   private readonly map = viewChild.required(ParcelMap);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   protected readonly back = inject(Workspace).map;
-  protected readonly landTypes = landTypeOptions;
   protected readonly user = this.auth.user;
 
   private readonly saved = readDraft(this.user()?.id);
@@ -74,8 +72,7 @@ export class NewParcel {
   });
   protected readonly failure = signal('');
   protected readonly form = form(this.model, path => {
-    required(path.name, { message: 'Unesi ime parcele.' });
-    maxLength(path.name, 100, { message: 'Ime može imati najviše 100 znakova.' });
+    parcelNameRules(path.name);
   }, { submission: { action: () => this.save() } });
   protected readonly forest = computed(() => this.model().landType === 'forest');
 
@@ -185,8 +182,7 @@ export class NewParcel {
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       if (error.is('validation-failed')) {
-        const messages = error.problem.errors ?? {};
-        this.failure.set(messages['geometry']?.[0] ?? messages['name']?.[0] ?? error.problem.detail ?? 'Parcela nije sačuvana.');
+        this.failure.set(fieldMessage(error.problem, 'geometry', 'name') ?? error.problem.detail ?? 'Parcela nije sačuvana.');
       } else if (error.is('plan-limit-exceeded')) {
         // Paket se promenio u međuvremenu; sveže stanje pokazuje šta ne staje.
         this.plan.reload();

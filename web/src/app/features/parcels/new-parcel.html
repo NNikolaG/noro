@@ -58,19 +58,7 @@
         @if (area(); as value) { <span class="area">oko {{ value | hectares }}</span> }
       </div>
       <form [formRoot]="form">
-        <div class="noro-field">
-          <label for="new-parcel-name">Ime parcele</label>
-          <input id="new-parcel-name" class="noro-input" autocomplete="off" [formField]="form.name" #name="noroField">
-          <span class="noro-field-error" [id]="name.errorId">{{ name.message() }}</span>
-        </div>
-        <fieldset class="noro-radio-group">
-          <legend>Šta je na njoj?</legend>
-          <div class="noro-segments">
-            @for (type of landTypes; track type.value) {
-              <label><input type="radio" [value]="type.value" [formField]="form.landType"> {{ type.label }}</label>
-            }
-          </div>
-        </fieldset>
+        <noro-parcel-fields [name]="form.name" [landType]="form.landType" />
         @if (!forest()) {
           <div class="warning" role="status">
             <noro-icon name="warning" />

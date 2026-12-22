@@ -168,7 +168,7 @@ describe('ParcelImport', () => {
     const { root, choose, rows, save } = await open();
     await choose(new File(['{}'], 'suma.kml'));
     expect(rows()).toEqual([]);
-    expect(root.querySelector<HTMLInputElement>('#import-name')!.value).toBe('Šuma');
+    expect(root.querySelector<HTMLInputElement>('#parcel-name')!.value).toBe('Šuma');
     await save();
     expect(create).toHaveBeenCalledExactlyOnceWith({ name: 'Šuma', landType: 'forest', geometry: preview.boundaries[0].geometry });
     expect(TestBed.inject(Router).url).toBe('/parcels?id=id-%C5%A0uma');

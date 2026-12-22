@@ -6,7 +6,7 @@ import { Auth, homeUrl, newParcelUrl } from '../../core/auth/auth';
 import { AuthApi } from '../../core/auth/auth-api';
 import { EmailVerification } from '../../core/auth/email-verification';
 import { type Plan, PlanApi } from '../../core/billing/plan-api';
-import { ApiError } from '../../core/http/problem';
+import { ApiError, fieldMessage } from '../../core/http/problem';
 import { Notices } from '../../core/notices';
 import { readDraft } from '../../core/parcels/parcel-draft';
 import { formatDay } from '../../ui/day';
@@ -74,7 +74,7 @@ export class VerifyEmail {
     } catch (error) {
       if (error instanceof ApiError && error.is('validation-failed')) {
         // Npr. „Ovu adresu je u međuvremenu zauzeo drugi nalog.”
-        const message = error.problem.errors?.['token']?.[0];
+        const message = fieldMessage(error.problem, 'token');
         if (message) this.reason.set(message);
         this.state.set('invalid');
       } else {

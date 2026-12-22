@@ -1,3 +1,5 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -5,6 +7,9 @@ import { type Observable, of, throwError } from 'rxjs';
 
 import { type Plan, PlanApi } from '../../core/billing/plan-api';
 import { PlanStore } from '../../core/billing/plan-store';
+import { apiInterceptor } from '../../core/http/api-interceptor';
+import { problemInterceptor } from '../../core/http/problem-interceptor';
+import { Notices } from '../../core/notices';
 import { ParcelsApi } from '../../core/parcels/parcels-api';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import type { AlertRecord, ParcelCheck } from '../../core/parcels/parcel';
@@ -26,7 +31,9 @@ describe('Parcels', () => {
       providers: [
         provideRouter([]), Workspace, ParcelsStore, PlanStore,
         { provide: PlanApi, useValue: { plan: () => response } satisfies Partial<PlanApi> },
-        { provide: ParcelsApi, useValue: { list: () => of(parcels), alerts: () => of(alerts), check, setFeedback } },
+        provideHttpClient(withInterceptors([problemInterceptor, apiInterceptor])), provideHttpClientTesting(),
+        // Čitanja su zadata, a ostali pozivi idu kroz pravi klijent i interceptore.
+        { provide: ParcelsApi, useFactory: () => Object.assign(new ParcelsApi(), { list: () => of(parcels), alerts: () => of(alerts), check, setFeedback }) },
       ],
     });
     const fixture = TestBed.createComponent(Parcels);
@@ -121,5 +128,44 @@ describe('Parcels', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('unutrašnji prsten');
     expect(fixture.nativeElement.textContent).not.toContain('Uredi granicu');
+  });
+
+  it('keeps an edited boundary open with the reason when the API refuses it, then saves the correction', async () => {
+    const [parcel] = sampleParcels;
+    const { fixture, map } = await open([parcel], []);
+    const root: HTMLElement = fixture.nativeElement;
+    const button = (label: string) => Array.from(root.querySelectorAll('button')).find(item => item.textContent?.trim() === label);
+    const backend = TestBed.inject(HttpTestingController);
+    const answer = (body: object, status: number) => backend
+      .expectOne({ method: 'PATCH', url: `/api/v1/parcels/${parcel.id}` }).flush(body, { status, statusText: String(status) });
+    const [[west, south], , [east, north]] = parcel.boundary.coordinates[0][0];
+
+    map.available.emit();
+    await fixture.whenStable();
+    button('Uredi granicu')!.click();
+    await fixture.whenStable();
+    expect(button('Potvrdi granicu')!.disabled).toBe(true);
+    button('Crtaj iznova')!.click();
+    for (const point of [[west, south], [east, south], [east, north]] as const) map.placed.emit([...point]);
+    await fixture.whenStable();
+    button('Potvrdi granicu')!.click();
+    answer({
+      type: '/problems/validation-failed', title: 'Podaci nisu ispravni', status: 422,
+      errors: { geometry: ['Parcela je veća od 1.000 ha.'] },
+    }, 422);
+    await fixture.whenStable();
+    expect(TestBed.inject(Notices).current()).toEqual({ message: 'Parcela je veća od 1.000 ha.', tone: 'error' });
+    expect(map.draft()).toHaveLength(3);
+
+    button('Potvrdi granicu')!.click();
+    answer({
+      id: parcel.id, name: parcel.name, land_type: parcel.landType, area_ha: 1.5, place: null, center: { type: 'Point', coordinates: [west, south] },
+      monitoring_status: 'active',
+      geometry: parcel.boundary, geometry_updated_at: '2026-12-22T10:00:00Z', monitoring_paused_by: null, monitoring_limited: false,
+    }, 200);
+    await fixture.whenStable();
+    expect(map.draft()).toBeNull();
+    expect(TestBed.inject(ParcelsStore).find(parcel.id)?.area).toBe(1.5);
+    backend.verify();
   });
 });

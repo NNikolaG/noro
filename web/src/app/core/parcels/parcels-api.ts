@@ -4,8 +4,9 @@ import { inject, Service } from '@angular/core';
 import { EMPTY, expand, map, type Observable, reduce } from 'rxjs';
 
 import type { components } from '../api/schema';
+import type { Page } from '../http/page';
 import { apiBase } from '../http/problem';
-import { quietly } from '../http/problem-interceptor';
+import { notify, quietly, withoutForm } from '../http/problem-interceptor';
 import type { Point } from '../../ui/parcel-map/map-data';
 import { landTypes } from './parcel';
 import type {
@@ -14,11 +15,6 @@ import type {
 import { sketchShape } from './sketch';
 
 type Schemas = components['schemas'];
-
-interface Page<T> {
-  readonly data: readonly T[];
-  readonly meta: Schemas['PageMeta'];
-}
 
 const positions: Record<Schemas['Alert']['position'], string> = {
   north: 'Severni deo', north_east: 'Severoistočni deo', east: 'Istočni deo', south_east: 'Jugoistočni deo',
@@ -157,14 +153,16 @@ export class ParcelsApi {
   /** Nova granica; API je ispravlja i vraća celu parcelu sa novom površinom. */
   updateBoundary(id: string, boundary: readonly Point[]): Observable<Parcel> {
     const geometry: Schemas['Polygon'] = { type: 'Polygon', coordinates: [boundary.map(([x, y]) => [x, y])] };
-    return this.http.patch<Schemas['Parcel']>(`${apiBase}/parcels/${encodeURIComponent(id)}`, { geometry })
+    return this.http.patch<Schemas['Parcel']>(`${apiBase}/parcels/${encodeURIComponent(id)}`, { geometry }, { context: withoutForm() })
       .pipe(map(toParcel));
   }
 
   /** Pauzira ili nastavlja praćenje; nastavak koji ne staje u paket API odbija (plan-limit-exceeded). */
   setMonitoring(id: string, active: boolean): Observable<Parcel> {
     const body: Schemas['UpdateParcelRequest'] = { monitoring_status: active ? 'active' : 'paused' };
-    return this.http.patch<Schemas['Parcel']>(`${apiBase}/parcels/${encodeURIComponent(id)}`, body).pipe(map(toParcel));
+    return this.http.patch<Schemas['Parcel']>(`${apiBase}/parcels/${encodeURIComponent(id)}`, body, {
+      context: notify(active ? 'Praćenje je nastavljeno.' : 'Praćenje je pauzirano.'),
+    }).pipe(map(toParcel));
   }
 
   /** Odgovor na upozorenje; može da se promeni, važi poslednji. */

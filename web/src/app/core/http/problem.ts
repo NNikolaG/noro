@@ -57,6 +57,12 @@ export function hasProblem(error: unknown, type: ProblemType): boolean {
   return error instanceof ApiError && error.is(type);
 }
 
+/** Prva poruka uz neko od polja, redom kojim su navedena; bez navedenih polja prva koju je API poslao. */
+export function fieldMessage(problem: Problem, ...fields: readonly string[]): string | undefined {
+  const errors = problem.errors ?? {};
+  return (fields.length ? fields.map(field => errors[field]) : Object.values(errors)).find(messages => messages?.length)?.[0];
+}
+
 /** Tekst poruke za korisnika: naslov, pa detalj ako postoji. */
 export function problemMessage(problem: Problem): string {
   return problem.detail ? `${problem.title}. ${problem.detail}` : problem.title;

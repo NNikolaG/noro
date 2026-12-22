@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { applyEach, disabled, form, FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
+import { applyEach, disabled, form, FormField, FormRoot } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
@@ -9,8 +9,8 @@ import { EmailReminder } from '../../core/auth/email-reminder';
 import { overflow, type Plan } from '../../core/billing/plan-api';
 import { PlanStore } from '../../core/billing/plan-store';
 import { Notices } from '../../core/notices';
-import { ApiError } from '../../core/http/problem';
-import { type ImportedBoundary, type LandType, landTypes } from '../../core/parcels/parcel';
+import { ApiError, fieldMessage } from '../../core/http/problem';
+import { type ImportedBoundary, type LandType, landTypeOptions, landTypes } from '../../core/parcels/parcel';
 import { ParcelsApi } from '../../core/parcels/parcels-api';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import { PageToolbarContent } from '../../core/shell/page-toolbar';
@@ -21,9 +21,11 @@ import { ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { FieldFeedback } from '../../ui/field-feedback';
 import { FilePicker } from '../../ui/file-picker/file-picker';
 import { formatHectares, HectaresPipe } from '../../ui/hectares';
+import { plural } from '../../ui/plural';
 import { Select } from '../../ui/select/select';
 import { boundaryFormats } from './boundary-formats';
 import { EmailUnlock } from './email-unlock';
+import { ParcelFields, parcelNameRules } from './parcel-fields';
 
 interface Row {
   selected: boolean;
@@ -35,21 +37,16 @@ interface Row {
 
 type Step = 'pick' | 'single' | 'many' | 'done';
 
-const landTypeOptions = Object.entries(landTypes).map(([value, label]) => ({ value: value as LandType, label }));
-
-const isOne = (count: number) => count % 10 === 1 && count % 100 !== 11;
-const isFew = (count: number) => count % 10 >= 2 && count % 10 <= 4 && !(count % 100 >= 12 && count % 100 <= 14);
-
 /** „Prati 1 parcelu”, „Prati 3 parcele”, „Prati 5 parcela”. */
 function followLabel(count: number) {
   if (!count) return 'Prati parcele';
-  return `Prati ${count} ${isOne(count) ? 'parcelu' : isFew(count) ? 'parcele' : 'parcela'}`;
+  return `Prati ${count} ${plural(count, 'parcelu', 'parcele', 'parcela')}`;
 }
 
 /** „U paket Besplatno staje još 1 parcela do 10 ha.”; prazno kad paket nema ograničenja. */
 export function planRoom({ name, parcelsLeft, areaLeft }: Plan): string {
   if (parcelsLeft === 0 || areaLeft === 0) return `Paket ${name} je popunjen.`;
-  const parcels = parcelsLeft === null ? '' : ` još ${parcelsLeft} ${isFew(parcelsLeft) ? 'parcele' : 'parcela'}`;
+  const parcels = parcelsLeft === null ? '' : ` još ${parcelsLeft} ${plural(parcelsLeft, 'parcela', 'parcele', 'parcela')}`;
   const area = areaLeft === null ? '' : `${parcels ? ' do' : ' još'} ${formatHectares(areaLeft)}`;
   return parcels || area ? `U paket ${name} staje${parcels}${area}.` : '';
 }
@@ -73,8 +70,8 @@ function sameBoundary(a: ImportedBoundary['geometry'], b: ImportedBoundary['geom
 @Component({
   selector: 'noro-parcel-import',
   imports: [
-    EmailReminder, EmailUnlock, FieldFeedback, FilePicker, FormField, FormRoot, HectaresPipe, Icon, NgTemplateOutlet, PageToolbarContent, ParcelMap,
-    RouterLink, Select,
+    EmailReminder, EmailUnlock, FieldFeedback, FilePicker, FormField, FormRoot, HectaresPipe, Icon, NgTemplateOutlet, PageToolbarContent,
+    ParcelFields, ParcelMap,    RouterLink, Select,
   ],
   templateUrl: './parcel-import.html',
   styleUrl: './parcel-import.scss',
@@ -113,7 +110,7 @@ export class ParcelImport {
     const error = this.preview.error();
     if (!(error instanceof ApiError)) return error ? 'Datoteka nije pročitana. Pokušaj ponovo.' : '';
     return error.is('validation-failed')
-      ? error.problem.errors?.['file']?.[0] ?? error.problem.detail ?? 'Datoteka nije pročitana.'
+      ? fieldMessage(error.problem, 'file') ?? error.problem.detail ?? 'Datoteka nije pročitana.'
       : 'Datoteka nije pročitana. Pokušaj ponovo.';
   });
 
@@ -166,8 +163,7 @@ export class ParcelImport {
   protected readonly form = form(this.model, path => {
     applyEach(path.rows, row => {
       disabled(row, { when: ({ valueOf }) => valueOf(row.locked) });
-      required(row.name, { message: 'Unesi ime parcele.', when: ({ valueOf }) => valueOf(row.selected) });
-      maxLength(row.name, 100, { message: 'Ime može imati najviše 100 znakova.' });
+      parcelNameRules(row.name, ({ valueOf }) => valueOf(row.selected));
     });
   }, {
     submission: { action: () => this.save() },
@@ -325,8 +321,7 @@ export class ParcelImport {
           throw error;
         }
         if (error.is('validation-failed')) {
-          const messages = error.problem.errors ?? {};
-          failures.set(index, messages['name']?.[0] ?? messages['geometry']?.[0] ?? error.problem.detail ?? 'Granica nije sačuvana.');
+          failures.set(index, fieldMessage(error.problem, 'name', 'geometry') ?? error.problem.detail ?? 'Granica nije sačuvana.');
           continue;
         }
         // Razlog je već prikazao problemInterceptor.

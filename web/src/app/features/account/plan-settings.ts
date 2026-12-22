@@ -5,6 +5,7 @@ import { PlanStore } from '../../core/billing/plan-store';
 import { SeasonNotice } from '../../core/billing/season-notice';
 import { Workspace } from '../../core/shell/workspace';
 import { HectaresPipe } from '../../ui/hectares';
+import { formatDays } from '../../ui/plural';
 import { Icon } from '../../ui/icon';
 import { PlanPurchase } from './plan-purchase';
 
@@ -38,7 +39,7 @@ import { PlanPurchase } from './plan-purchase';
         </div>
         <div>
           <dt>Provera novih snimaka</dt>
-          <dd>Na {{ item.intervalDays }} {{ item.intervalDays % 10 === 1 && item.intervalDays % 100 !== 11 ? 'dan' : 'dana' }}</dd>
+          <dd>Na {{ formatDays(item.intervalDays) }}</dd>
         </div>
       </dl>
       <noro-season-notice />
@@ -98,6 +99,7 @@ import { PlanPurchase } from './plan-purchase';
   `,
 })
 export class PlanSettings {
+  protected readonly formatDays = formatDays;
   protected readonly plan = inject(PlanStore);
   protected readonly workspace = inject(Workspace);
 }

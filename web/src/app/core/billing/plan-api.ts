@@ -3,6 +3,7 @@ import { inject, Service } from '@angular/core';
 import { map, type Observable } from 'rxjs';
 
 import { formatHectares } from '../../ui/hectares';
+import { formatDays } from '../../ui/plural';
 import type { components } from '../api/schema';
 import { quietly } from '../http/problem-interceptor';
 import { apiBase } from '../http/problem';
@@ -39,8 +40,7 @@ function trialText(offer: NonNullable<components['schemas']['PlanStatus']['trial
     ...parcels === null ? [] : [`broj parcela do ${parcels}`],
     ...area === null ? [] : [`parcele do ${formatHectares(area)} ukupno`],
   ];
-  const days = `${offer.days} ${offer.days % 10 === 1 && offer.days % 100 !== 11 ? 'dan' : 'dana'}`;
-  return `${days} paketa ${offer.plan.name}${limits.length ? `, za ${limits.join(' i ')}` : ''}`;
+  return `${formatDays(offer.days)} paketa ${offer.plan.name}${limits.length ? `, za ${limits.join(' i ')}` : ''}`;
 }
 
 const left = (limit: number | null, used: number) => limit === null ? null : Math.max(0, limit - used);

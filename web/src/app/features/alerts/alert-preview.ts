@@ -1,15 +1,14 @@
-import { Component, computed, ElementRef, inject, input, linkedSignal, signal, viewChildren } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
-import type { AlertFeedback, ParcelAlert } from '../../core/parcels/parcel';
-import { ParcelsStore } from '../../core/parcels/parcels-store';
+import { AlertAnswer, type AnswerOption } from '../../core/parcels/alert-answer';
+import { changeShare, isStale } from '../../core/parcels/alert-change';
+import type { ParcelAlert } from '../../core/parcels/parcel';
 import { HectaresPipe } from '../../ui/hectares';
 import { frame, outerRings } from '../../core/parcels/sketch';
 
-const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSignificantDigits: 2 });
-
 @Component({
   selector: 'noro-alert-preview',
-  imports: [HectaresPipe],
+  imports: [AlertAnswer, HectaresPipe],
   template: `
     @let parcel = item().parcel;
     @if (sketch(); as shape) {
@@ -33,17 +32,8 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
       } @else if (!item().zone) {
         <div class="share">Parcela se promenila, ali mesto promene još nije izmereno.</div>
       }
-      <fieldset class="noro-radio-group" [disabled]="saving()">
+      <fieldset [noroAlertAnswer]="item().id" [feedback]="item().feedback" [options]="answers()">
         <legend>{{ item().status === 'confirmed' ? 'Da li je upozorenje tačno?' : 'Da li se na parceli nešto promenilo?' }}</legend>
-        <div class="noro-segments">
-          @for (option of answers(); track option.value) {
-            <label>
-              <input #option type="radio" [name]="'feedback-' + item().id" [value]="option.value"
-                [checked]="choice() === option.value" (change)="answer(option.value)">
-              {{ option.label }}
-            </label>
-          }
-        </div>
       </fieldset>
     </div>
   `,
@@ -71,7 +61,6 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
       :host > div > div { grid-column: 2; }
       :host:not(:has(svg)) > div > div, fieldset { grid-column: 1 / -1; }
     }
-    .noro-segments label { flex: auto; }
     .change { stroke: var(--noro-warning); fill: var(--noro-warning); }
     .change.quiet { stroke: var(--noro-metadata); fill: none; stroke-dasharray: 3 2; }
     :host > div { flex: 1; min-inline-size: 0; }
@@ -80,10 +69,9 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
   `,
 })
 export class AlertPreview {
-  private readonly store = inject(ParcelsStore);
   readonly item = input.required<ParcelAlert>();
   /** Kod moguće promene korisnik ne ocenjuje upozorenje, nego kaže da li se nešto promenilo. */
-  protected readonly answers = computed<readonly { value: AlertFeedback; label: string }[]>(() => {
+  protected readonly answers = computed<readonly AnswerOption[]>(() => {
     const confirmed = this.item().status === 'confirmed';
     return [
       { value: 'confirmed', label: confirmed ? 'Tačno' : 'Da' },
@@ -91,32 +79,8 @@ export class AlertPreview {
       { value: 'own_activity', label: 'Moja seča' },
     ];
   });
-  /** Izbor se vidi odmah; ako čuvanje ne uspe, vraća se sačuvani odgovor (grešku prikazuje problemInterceptor). */
-  protected readonly choice = linkedSignal(() => this.item().feedback);
-  protected readonly saving = signal(false);
-  private readonly options = viewChildren<ElementRef<HTMLInputElement>>('option');
-
-  protected answer(feedback: AlertFeedback) {
-    const { id } = this.item();
-    this.choice.set(feedback);
-    this.saving.set(true);
-    this.store.answer(id, feedback).subscribe({
-      next: () => this.saving.set(false),
-      error: () => {
-        const saved = this.item().feedback;
-        this.saving.set(false);
-        this.choice.set(saved);
-        // Ako se izbor vrati na istu vrednost, vezivanje ne menja DOM, pa se dugme vraća ručno.
-        for (const { nativeElement } of this.options()) nativeElement.checked = nativeElement.value === saved;
-      },
-    });
-  }
-
-  protected readonly stale = computed(() => Date.parse(this.item().createdAt) < Date.parse(this.item().parcel.geometryUpdatedAt));
-  protected readonly share = computed(() => {
-    const { area, parcel } = this.item();
-    return area !== null && parcel.area > 0 ? percent.format(area / parcel.area) : null;
-  });
+  protected readonly stale = computed(() => isStale(this.item()));
+  protected readonly share = computed(() => changeShare(this.item()));
 
   protected readonly sketch = computed(() => {
     const { zone, parcel } = this.item();
