@@ -1,6 +1,6 @@
 # Satelitska podloga za crtanje parcele
 
-Stanje: 23. 12. 2026. Odluka vlasnika: lokalno se Esri slika koristi i za prikaz i za crtanje parcele, a pre javne objave crtanje se ponovo ispituje (vidi „Esri u lokalnoj aplikaciji”). Besplatna Copernicus podloga ostaje rezerva. Upiti RGZ-u i Esri-ju se za sada ne šalju. Za okolinu Užica i Požege podloga od javnog snimka radi u lokalnoj aplikaciji. Otvoreno: da li na isti način slažemo celu Srbiju ili pravimo Copernicus ključ za gotov mozaik. Ovo nije pravni savet.
+Stanje: 23. 12. 2026. Odluka vlasnika: Esri slika se koristi i za prikaz i za crtanje parcele, lokalno i u javnoj verziji (vidi „Esri podloga”). Besplatna Copernicus podloga ostaje rezerva. Upiti RGZ-u i Esri-ju se za sada ne šalju. Za okolinu Užica i Požege podloga od javnog snimka radi u lokalnoj aplikaciji. Otvoreno: da li na isti način slažemo celu Srbiju ili pravimo Copernicus ključ za gotov mozaik. Ovo nije pravni savet.
 
 Potrebna je slika na kojoj vlasnik prepozna i nacrta svoju parcelu. Odlučuje **dozvola**, ne cena: mi čuvamo nacrtanu granicu i naplaćujemo uslugu, a većina provajdera precrtavanje preko svoje slike komercijalno zabranjuje.
 
@@ -12,7 +12,7 @@ Potrebna je slika na kojoj vlasnik prepozna i nacrta svoju parcelu. Odlučuje **
 | Mapbox | Zabranjeno: „trace” samo nekomercijalno ili za OpenStreetMap (Product Terms 1.6) | 750.000 pločica mesečno besplatno | Ne |
 | MapTiler | Zabranjeno komercijalno (7.3, 5.5); besplatan paket je nekomercijalan | od 30 $ mesečno | Ne |
 | Stadia Maps | Zabranjeno: slika samo za prikaz (30.1) | satelit od 80 $ mesečno | Ne |
-| Esri World Imagery | Dozvoljeno korisnicima ArcGIS aplikacija; za našu aplikaciju nije jasno | 2 mil. pločica mesečno besplatno, pa 0,15 $ na 1.000 | Moguće, uz pisanu potvrdu |
+| Esri World Imagery | Dozvoljeno korisnicima ArcGIS aplikacija; za našu aplikaciju nije jasno | 2 mil. pločica mesečno besplatno, pa 0,15 $ na 1.000 | Da, odluka vlasnika 23. 12. 2026. bez pisane potvrde |
 | RGZ ortofoto (30 i 40 cm) | Zvanični uslovi nisu nađeni; raniji nalaz: sadržaj RGZ-a traži pisanu saglasnost | nepoznata | Najbolji detalji, uz pisanu saglasnost |
 | EOX Sentinel-2, 2018–2025. | Komercijalno uz kupljenu licencu; o crtanju nije provereno | delovi mozaika od 1.500 € | Moguće, ali isto dobijamo besplatno |
 | **Copernicus tromesečni mozaik** | Copernicus podaci smeju komercijalno i da se menjaju, uz navod izvora koji već imamo | podaci besplatni; naš prostor i saobraćaj | **Da, kao početna podloga** |
@@ -49,18 +49,19 @@ Isti snimak (`S2B_34TDP_20260729_0_L2A`, datoteka `TCI.tif`, 321 MB) prerađen j
 - Podešeno je samo za razvoj (`environment.development.ts`). Na računaru bez te datoteke mapa prelazi na skicu, a ulična se bira u „Slojevi”.
 - Pri uvećanju za crtanje (oko 50 m na lenjiru) slika je mutna. Dobra je za nalaženje mesta i veće parcele, a za male treba uporediti sa uličnom mapom ili uvesti datoteku.
 
-## Esri u lokalnoj aplikaciji
+## Esri podloga
 
 Od 23. 12. 2026. API daje prijavljenom korisniku adresu Esri World Imagery pločica (`GET /v1/map/imagery`). Ključ je u `api/.env` (`ESRI_API_KEY`); bez njega je odgovor null i veb koristi Copernicus podlogu.
 
 - **Detalj:** vide se pojedinačne krošnje, put i naslagani trupci. Na pet probanih mesta (Užice, Požega, Tara, Medveđa, Majdanpek) slika postoji do uvećanja 18, a na 19 je nema.
 - **Slika nije od danas.** Služi za nalaženje i crtanje parcele, ne za proveru promene.
-- **Crtanje ima poseban prekidač** (`ESRI_DRAWING_ALLOWED`), podrazumevano isključen, da ga objava ne uključi slučajno. Lokalno je uključen.
-- **Ugovor** (ArcGIS Location Platform, E204, 21. 11. 2025) dozvoljava razvoj prototipa i aplikacije koje zarađuju, a sliku daje samo za prikaz (3.1.d.3). Precrtavanje ne pominje, i to je razlog za ponovnu proveru. Pločice ne smeju da se provlače kroz naš server ni da se čuvaju (3.1.d.2 i d.6). Uslove je pregledala druga sesija; ovo nije pravni savet.
+- **Crtanje je dozvoljeno odlukom vlasnika** od 23. 12. 2026, i u javnoj verziji. Pisane potvrde Esri-ja nema: ugovor precrtavanje ne pominje, a sliku daje samo „for visualization purposes” (3.1.d.3). Vlasnik je taj rizik prihvatio. Ako Esri prigovori, crtanje se gasi sa `ESRI_DRAWING_ALLOWED=false`.
+- **Crtež se ne izvozi zajedno sa Esri slikom.** Izvoz podataka korisnika (`/me/export`) je bez slike i ostaje kakav jeste.
+- **Ugovor** (ArcGIS Location Platform, E204, 21. 11. 2025) dozvoljava razvoj prototipa i aplikacije koje zarađuju, uz obavezu da naši uslovi obavežu korisnike na Esri uslove (3.1.c.5). Pločice ne smeju da se provlače kroz naš server ni da se čuvaju (3.1.d.2 i d.6). Uslove je pregledala druga sesija; ovo nije pravni savet.
 - **Navod izvora je obavezan**, uključujući „Powered by Esri”. API ga šalje uz adresu.
 - **Ključ se vidi u pregledaču.** Pločice rade sa bilo koje adrese uz važeći ključ, pa ograničenje domena ne štiti od tuđe potrošnje. Zato ključ ima samo dozvolu za podloge i ističe 20. 12. 2027.
 
-Pre javne objave: potvrditi crtanje, uneti Esri uslove u naše uslove korišćenja (3.1.c.5) i ne prenositi granice nacrtane u probi.
+Pre javne objave ostaje da se Esri uslovi unesu u naše uslove korišćenja.
 
 ## Upit za slanje
 

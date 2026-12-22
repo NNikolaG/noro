@@ -8,8 +8,7 @@ import (
 	"app/tests"
 )
 
-// Ključ podloge vidi samo prijavljen korisnik, a crtanje preko nje ostaje zabranjeno dok se
-// izričito ne dozvoli.
+// Ključ podloge vidi samo prijavljen korisnik, a crtanje preko nje može da se ugasi.
 func TestMapImageryNeedsAKeyAndASignIn(t *testing.T) {
 	client := tests.New(t)
 	as := freeOwner(client, "podloga@example.com")

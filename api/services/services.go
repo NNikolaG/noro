@@ -35,8 +35,8 @@ type Monitoring struct {
 // Imagery je oštra satelitska podloga mape (docs/satelitska-podloga.md). Bez ključa je nema.
 type Imagery struct {
 	EsriKey string
-	// DrawingAllowed: da li granica sme da se crta preko nje. Isključeno dok se izričito ne uključi,
-	// jer za javnu uslugu dozvola za precrtavanje nije potvrđena.
+	// DrawingAllowed: da li granica sme da se crta preko nje. Prekidač služi da se crtanje brzo
+	// ugasi ako izvor prigovori.
 	DrawingAllowed bool
 }
 
@@ -61,7 +61,7 @@ func New(env *config.Env, app *laravel.App) Services {
 		},
 		Imagery: Imagery{
 			EsriKey:        env.String("ESRI_API_KEY", ""),
-			DrawingAllowed: env.Bool("ESRI_DRAWING_ALLOWED", false),
+			DrawingAllowed: env.Bool("ESRI_DRAWING_ALLOWED", true),
 		},
 		PaddleWebhookSecret: env.String("PADDLE_WEBHOOK_SECRET", ""),
 	}
