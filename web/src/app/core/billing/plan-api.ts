@@ -31,6 +31,18 @@ export interface Plan {
   readonly trialOffer: string | null;
 }
 
+/** Paket iz ponude, i kad ga korisnik nema. */
+export interface PlanDetails {
+  /** Stalni kod; naziv može da se promeni. */
+  readonly code: string;
+  readonly name: string;
+  /** null je bez ograničenja. */
+  readonly parcelLimit: number | null;
+  readonly areaLimit: number | null;
+  readonly radar: boolean;
+  readonly intervalDays: number;
+}
+
 /** Odakle je pretplata; null je besplatan paket. API može dodati nove vrednosti, pa se ne pretpostavlja da su ovo sve. */
 export type PlanSource = components['schemas']['PlanStatus']['source'];
 
@@ -49,6 +61,19 @@ const left = (limit: number | null, used: number) => limit === null ? null : Mat
 @Service()
 export class PlanApi {
   private readonly http = inject(HttpClient);
+
+  /** Svi paketi, od najmanjeg ka najvećem. */
+  all(): Observable<readonly PlanDetails[]> {
+    return this.http.get<{ data: components['schemas']['PlanDetails'][] }>(`${apiBase}/plans`, { context: quietly() }).pipe(
+      map(({ data }) => data.map(({ plan, limits, monitoring }) => ({
+        code: plan.code,
+        name: plan.name,
+        parcelLimit: limits.parcels,
+        areaLimit: limits.area_ha,
+        radar: monitoring.radar,
+        intervalDays: monitoring.interval_days,
+      }))));
+  }
 
   plan(): Observable<Plan> {
     return this.http.get<components['schemas']['PlanStatus']>(`${apiBase}/me/plan`, { context: quietly() }).pipe(map(status => ({

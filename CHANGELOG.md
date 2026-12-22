@@ -36,6 +36,10 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Uz pakete u ponudi piše koliko površine i parcela pokrivaju, koje snimke koriste i koliko često ih proveravamo.
+
+- Posle potvrđene promene, u detaljima parcele i u pregledu upozorenja piše do kada optički snimci ne mogu da otkriju novu promenu i da li tvoj paket ima radar, koji tada nastavlja da proverava.
+
 - Podešavanja su pregled umesto dugačkog obrasca: ime, email, lozinka, uređaji i paket stoje u redovima, a polja za promenu emaila i lozinke ili brisanje naloga otvaraju se tek kad ih zatražiš.
 
 - Navigacija na vrhu pokazuje tvoj paket i dugme za dodavanje parcele, a na dnu profil sa podešavanjima, temom i odjavom. Kad neko upozorenje čeka tvoj odgovor, vidi se i u navigaciji i vodi pravo na promenu na mapi. Na upozorenje sada možeš da odgovoriš i u detaljima parcele, bez povratka na spisak.

@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 
 import { AlertAnswer, alertAnswers, type AnswerOption } from '../../core/parcels/alert-answer';
+import { OpticalPause } from '../../core/parcels/optical-pause';
 import { changeShare, isStale } from '../../core/parcels/alert-change';
 import type { ParcelAlert } from '../../core/parcels/parcel';
 import { HectaresPipe } from '../../ui/hectares';
@@ -8,7 +9,7 @@ import { frame, outerRings } from '../../core/parcels/sketch';
 
 @Component({
   selector: 'noro-alert-preview',
-  imports: [AlertAnswer, HectaresPipe],
+  imports: [AlertAnswer, HectaresPipe, OpticalPause],
   template: `
     @let parcel = item().parcel;
     @if (sketch(); as shape) {
@@ -32,6 +33,7 @@ import { frame, outerRings } from '../../core/parcels/sketch';
       } @else if (!item().zone) {
         <div class="share">Parcela se promenila, ali mesto promene još nije izmereno.</div>
       }
+      @if (!parcel.pausedBy) { <noro-optical-pause class="share" [until]="[item().opticalUntil]" /> }
       <fieldset [noroAlertAnswer]="item().id" [feedback]="item().feedback" [options]="answers()">
         <legend>{{ item().status === 'confirmed' ? 'Da li je upozorenje tačno?' : 'Da li se na parceli nešto promenilo?' }}</legend>
       </fieldset>
@@ -58,8 +60,8 @@ import { frame, outerRings } from '../../core/parcels/sketch';
       :host { display: grid; grid-template-columns: auto 1fr; gap: var(--noro-gap-inline) var(--noro-gap-stack); }
       :host > div { display: contents; }
       svg { grid-row: 1 / span 3; }
-      :host > div > div { grid-column: 2; }
-      :host:not(:has(svg)) > div > div, fieldset { grid-column: 1 / -1; }
+      :host > div > :is(div, noro-optical-pause) { grid-column: 2; }
+      :host:not(:has(svg)) > div > :is(div, noro-optical-pause), fieldset { grid-column: 1 / -1; }
     }
     .change { stroke: var(--noro-warning); fill: var(--noro-warning); }
     .change.quiet { stroke: var(--noro-metadata); fill: none; stroke-dasharray: 3 2; }

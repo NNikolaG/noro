@@ -490,6 +490,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Svi paketi i šta koji pokriva
+         * @description Za izbor paketa: po čemu se razlikuju, bez pisanja vrednosti u klijent. Radi i bez
+         *     prijave. Poredani su od najmanjeg ka najvećem, a prvi je besplatan.
+         *
+         *     Cene nisu ovde: drži ih izvor naplate. Klijent svoju cenu (npr. Paddle) vezuje za `code`,
+         *     a naziv i ograničenja uzima odavde. Paket za koji nema cenu ne nudi na prodaju: to može
+         *     biti besplatan paket ili stari, koji važi samo postojećim kupcima.
+         */
+        get: operations["listPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/plan": {
         parameters: {
             query?: never;
@@ -869,37 +894,45 @@ export interface components {
             /** @description Sva upozorenja i ranije promene (`earlier`) sa svih parcela, najnovije prvo */
             alerts: components["schemas"]["Alert"][];
         };
+        PlanRef: {
+            /**
+             * @description Stalni kod paketa (`free`, `cuvar`, `imanje`); mogu se dodati novi
+             * @example cuvar
+             */
+            code: string;
+            /**
+             * @description Naziv za prikaz
+             * @example Čuvar
+             */
+            name: string;
+        };
+        PlanLimits: {
+            /** @description Najviše parcela pod nadzorom; `null` je bez ograničenja */
+            parcels: number | null;
+            /** @description Najviše hektara ukupno pod nadzorom; `null` je bez ograničenja */
+            area_ha: number | null;
+        };
+        /** @description Šta paket meri i koliko često. Isto važi za sve parcele naloga pod nadzorom. */
+        PlanMonitoring: {
+            /**
+             * @description Da li se uz optiku (Sentinel-2) meri i radar (Sentinel-1). Optika daje upozorenja
+             *     samo od maja do septembra i ne vidi kroz oblake; radar radi cele godine. Kad je
+             *     `false`, klijent jasno kaže da od oktobra do aprila nema upozorenja, da vlasnik
+             *     izostanak upozorenja ne shvati kao da je parcela mirna.
+             */
+            radar: boolean;
+            /** @description Na koliko dana se traže novi snimci */
+            interval_days: number;
+        };
+        PlanDetails: {
+            plan: components["schemas"]["PlanRef"];
+            limits: components["schemas"]["PlanLimits"];
+            monitoring: components["schemas"]["PlanMonitoring"];
+        };
         PlanStatus: {
-            plan: {
-                /**
-                 * @description Stalni kod paketa (`free`, `cuvar`, `imanje`); mogu se dodati novi
-                 * @example cuvar
-                 */
-                code: string;
-                /**
-                 * @description Naziv za prikaz
-                 * @example Čuvar
-                 */
-                name: string;
-            };
-            limits: {
-                /** @description Najviše parcela pod nadzorom; `null` je bez ograničenja */
-                parcels: number | null;
-                /** @description Najviše hektara ukupno pod nadzorom; `null` je bez ograničenja */
-                area_ha: number | null;
-            };
-            /** @description Šta paket meri i koliko često. Isto važi za sve parcele naloga pod nadzorom. */
-            monitoring: {
-                /**
-                 * @description Da li se uz optiku (Sentinel-2) meri i radar (Sentinel-1). Optika daje upozorenja
-                 *     samo od maja do septembra i ne vidi kroz oblake; radar radi cele godine. Kad je
-                 *     `false`, klijent jasno kaže da od oktobra do aprila nema upozorenja, da vlasnik
-                 *     izostanak upozorenja ne shvati kao da je parcela mirna.
-                 */
-                radar: boolean;
-                /** @description Na koliko dana se traže novi snimci */
-                interval_days: number;
-            };
+            plan: components["schemas"]["PlanRef"];
+            limits: components["schemas"]["PlanLimits"];
+            monitoring: components["schemas"]["PlanMonitoring"];
             usage: {
                 parcels: number;
                 area_ha: number;
@@ -2294,6 +2327,63 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paketi */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "plan": {
+                     *             "code": "free",
+                     *             "name": "Besplatno"
+                     *           },
+                     *           "limits": {
+                     *             "parcels": 1,
+                     *             "area_ha": 10
+                     *           },
+                     *           "monitoring": {
+                     *             "radar": false,
+                     *             "interval_days": 7
+                     *           }
+                     *         },
+                     *         {
+                     *           "plan": {
+                     *             "code": "cuvar",
+                     *             "name": "Čuvar"
+                     *           },
+                     *           "limits": {
+                     *             "parcels": null,
+                     *             "area_ha": 50
+                     *           },
+                     *           "monitoring": {
+                     *             "radar": true,
+                     *             "interval_days": 3
+                     *           }
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": {
+                        data: components["schemas"]["PlanDetails"][];
+                    };
                 };
             };
             default: components["responses"]["Problem"];

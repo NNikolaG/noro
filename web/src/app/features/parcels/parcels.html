@@ -162,7 +162,10 @@
       } @else if (alerts.ready() && review()?.compared) {
         <span class="noro-caption">Nema zabeleženih upozorenja.</span>
       }
-      @if (!current.pausedBy) { <noro-season-notice /> }
+      @if (!current.pausedBy) {
+        <noro-optical-pause [until]="opticalUntil()" />
+        <noro-season-notice />
+      }
       @if (compact() && !review()?.check?.lastImage && alert(); as item) { <noro-satellite-source [days]="[item.date]" /> }
 
     </section>

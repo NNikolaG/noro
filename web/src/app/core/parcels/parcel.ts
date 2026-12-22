@@ -70,6 +70,8 @@ export interface AlertRecord {
   readonly feedback: AlertFeedback | null;
   /** ISO vreme otkrivanja. */
   readonly createdAt: string;
+  /** Do kog dana (YYYY-MM-DD) optika zbog ove promene ne ocenjuje parcelu; null kad je nije videla optika ili nije potvrđena. */
+  readonly opticalUntil: string | null;
 }
 
 export interface ParcelAlert extends AlertRecord {
@@ -89,6 +91,7 @@ export interface EarlierChange {
   readonly area: number | null;
   readonly location: string;
   readonly feedback: AlertFeedback | null;
+  readonly opticalUntil: string | null;
 }
 
 /** Šta je na parceli do sada pregledano. Dok nije `completed`, ne sme se tvrditi da promena nema. */

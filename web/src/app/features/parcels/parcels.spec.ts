@@ -79,8 +79,19 @@ describe('Parcels', () => {
     else expect(text).not.toContain('od oktobra');
   });
 
+  it.each<[string, string, Plan, string | null]>([
+    ['with radar', '2199-09-10', plan, 'samo radar'],
+    ['without radar', '2199-09-10', { ...plan, radar: false }, 'ne možemo da otkrijemo'],
+    ['after the pause has ended', '2023-01-05', plan, null],
+  ])('warns that optical images cannot find a new change on a changed parcel: %s', async (_name, opticalUntil, current, expected) => {
+    const { fixture } = await open(sampleParcels, sampleAlerts.map(alert => ({ ...alert, opticalUntil })), of(current));
+    const text: string = fixture.nativeElement.textContent;
+    if (expected) expect(text).toContain(expected);
+    else expect(text).not.toContain('nemaju sa čim da se uporede');
+  });
+
   const earlier = {
-    id: 'before', kind: 'vegetation_loss', from: '2025-08-03', to: '2025-08-13', area: 0.4, location: 'Severni deo', feedback: null,
+    id: 'before', kind: 'vegetation_loss', from: '2025-08-03', to: '2025-08-13', area: 0.4, location: 'Severni deo', feedback: null, opticalUntil: null,
   };
   it.each<[string, Partial<ParcelCheck>, string]>([
     ['nothing was checked yet', { status: 'pending', checkedAt: null, images: 0, firstImage: null, lastImage: null, comparedFrom: null }, 'Prvi pregled još traje'],

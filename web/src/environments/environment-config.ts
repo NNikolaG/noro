@@ -2,7 +2,8 @@
 
 /** Paket koji se kupuje na vebu i njegove Paddle cene (`pri_...`) za godišnje i mesečno plaćanje. */
 export interface PaddlePlan {
-  readonly name: string;
+  /** Stalni kod paketa iz `GET /plans`; naziv i ograničenja stižu odande. */
+  readonly code: string;
   readonly year: string;
   readonly month: string;
 }

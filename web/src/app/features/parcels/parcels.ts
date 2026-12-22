@@ -14,6 +14,7 @@ import { Icon } from '../../ui/icon';
 import { SeasonNotice } from '../../core/billing/season-notice';
 import { SatelliteSource } from '../../ui/satellite-source';
 import { AlertAnswer, alertAnswers } from '../../core/parcels/alert-answer';
+import { OpticalPause } from '../../core/parcels/optical-pause';
 import { changeShare, isStale, isUnanswered } from '../../core/parcels/alert-change';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import type { EarlierChange, Parcel, ParcelAlert } from '../../core/parcels/parcel';
@@ -41,7 +42,7 @@ type Panel = 'list' | 'details';
   imports: [
     AlertAnswer, FirstParcel, CollectionStatus, ParcelList, PanelResizer, Icon, NgTemplateOutlet, RouterLink, ParcelMap,
     ParcelCheckCard, ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent, DayPipe,
-    SatelliteSource, SeasonNotice,
+    OpticalPause, SatelliteSource, SeasonNotice,
   ],
   templateUrl: './parcels.html',
   styleUrl: './parcels.scss',
@@ -150,6 +151,12 @@ export class Parcels {
       compared: state === 'earlier' || state === 'clear' || state === 'reviewed',
       open: state === 'earlier' ? check.earlier.some(change => change.feedback === null) : state !== 'clear' && state !== 'reviewed',
     };
+  });
+  /** Pauza optike važi danas za celu parcelu, pa ne zavisi od dana izabranog na mapi. */
+  protected readonly opticalUntil = computed(() => {
+    const id = this.selected()?.id;
+    const earlier = this.check.hasValue() ? this.check.value().earlier : [];
+    return [...this.store.alerts.items().filter(alert => alert.parcel.id === id), ...earlier].map(change => change.opticalUntil);
   });
   /** Na uskom ekranu su detalji zatvoreni, pa jedan red ispod mape kaže šta u njima čeka korisnika. */
   protected readonly prompt = computed(() => {

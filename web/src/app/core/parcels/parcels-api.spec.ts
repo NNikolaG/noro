@@ -47,7 +47,10 @@ describe('ParcelsApi', () => {
       ],
       meta: { next_cursor: null },
     });
-    const titles = (await result).map(item => [item.status, item.title]);
+    const alerts = await result;
+    const titles = alerts.map(item => [item.status, item.title]);
+    // Optika parcelu ne ocenjuje samo posle potvrđene promene koju je sama videla.
+    expect(alerts.map(item => item.opticalUntil)).toEqual([null, null, null, '2028-01-02']);
 
     expect(titles).toEqual([
       ['candidate', 'Moguća promena'],

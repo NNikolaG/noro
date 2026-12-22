@@ -8,9 +8,10 @@ import type { User } from '../auth/auth-api';
 
 export type Billing = 'year' | 'month';
 
-/** Paket kako se nudi na vebu: cena sa porezom po zemlji kupca, formatirana kod Paddle-a. */
+/** Cena paketa na vebu: sa porezom po zemlji kupca, formatirana kod Paddle-a. */
 export interface Offer {
-  readonly name: string;
+  /** Stalni kod paketa iz API-ja. */
+  readonly code: string;
   readonly billing: Billing;
   readonly priceId: string;
   readonly total: string;
@@ -39,7 +40,7 @@ export class WebCheckout {
 
   offers(): Observable<readonly Offer[]> {
     const plans = this.config?.plans ?? [];
-    const wanted = plans.flatMap(plan => (['year', 'month'] as const).map(billing => ({ name: plan.name, billing, priceId: plan[billing] })));
+    const wanted = plans.flatMap(plan => (['year', 'month'] as const).map(billing => ({ code: plan.code, billing, priceId: plan[billing] })));
     return defer(() => this.load()).pipe(
       switchMap(paddle => from(paddle.PricePreview({ items: wanted.map(({ priceId }) => ({ priceId, quantity: 1 })) }))),
       map(preview => {

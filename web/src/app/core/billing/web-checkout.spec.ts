@@ -13,7 +13,7 @@ const user: User = {
 const config = {
   environment: 'sandbox' as const,
   token: 'test_token',
-  plans: [{ name: 'Čuvar', year: 'pri_year', month: 'pri_month' }],
+  plans: [{ code: 'cuvar', year: 'pri_year', month: 'pri_month' }],
 };
 
 /** Paddle.js bez mreže: cene po stavci i zabeleženo otvaranje prozora za plaćanje. */
@@ -56,7 +56,7 @@ describe('WebCheckout', () => {
     const checkout = setup(paddle);
 
     expect(await firstValueFrom(checkout.offers())).toEqual([
-      { name: 'Čuvar', billing: 'year', priceId: 'pri_year', total: '€39.00' },
+      { code: 'cuvar', billing: 'year', priceId: 'pri_year', total: '€39.00' },
     ]);
     await checkout.open('pri_year', user);
 

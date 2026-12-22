@@ -65,6 +65,16 @@ function statusOf(alert: Schemas['Alert']): AlertStatus {
   return status === 'candidate' || status === 'dismissed' ? status : 'confirmed';
 }
 
+/**
+ * Detektor optiku ponovo ocenjuje 365 + 30 dana posle prvog sumnjivog snimka (odluka 0013). Taj dan
+ * API ne šalje, pa se računa od snimka potvrde: rok može biti koji dan duži, ali nikad kraći.
+ */
+function opticalUntil(observedTo: string): string {
+  const day = new Date(observedTo.slice(0, 10) + 'T00:00:00Z');
+  day.setUTCDate(day.getUTCDate() + 395);
+  return day.toISOString().slice(0, 10);
+}
+
 function toAlert(alert: Schemas['Alert']): AlertRecord {
   const titles = kinds[alert.kind] ?? otherKind;
   const status = statusOf(alert);
@@ -82,15 +92,16 @@ function toAlert(alert: Schemas['Alert']): AlertRecord {
     zone: measured ? multiPolygon(alert.geometry) : null,
     feedback: alert.feedback,
     createdAt: alert.created_at,
+    opticalUntil: status === 'confirmed' && alert.evidence.includes('optical') ? opticalUntil(alert.observed_to) : null,
   };
 }
 
 const day = (value: string | null) => value?.slice(0, 10) ?? null;
 
 function toEarlier(alert: Schemas['Alert']): EarlierChange {
-  const { id, area, location, feedback } = toAlert(alert);
+  const { id, area, location, feedback, opticalUntil } = toAlert(alert);
   return {
-    id, kind: alert.kind, area, location, feedback,
+    id, kind: alert.kind, area, location, feedback, opticalUntil,
     from: alert.observed_from.slice(0, 10), to: alert.observed_to.slice(0, 10),
   };
 }
