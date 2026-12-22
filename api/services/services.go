@@ -15,6 +15,7 @@ import (
 type Services struct {
 	Identity   identity.Config
 	Monitoring Monitoring
+	Imagery    Imagery
 	// PaddleWebhookSecret je tajna Paddle-ovog odredišta za webhook-ove (pdl_ntfset_...); bez nje
 	// API odbija svako obaveštenje Paddle-a.
 	PaddleWebhookSecret string
@@ -29,6 +30,14 @@ type Monitoring struct {
 	Source     observations.Provider
 	// MonthlyPU je mesečna granica potrošnje na kojoj nadzor staje (ista kao u izvoru).
 	MonthlyPU float64
+}
+
+// Imagery je oštra satelitska podloga mape (docs/satelitska-podloga.md). Bez ključa je nema.
+type Imagery struct {
+	EsriKey string
+	// DrawingAllowed: da li granica sme da se crta preko nje. Isključeno dok se izričito ne uključi,
+	// jer za javnu uslugu dozvola za precrtavanje nije potvrđena.
+	DrawingAllowed bool
 }
 
 func New(env *config.Env, app *laravel.App) Services {
@@ -49,6 +58,10 @@ func New(env *config.Env, app *laravel.App) Services {
 				MonthlyPU:       monthlyPU,
 			},
 			MonthlyPU: monthlyPU,
+		},
+		Imagery: Imagery{
+			EsriKey:        env.String("ESRI_API_KEY", ""),
+			DrawingAllowed: env.Bool("ESRI_DRAWING_ALLOWED", false),
 		},
 		PaddleWebhookSecret: env.String("PADDLE_WEBHOOK_SECRET", ""),
 	}

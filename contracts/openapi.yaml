@@ -1233,6 +1233,36 @@ paths:
         default:
           $ref: '#/components/responses/Problem'
 
+  /map/imagery:
+    get:
+      tags: [parcels]
+      operationId: getMapImagery
+      summary: Oštra satelitska podloga za mapu
+      description: |
+        Adresa pločica već sadrži ključ, pa se odgovor ne kešira i ne upisuje u dnevnike. Pločice
+        klijent uzima direktno od izvora. Kad je `imagery` null, klijent koristi svoju rezervnu podlogu.
+      responses:
+        '200':
+          description: Podloga, ili null kad na serveru nije podešena
+          headers:
+            Cache-Control:
+              schema: {type: string}
+              description: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [imagery]
+                properties:
+                  imagery:
+                    oneOf:
+                      - $ref: '#/components/schemas/MapImagery'
+                      - type: 'null'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        default:
+          $ref: '#/components/responses/Problem'
+
   /places:
     get:
       tags: [parcels]
@@ -1941,6 +1971,21 @@ components:
                 area_ha:
                   type: [number, 'null']
                   exclusiveMinimum: 0
+
+    MapImagery:
+      type: object
+      required: [tiles, tile_size, max_zoom, attribution, attribution_url, drawing_allowed]
+      properties:
+        tiles: {type: string, description: 'Adresa pločice sa mestima {z}, {x} i {y}, zajedno sa ključem'}
+        tile_size: {type: integer, minimum: 1}
+        max_zoom: {type: integer, minimum: 0, description: 'Najveće uvećanje za koje slika postoji; preko njega klijent uvećava poslednju pločicu'}
+        attribution: {type: string, description: Obavezan navod izvora; mora da bude vidljiv na mapi}
+        attribution_url: {type: string, format: uri}
+        drawing_allowed:
+          type: boolean
+          description: |
+            Da li granica parcele sme da se crta ili menja preko ove podloge. Kad je false, klijent pri
+            crtanju prelazi na svoju podlogu i ovu ne nudi.
 
     AdminUser:
       type: object

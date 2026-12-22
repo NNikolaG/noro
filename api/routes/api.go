@@ -13,6 +13,7 @@ import (
 	"app/handlers/health"
 	"app/handlers/login"
 	"app/handlers/logout"
+	"app/handlers/mapimagery"
 	"app/handlers/me"
 	"app/handlers/othersessions"
 	"app/handlers/paddlewebhook"
@@ -47,6 +48,7 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Middleware(authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/auth/logout", logout.Store)
 		route.Get("/me", me.Show)
+		route.Get("/map/imagery", mapimagery.Show)
 		route.Middleware(admin.Require(models.ReadOverview)).Group(func(route *routing.Router) {
 			route.Get("/admin/overview", admin.Overview)
 		})
