@@ -1,6 +1,6 @@
 # Noro: uputstvo za agente
 
-Noro prati parcele iz satelita i javlja vlasniku kad se na njima nešto promeni (seča, krčenje, požar). Proizvod i redosled rada: `docs/plan-proizvoda.md`. Tehnička arhitektura, domeni i pravila: `docs/arhitektura.md`; slojevi API-ja i izvori podataka: `docs/api-arhitektura.md`. Donete odluke: `docs/odluke/`.
+Noro prati parcele iz satelita i javlja vlasniku kad se na njima nešto promeni (seča, krčenje, požar). Proizvod i redosled rada: `docs/plan-proizvoda.md`. Tehnička arhitektura, domeni i pravila: `docs/arhitektura.md`; slojevi API-ja i izvori podataka: `docs/api-arhitektura.md`. Donete odluke: `docs/odluke/`. Trenutno stanje: `README.md`; dnevnik rada: `docs/dnevnik/`.
 
 Pre rada u nekom folderu pročitaj njegov `CLAUDE.md`. Svaki folder je zaseban projekat sa svojim alatima.
 
@@ -8,11 +8,11 @@ Pre rada u nekom folderu pročitaj njegov `CLAUDE.md`. Svaki folder je zaseban p
 
 | Folder | Šta je | Status |
 | --- | --- | --- |
-| `analysis/` | Faza 0: provera algoritma na poznatim sečama (Python, uv) | Aktivno |
-| `web/` | Angular 22 veb aplikacija | Osnova postavljena, design language u radu |
-| `infra/` | Docker Compose: PostgreSQL (PostGIS, pgmq, pg_cron), RustFS (S3), TiTiler | Radi lokalno |
-| `contracts/` | `openapi.yaml`, ugovor API-ja za sve klijente | Osnova postavljena |
-| `api/` | Laravel for Go API (samo API, rute pod `/v1`) i šema baze (`api/database/`) | Probni projekat u radu |
+| `analysis/` | Provera detektora na poznatim promenama (Python, uv) | Faza 0 završena; ostaje izvor pravila detektora (`docs/odluke/0013-detektor-u-go.md`) |
+| `web/` | Angular 22 veb aplikacija; izgled u `web/DESIGN.md` | Aktivno: nalog, parcele, upozorenja, paket i administracija rade |
+| `infra/` | Docker Compose: PostgreSQL (PostGIS, pgmq, pg_cron), RustFS (S3), TiTiler | Radi lokalno; server i objava još ne postoje |
+| `contracts/` | `openapi.yaml`, ugovor API-ja za sve klijente | Aktivno; testovi API-ja proveravaju svaki odgovor |
+| `api/` | Laravel for Go API (samo API, rute pod `/v1`) i šema baze (`api/database/`) | Aktivno: sve rute iz ugovora rade; nadzor sa satelita je podrazumevano isključen |
 
 Folderi `ios/` i `android/` (faza 2) i `processing/` (sopstvena obrada) još ne postoje. Prave se kad dođe njihova faza, po standardu iz `docs/arhitektura.md`, deo "Standardi po folderu".
 
@@ -34,6 +34,7 @@ make up        # baza, S3, TiTiler
 make migrate   # primeni migracije iz api/database/migrations
 make psql      # konzola baze
 make municipalities  # granice opština iz OpenStreetMap-a (mesto parcele)
+make places    # naselja, potesi i vrhovi za pretragu mesta (posle municipalities)
 make seed      # probni nalog (infra/.env) sa parcelama i upozorenjima
 make api       # API na http://localhost:8000
 make api-test  # testovi API-ja

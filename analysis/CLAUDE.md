@@ -1,6 +1,8 @@
-# analysis/: faza 0, provera ideje
+# analysis/: provera detektora
 
-Cilj: na 5–10 poznatih seča u Srbiji (iz vesti i Global Forest Watch upozorenja) izračunati promenu iz Sentinel-2 (indeks vegetacije) i Sentinel-1 (radarski odziv) i pokazati da li upozorenje pogađa stvarne slučajeve uz malo lažnih. Uslov za prelazak na fazu 1 i detalji: `../docs/plan-proizvoda.md`, deo "Plan po fazama i prvi korisnici".
+**Stanje:** faza 0 je završena, uslov je ispunjen za požare i seče od 0,3 ha naviše (`RESULTS.md`). Folder ostaje izvor pravila: podešavanja detektora se menjaju i ocenjuju ovde, pa se prenose u `../api/alerts/detector.go` (odluka `../docs/odluke/0013-detektor-u-go.md`).
+
+Cilj faze 0: na 5–10 poznatih seča u Srbiji (iz vesti i Global Forest Watch upozorenja) izračunati promenu iz Sentinel-2 (indeks vegetacije) i Sentinel-1 (radarski odziv) i pokazati da li upozorenje pogađa stvarne slučajeve uz malo lažnih. Uslov za prelazak na fazu 1 i detalji: `../docs/plan-proizvoda.md`, deo "Plan po fazama i prvi korisnici".
 
 Standard: Python paket po PyPA src layout-u, PEP 8 kroz ruff, uv za okruženje.
 
@@ -62,11 +64,11 @@ Granica ne sme da bude nacrtana sa Sentinel-2, jer bi ocena merila samu sebe: EM
 - Radar javlja pad VH od 2,5 dB, cele godine, na tri snimka zaredom.
 - Ista promena koju vide oba senzora je jedno upozorenje.
 
-`uv run python -m noro_analysis.evaluate` ga ocenjuje na svim slučajevima: pogođeno po razredu, kašnjenje i lažna upozorenja po godini nadzora. Brojevi i zašto su pragovi takvi: `RESULTS.md`. Ko menja podešavanja (`OPTICAL`, `PARTIAL`, `RADAR`), ponovo pokreće ocenu i ažurira `RESULTS.md`.
+`uv run python -m noro_analysis.evaluate` ga ocenjuje na svim slučajevima: pogođeno po razredu, kašnjenje i lažna upozorenja po godini nadzora. Brojevi i zašto su pragovi takvi: `RESULTS.md`. Ko menja podešavanja (`OPTICAL`, `PARTIAL`, `RADAR`), ponovo pokreće ocenu, ažurira `RESULTS.md` i prenosi izmenu u Go. `uv run python -m noro_analysis.parity <folder>` izvozi merenja i očekivana upozorenja za test poređenja (`DETECTOR_PARITY_DIR`, uputstvo je u `../api/alerts/detector_test.go`).
 
 ## Pravila
 
 1. Satelitski podaci i rezultati ne idu u git (`data/`, `*.tif` su u `.gitignore`); u git idu samo kod, slučajevi i kratak izveštaj.
 2. Svaki slučaj ima izvor i datum; bez izvora ne ulazi u ocenu.
-3. Detektor je čista funkcija: vremenska serija ulaz, upozorenja izlaz. Tako se kasnije prenosi u SQL (`api/database/functions/alerts.sql`) ili u `processing/`.
+3. Detektor je čista funkcija: vremenska serija ulaz, upozorenja izlaz. Tako se prenosi 1:1 u Go (`api/alerts/detector.go`), a kasnije po potrebi u `processing/`.
 4. Rezultat faze je izveštaj u `analysis/RESULTS.md`: pogođeno, promašeno, lažna upozorenja, pragovi, i preporuka da li se ide dalje.

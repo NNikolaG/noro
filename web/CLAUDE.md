@@ -10,6 +10,8 @@ npm start         # http://localhost:4200, /api ide na API u Dockeru (proxy.conf
 npm test          # Vitest
 npm run lint      # ESLint: Angular pravila, pristupačnost šablona i granice slojeva
 npm run build     # produkcijski build u dist/
+npm run api:types # tipovi iz ../contracts/openapi.yaml, posle izmene ugovora
+npm run legal     # stranice /privacy i /terms iz ../docs/pravno, posle izmene teksta
 ```
 
 ## Struktura
@@ -17,10 +19,11 @@ npm run build     # produkcijski build u dist/
 ```
 src/
 ├── app/
-│   ├── core/          # jedna instanca za celu aplikaciju: API klijent, prijava, greške, okvir (shell)
-│   │   └── api/       # generisani klijent iz ../contracts/openapi.yaml; ne menja se ručno
+│   ├── core/          # jedna instanca za celu aplikaciju: prijava, paket, parcele, greške, okvir (shell)
+│   │   └── api/       # generisani tipovi iz ../contracts/openapi.yaml; ne menjaju se ručno
 │   ├── features/      # po jedan folder za funkcionalnost, lenje učitane rute
-│   │   └── <domen>/   # parcels, alerts, account (identity), billing, reports ...
+│   │   └── <domen>/   # parcels, alerts, account (nalog i paket), admin, legal
+│   ├── gallery/       # katalog dizajn sistema, na ruti /design
 │   └── ui/            # komponente dizajn sistema (noro-*), bez poslovne logike i bez poziva API-ja
 ├── styles/
 │   ├── tokens/        # _reference.scss (sirove vrednosti), _semantic.scss (uloge, svetla i tamna tema)
@@ -36,7 +39,7 @@ Pravila:
 4. `features/<domen>` uvozi iz `core/` i `ui/`; `ui/` ne uvozi ništa iz `features/` ni `core/`; feature ne uvozi drugi feature.
 5. Boje, razmaci, tipografija i trajanja samo kroz semantičke tokene (`var(--noro-...)`); `--noro-ref-*` se koristi samo u `styles/tokens/_semantic.scss`.
 6. Tekst za korisnika je na srpskom (latinica), `lang="sr-Latn"`.
-7. Mapa: MapLibre GL JS, omotan u `ui/` komponentu; parcele kao vektorske pločice iz API-ja, snimci iz TiTilera.
+7. Mapa: MapLibre GL JS, omotan u `ui/parcel-map`. Parcele se crtaju kao GeoJSON iz API-ja, a podloga je OpenStreetMap; satelitska se uključuje kroz `environment.imagery` (`../docs/satelitska-podloga.md`).
 
 ## Angular pravila (generisao Angular CLI)
 
