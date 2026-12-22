@@ -139,7 +139,8 @@ Kad Noro bude dostupan u mobilnim prodavnicama, paket kupljen u App Store-u ili 
 
 - Noro koristi **Copernicus Sentinel** podatke, koji su besplatni i otvoreni po pravnom obaveštenju Evropske unije za Sentinel podatke. Sentinel-2 su optički snimci, iz kojih računamo koliko je vegetacija zelena i zdrava (indeksi NDVI i NBR). Sentinel-1 su radarski snimci, iz kojih računamo jačinu odbijenog signala (VV i VH). Merenja za granice tvoje parcele preuzimamo preko servisa Copernicus Data Space Ecosystem, poredimo ih sa ranijim godinama i iz razlike pravimo upozorenja. Rezultati u Noro-u su zato izmenjeni Copernicus podaci, a ne originalni snimci. Kad ih objavljuješ ili prosleđuješ, navedi: **"Sadrži izmenjene Copernicus Sentinel podatke [godina]"**.
 - Evropska unija, Evropska svemirska agencija (ESA) i Copernicus program ne stoje iza Noro-a, ne odgovaraju za njega niti za to kako su njihovi podaci kod nas obrađeni.
-- Podloga mape je iz **OpenStreetMap**-a, © OpenStreetMap contributors, pod licencom Open Database License (ODbL).
+- Satelitska slika na mapi je **Esri World Imagery** (izvori: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN i zajednica GIS korisnika). Služi da na mapi nađeš i označiš svoju parcelu. Može da bude stara više godina i ne pokazuje stanje na dan upozorenja. Kad koristiš mapu sa tom slikom, obavezuješ se i na [uslove kompanije Esri](https://www.esri.com/en-us/legal/terms/full-master-agreement). Sliku ne smeš da preuzimaš, čuvaš ni koristiš van Noro-a. [ADVOKAT: potvrditi da ovako prihvaćeni Esri uslovi ispunjavaju njihov ugovor (3.1.c.5) i koji dokument treba navesti.]
+- Ulična podloga mape je iz **OpenStreetMap**-a, © OpenStreetMap contributors, pod licencom Open Database License (ODbL).
 - Kad Noro počne da koristi druge izvore podataka, navodimo ih u aplikaciji i u ovim uslovima.
 
 ## 10. Intelektualna svojina

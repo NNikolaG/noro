@@ -1,6 +1,10 @@
-import type { StyleSpecification } from 'maplibre-gl';
+import type { RasterSourceSpecification, StyleSpecification } from 'maplibre-gl';
 import type { ImageryConfig } from '../../../environments/environment-config';
 import { grid, mapData, mapPoints, type MapParcel, type Point } from './map-data';
+
+export function rasterSource({ tiles, tileSize, maxZoom, bounds }: ImageryConfig): RasterSourceSpecification {
+  return { type: 'raster', tileSize, maxzoom: maxZoom, tiles: [tiles], ...bounds && { bounds } };
+}
 
 export function mapStyle(
   parcels: readonly MapParcel[], selected: MapParcel | null, center: Point, imagery: ImageryConfig | null,
@@ -19,10 +23,7 @@ export function mapStyle(
         tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
       },
       ...imagery && {
-        satellite: {
-          type: 'raster' as const, tileSize: imagery.tileSize, maxzoom: imagery.maxZoom, tiles: [imagery.tiles],
-          ...imagery.bounds && { bounds: imagery.bounds },
-        },
+        satellite: rasterSource(imagery),
       },
     },
     layers: [

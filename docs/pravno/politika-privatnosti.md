@@ -73,7 +73,8 @@ Podatke ne dajemo nikome osim firmama ispod, i samo onoliko koliko im treba.
 **Samostalni rukovaoci** (sami odlučuju o podacima i za njih važe njihove politike):
 
 - **Paddle** (Paddle.com Market Limited, London, Ujedinjeno Kraljevstvo, i povezana društva). Na vebu pretplatu prodaje Paddle u svoje ime, kao zvanični prodavac (merchant of record). Kad otvoriš ekran Paket sa ponudom, tvoj pregledač učitava cene sa Paddle-ovih servera, pa Paddle tada dobija tvoju IP adresu i podatke o pregledaču, i kad ništa ne kupiš. Kad izabereš paket, Noro šalje Paddle-u tvoju email adresu i tvoj Noro identifikator, da bi pretplata bila vezana za pravi nalog. Paddle zatim od tebe prikuplja podatke za plaćanje i račun, obračunava porez, izdaje račun i obrađuje povraćaje. Za to važi Paddle-ova politika privatnosti: https://www.paddle.com/legal/privacy. Paddle-ov prozor za plaćanje učitava se sa Paddle-ovih servera i može da koristi svoje kolačiće.
-- **OpenStreetMap Foundation** (Ujedinjeno Kraljevstvo). Podloga mape u veb aplikaciji učitava se direktno sa servera OpenStreetMap-a, pa oni vide tvoju IP adresu, pregledač i koji deo mape gledaš, kao pri svakom učitavanju slike sa interneta. Za to važi njihova politika: https://osmfoundation.org/wiki/Privacy_Policy.
+- **Esri** (Environmental Systems Research Institute, Inc., Sjedinjene Američke Države). Satelitska slika na mapi u veb aplikaciji učitava se direktno sa Esri servera, pa oni vide tvoju IP adresu, pregledač i koji deo mape gledaš. Tvoje ime, email i granice parcele im ne šaljemo. Za to važi njihova politika: https://www.esri.com/en-us/privacy/overview.
+- **OpenStreetMap Foundation** (Ujedinjeno Kraljevstvo). Ulična podloga mape u veb aplikaciji učitava se direktno sa servera OpenStreetMap-a, pa oni vide tvoju IP adresu, pregledač i koji deo mape gledaš, kao pri svakom učitavanju slike sa interneta. Za to važi njihova politika: https://osmfoundation.org/wiki/Privacy_Policy.
 - **Apple i Google**, kad počnemo da prodajemo pretplate u mobilnim aplikacijama: kupovinu obrađuje App Store ili Google Play po svojim pravilima, a mi dobijamo samo podatke o pretplati iz tačke 4.
 
 **Državni organi.** Podatke dajemo sudu, policiji ili drugom organu samo kad nas na to obavezuje zakon i samo u obimu u kom to zakon traži.
@@ -149,7 +150,7 @@ Veb aplikacija koristi samo ono što je neophodno za rad ili što si sam izabrao
 | `noro-parcel-draft` | Lokalno skladište | Nacrt nove parcele (granica, ime i vrsta zemljišta), da ga ne izgubiš dok potvrđuješ email ili ako zatvoriš stranicu | Dok ne sačuvaš parcelu, obrišeš nacrt, odjaviš se ili obrišeš nalog |
 | širine panela | Lokalno skladište | Širine spiska parcela i panela sa detaljima koje si podesio | Dok je ne obrišeš u pregledaču |
 
-Ovo je neophodno za uslugu koju si zatražio ili čuva tvoj izbor, pa za to ne tražimo posebnu saglasnost. Nemamo kolačiće za analitiku ni oglase. Paddle-ov kod se učitava kad otvoriš ekran Paket sa ponudom, a njegov prozor za plaćanje može da postavi svoje kolačiće. Podloga mape se učitava sa OpenStreetMap servera (tačka 6). Ako jednom uvedemo analitiku ili druge kolačiće koji nisu neophodni, prvo ćemo tražiti tvoju saglasnost.
+Ovo je neophodno za uslugu koju si zatražio ili čuva tvoj izbor, pa za to ne tražimo posebnu saglasnost. Nemamo kolačiće za analitiku ni oglase. Paddle-ov kod se učitava kad otvoriš ekran Paket sa ponudom, a njegov prozor za plaćanje može da postavi svoje kolačiće. Podloga mape se učitava sa Esri i OpenStreetMap servera (tačka 6). Ako jednom uvedemo analitiku ili druge kolačiće koji nisu neophodni, prvo ćemo tražiti tvoju saglasnost.
 
 ## 12. Deca
 

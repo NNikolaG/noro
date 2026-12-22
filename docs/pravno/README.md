@@ -35,3 +35,4 @@ Nacrti pravnih tekstova za Noro, napisani prema kodu na main grani 18. 12. 2026.
 14. **Prihvatanje uslova:** stranice i linkovi pri registraciji i pre kupovine postoje. Uslovi (tačka 1) kažu da korisnik pravljenjem naloga potvrđuje da ih prihvata, a registracija ne traži niti beleži pristanak; advokat da kaže da li je to dovoljno.
 15. **Lice za zaštitu podataka (DPO):** nije potrebno po proceni u nacrtu; advokat da potvrdi.
 16. **NOTICE.md** navodi izvore (FIRMS, GFW, Open-Meteo) koje kod još ne koristi; kad uđu u kod, ulaze i u oba dokumenta.
+17. **Esri satelitska slika:** advokat da potvrdi kako korisnik prihvata Esri uslove (tačka 9 uslova) i osnov za to što njegova IP adresa ide u SAD (tačke 6 i 7 politike). Crtanje granice preko slike Esri nije pisano potvrdio; rizik je prihvatio vlasnik (`docs/satelitska-podloga.md`).

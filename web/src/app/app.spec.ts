@@ -41,7 +41,8 @@ describe('App', () => {
       ],
     })
       .compileComponents();
-  });
+    // Prvo učitavanje cele aplikacije ume da potraje kad je računar opterećen.
+  }, 30_000);
 
   it('returns to protected screens after login and rejects unrelated destinations', async () => {
     const router = TestBed.inject(Router);

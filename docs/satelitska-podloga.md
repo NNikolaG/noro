@@ -61,7 +61,7 @@ Od 23. 12. 2026. API daje prijavljenom korisniku adresu Esri World Imagery ploč
 - **Navod izvora je obavezan**, uključujući „Powered by Esri”. API ga šalje uz adresu.
 - **Ključ se vidi u pregledaču.** Pločice rade sa bilo koje adrese uz važeći ključ, pa ograničenje domena ne štiti od tuđe potrošnje. Zato ključ ima samo dozvolu za podloge i ističe 20. 12. 2027.
 
-Pre javne objave ostaje da se Esri uslovi unesu u naše uslove korišćenja.
+Esri je unet u nacrte uslova korišćenja (tačka 9) i politike privatnosti (tačka 6). Pre javne objave ostaje da ih pregleda advokat (`docs/pravno/README.md`, stavka 17).
 
 ## Upit za slanje
 

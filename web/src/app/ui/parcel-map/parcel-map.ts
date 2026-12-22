@@ -7,10 +7,10 @@ import type { GeoJSONSource, Map as LibreMap } from 'maplibre-gl';
 import { ChangeControl } from './change-control';
 import { Tooltip } from '../tooltip/tooltip';
 import { bounds, grid, mapData, mapPoints, scaleStep, type MapParcel, type Point } from './map-data';
-import { IMAGERY } from './imagery';
+import { chooseBase, IMAGERY, SHARP_IMAGERY, type TileSource } from './imagery';
 import { paint, type Backdrop } from './map-colors';
 import { placeLabels, placeMarks } from './map-labels';
-import { mapStyle } from './map-style';
+import { mapStyle, rasterSource } from './map-style';
 import { Icon } from '../icon';
 
 export interface MapView {
@@ -21,7 +21,7 @@ export interface MapView {
 /** Srbija, jugozapadni i severoistočni ugao: početak kad nema ni izabrane parcele ni zadatog prikaza. */
 const country: Point[] = [[18.8, 41.8], [23.1, 46.2]];
 
-/** Jedna pločica sme da izostane; tek ovoliko grešaka u istom prikazu znači da podloga ne radi. */
+/** Jedna pločica sme da izostane; tek ovoliko grešaka istog izvora u istom prikazu znači da on ne radi. */
 const failedTiles = 4;
 
 @Component({
@@ -77,11 +77,28 @@ export class ParcelMap {
   protected readonly boundaries = signal(true);
   protected readonly changes = signal(true);
   private readonly locating = computed(() => this.selected() === null);
-  protected readonly imagery = inject(IMAGERY);
+  private readonly free = inject(IMAGERY);
+  private readonly sharp = inject(SHARP_IMAGERY);
   /** Prazna mreža ne govori gde je parcela, pa mapa počinje od podloge; mreža je izbor i rezerva kad podloga ne radi. */
-  protected readonly backdrop = signal<Backdrop>(this.imagery ? 'satellite' : 'streets');
-  private failures = 0;
-  protected readonly offline = signal(false);
+  private readonly choice = signal<Backdrop>('satellite');
+  private readonly failedSources = signal<ReadonlySet<TileSource>>(new Set());
+  private readonly failures = new Map<string, number>();
+  private readonly drawing = computed(() => this.draft() !== null);
+  private readonly base = computed(() => chooseBase({
+    choice: this.choice(), sharp: this.sharp(), free: this.free, drawing: this.drawing(), failed: this.failedSources(),
+  }));
+  protected readonly backdrop = computed(() => this.base().backdrop);
+  protected readonly imagery = computed(() => this.base().imagery);
+  /** Sloj se ne nudi kad satelitske slike nema ili trenutno ne sme da se koristi. */
+  protected readonly hasImagery = computed(() =>
+    chooseBase({ choice: 'satellite', sharp: this.sharp(), free: this.free, drawing: this.drawing(), failed: new Set() }).imagery !== null);
+  /** Slika nije sa dana upozorenja, pa ne sme da izgleda kao dokaz promene. */
+  protected readonly imageryAge = computed(() => {
+    const old = this.base().source === 'sharp';
+    if (this.hasChanges()) return `Slika nije sa dana upozorenja${old ? ' i može da bude stara više godina' : ''}.`;
+    return old ? 'Slika može da bude stara više godina.' : '';
+  });
+  protected readonly offline = computed(() => this.choice() !== 'sketch' && this.backdrop() === 'sketch');
   protected readonly scale = signal({ width: 0, text: '' });
   /** Brojevi granica; stoje uz spisak pored mape, pa ih tastatura ne obilazi dvaput. */
   protected readonly marks = computed(() => {
@@ -130,16 +147,22 @@ export class ParcelMap {
     effect(() => {
       const map = this.map;
       if (!this.ready() || !map) return;
-      const drawing = this.draft() !== null;
+      const drawing = this.drawing();
       map.getCanvas().style.cursor = drawing && !this.aim() ? 'crosshair' : '';
       // Dvoklik bi uz dve tačke i uvećao mapu.
       if (drawing) map.doubleClickZoom.disable();
       else map.doubleClickZoom.enable();
       for (const id of ['land', 'edges', 'muted', 'halo', 'active', 'pins', 'focus']) this.visible(id, this.boundaries());
       for (const id of ['change', 'hatch', 'rim']) this.visible(id, this.changes());
-      const backdrop = this.backdrop();
-      this.visible('streets', backdrop === 'streets' || (backdrop === 'satellite' && !!this.imagery?.bounds));
-      if (this.imagery) this.visible('satellite', backdrop === 'satellite');
+      const { backdrop, source, imagery } = this.base();
+      const sharp = this.sharp();
+      if (sharp && !map.getSource('sharp')) {
+        map.addSource('sharp', rasterSource(sharp));
+        map.addLayer({ id: 'sharp', type: 'raster', source: 'sharp', layout: { visibility: 'none' } }, 'land');
+      }
+      this.visible('streets', source === 'streets' || !!imagery?.bounds);
+      if (this.free) this.visible('satellite', source === 'satellite');
+      if (sharp) this.visible('sharp', source === 'sharp');
       this.visible('grid', backdrop === 'sketch');
       this.colors();
     });
@@ -168,18 +191,21 @@ export class ParcelMap {
       const selected = this.selected();
       const start = this.view() ?? (selected ? { center: selected.center, zoom: 15 } : { center: [20.95, 44], zoom: 6 });
       const map = this.map = new Map({
-        container, style: mapStyle(this.parcels(), selected, start.center, this.imagery),
+        container, style: mapStyle(this.parcels(), selected, start.center, this.free),
         center: start.center, zoom: start.zoom, minZoom: 5, maxZoom: 19,
         attributionControl: false, dragRotate: false, pitchWithRotate: false,
         locale: { 'Map.Title': 'Mapa parcela' },
       });
       this.destroyRef.onDestroy(() => map.remove());
-      map.on('error', () => {
-        if (this.ready() && this.backdrop() !== 'sketch') {
-          if (++this.failures < failedTiles) return;
-          this.backdrop.set('sketch');
-          this.offline.set(true);
-        } else if (!this.ready()) this.failed.set(true);
+      map.on('error', event => {
+        const source = 'sourceId' in event ? event.sourceId as TileSource : null;
+        if (!source) {
+          if (!this.ready()) this.failed.set(true);
+          return;
+        }
+        const count = (this.failures.get(source) ?? 0) + 1;
+        this.failures.set(source, count);
+        if (count >= failedTiles) this.failedSources.update(failed => new Set(failed).add(source));
       });
       map.on('mousedown', () => this.closeLayers());
       map.on('touchstart', () => this.closeLayers());
@@ -193,7 +219,7 @@ export class ParcelMap {
         else this.fit(this.framing === 'all');
       });
       map.on('moveend', () => {
-        this.failures = 0;
+        this.failures.clear();
         this.updateGrid(map);
         this.emitView(map);
       });
@@ -384,8 +410,10 @@ export class ParcelMap {
   }
 
   protected toggle(backdrop: Backdrop) {
-    this.offline.set(false);
-    this.failures = 0;
-    this.backdrop.update(current => current === backdrop ? 'sketch' : backdrop);
+    // Novi izbor ponovo proba i izvor koji ranije nije radio.
+    this.failures.clear();
+    const next = this.backdrop() === backdrop ? 'sketch' : backdrop;
+    this.failedSources.set(new Set());
+    this.choice.set(next);
   }
 }

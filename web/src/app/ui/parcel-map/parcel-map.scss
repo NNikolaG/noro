@@ -3,7 +3,8 @@
   --map-line: var(--noro-text);
   --map-casing: var(--noro-surface);
   --map-inset: calc(var(--noro-map-inset, 0) * 1rem);
-  display: block;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   position: relative;
   container-type: size;
   min-block-size: 0;
@@ -17,7 +18,6 @@
 }
 .frame {
   position: relative;
-  block-size: 100%;
   background: var(--noro-canvas);
   overflow: hidden;
 }
@@ -48,6 +48,14 @@
 .key, .credit { inset-block-end: var(--noro-gap-inline); }
 .key { inset-inline-start: calc(var(--map-inset) + var(--noro-gap-inline)); font-variant-numeric: tabular-nums; }
 .credit { inset-inline-end: var(--noro-gap-inline); }
+// Navod izvora slike je obavezan i dugačak, pa stoji ispod mape i ništa ne zaklanja.
+.source {
+  margin: 0;
+  padding: var(--noro-gap-tight) var(--noro-gap-inline);
+  padding-inline-start: calc(var(--map-inset) + var(--noro-gap-inline));
+  background: var(--noro-surface);
+  a { color: inherit; }
+}
 .layers {
   position: absolute;
   inset-block-start: var(--noro-gap-control);

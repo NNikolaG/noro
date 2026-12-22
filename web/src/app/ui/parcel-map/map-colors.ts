@@ -12,8 +12,9 @@ export function paint(map: LibreMap, container: HTMLElement, backdrop: Backdrop)
   // Ulična mapa je svetla i u tamnoj temi, pa granice i promene na njoj koriste boje svetle teme.
   const streets = backdrop === 'streets';
   if (streets) container.style.colorScheme = 'light';
-  // Satelitska slika je tamna i u svetloj temi, pa granica tada ima svoje boje.
+  // Satelitska slika je tamna i u svetloj temi: granica ima svoje boje, a promene boje tamne teme.
   const imagery = backdrop === 'satellite';
+  if (imagery) container.style.colorScheme = 'dark';
   const line = imagery ? 'imagery-boundary' : 'action';
   const halo = imagery ? 'imagery-casing' : 'surface';
   for (const [layer, property, token] of [
