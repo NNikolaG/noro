@@ -233,7 +233,8 @@ export class ParcelImport {
   constructor() {
     effect(() => {
       const step = this.step();
-      if (!this.mapReady() || step === 'pick') return;
+      // Pre izbora datoteke kadrira postojeće parcele; bez njih mapa ostaje na Srbiji.
+      if (!this.mapReady() || (step === 'pick' && !this.store.parcels.ready())) return;
       untracked(() => this.showAll());
     });
     let first = true;
