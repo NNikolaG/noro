@@ -10,7 +10,7 @@ import { overflow, type Plan } from '../../core/billing/plan-api';
 import { PlanStore } from '../../core/billing/plan-store';
 import { Notices } from '../../core/notices';
 import { ApiError } from '../../core/http/problem';
-import { type LandType, landTypes } from '../../core/parcels/parcel';
+import { type ImportedBoundary, type LandType, landTypes } from '../../core/parcels/parcel';
 import { ParcelsApi } from '../../core/parcels/parcels-api';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import { PageToolbarContent } from '../../core/shell/page-toolbar';
@@ -52,6 +52,17 @@ export function planRoom({ name, parcelsLeft, areaLeft }: Plan): string {
   const parcels = parcelsLeft === null ? '' : ` još ${parcelsLeft} ${isFew(parcelsLeft) ? 'parcele' : 'parcela'}`;
   const area = areaLeft === null ? '' : `${parcels ? ' do' : ' još'} ${formatHectares(areaLeft)}`;
   return parcels || area ? `U paket ${name} staje${parcels}${area}.` : '';
+}
+
+/** Ista granica posle zaokruživanja: isti delovi i prstenovi, a svaka tačka na manje od desetak centimetara. */
+function sameBoundary(a: ImportedBoundary['geometry'], b: ImportedBoundary['geometry']) {
+  const first = a.coordinates.flat();
+  const second = b.coordinates.flat();
+  return first.length === second.length && first.every((ring, at) => {
+    const other = second[at];
+    return ring.length === other.length
+      && ring.every(([x, y], index) => Math.abs(x - other[index][0]) < 1e-6 && Math.abs(y - other[index][1]) < 1e-6);
+  });
 }
 
 /**
@@ -107,9 +118,10 @@ export class ParcelImport {
   });
 
   protected readonly plan = inject(PlanStore).status;
-  /** Paket je bar jednom stigao (ili nije uspeo); osvežavanje posle toga ne sme da poništi izbor. */
+  /** Paket i postojeće parcele su bar jednom stigli (ili nisu uspeli); osvežavanje posle toga ne sme da poništi izbor. */
   private readonly planKnown = linkedSignal<boolean, boolean>({
-    source: () => this.plan.hasValue() || this.plan.error() !== undefined,
+    source: () => (this.plan.hasValue() || this.plan.error() !== undefined)
+      && (this.store.parcels.ready() || this.store.parcels.error() !== undefined),
     computation: (known, previous) => known || (previous?.value ?? false),
   });
 
@@ -125,16 +137,25 @@ export class ParcelImport {
     return this.boundaries().length === 1 && this.usable() === 1 ? 'single' : 'many';
   });
 
+  /** Granice koje se poklapaju sa parcelom iz naloga; mogu da se izaberu, ali se unapred ne biraju. */
+  protected readonly followed = computed<ReadonlySet<number>>(() => {
+    const saved = new Set(this.saved().values());
+    const parcels = this.store.all().filter(parcel => !saved.has(parcel.id));
+    return new Set(this.boundaries().flatMap((item, index) =>
+      item.problem === null && parcels.some(parcel => sameBoundary(item.geometry, parcel.boundary)) ? [index] : []));
+  });
+
   private readonly model = linkedSignal<{ rows: Row[] }>(() => {
     const boundaries = this.boundaries();
     this.planKnown();
-    const usable = boundaries.flatMap((item, index) => item.problem === null ? [index] : []);
-    // Unapred je izabrano samo ono što staje u paket.
-    const over = untracked(() => this.beyondPlan(usable));
+    const followed = untracked(this.followed);
+    const fresh = boundaries.flatMap((item, index) => item.problem === null && !followed.has(index) ? [index] : []);
+    // Unapred je izabrano samo ono što se još ne prati i staje u paket.
+    const over = untracked(() => this.beyondPlan(fresh));
     const single = boundaries.length === 1;
     return {
       rows: boundaries.map(({ name, problem }, index) => ({
-        selected: problem === null && (single || !over.has(index)),
+        selected: problem === null && (single || (!followed.has(index) && !over.has(index))),
         name: name ?? (single ? landTypes.forest : `Parcela ${index + 1}`),
         landType: 'forest',
         locked: problem !== null,
@@ -153,6 +174,7 @@ export class ParcelImport {
   });
 
   private readonly pending = computed(() => this.model().rows.flatMap((row, index) => row.locked ? [] : [index]));
+  private readonly fresh = computed(() => this.pending().filter(index => !this.followed().has(index)));
   private readonly picked = computed(() => this.pending().filter(index => this.model().rows[index].selected), {
     // Izmena imena ne sme ponovo da crta sve granice na mapi.
     equal: (before, after) => before.join() === after.join(),
@@ -172,7 +194,7 @@ export class ParcelImport {
   /** Izabrane granice (po redu u datoteci) koje ne staju u ostatak paketa. */
   protected readonly overPlan = computed(() => this.beyondPlan(this.picked()));
   /** Bar jedna granica iz datoteke ne staje, pa se nudi način da stane. */
-  protected readonly limited = computed(() => this.beyondPlan(this.pending()).size > 0);
+  protected readonly limited = computed(() => this.overPlan().size > 0 || this.beyondPlan(this.fresh()).size > 0);
   protected readonly trialOffer = computed(() => this.plan.hasValue() ? this.plan.value().trialOffer : null);
   private readonly unlocking = signal(false);
 
@@ -226,8 +248,9 @@ export class ParcelImport {
       if (!this.unlocking() || this.plan.isLoading()) return;
       untracked(() => {
         this.unlocking.set(false);
-        const over = this.beyondPlan(this.pending());
-        this.update((row, index) => row.locked ? row : { ...row, selected: !over.has(index) });
+        const fresh = new Set(this.fresh());
+        const over = this.beyondPlan([...fresh]);
+        this.update((row, index) => fresh.has(index) ? { ...row, selected: !over.has(index) } : row);
       });
     });
   }

@@ -227,6 +227,21 @@ describe('ParcelImport', () => {
     expect(create.mock.calls.map(([parcel]) => parcel.name)).toEqual(['Bukova šuma']);
   });
 
+  it('leaves out a boundary that is already followed, but lets the owner pick it again', async () => {
+    const { harness, choose, rows, save } = await open();
+    const store = harness.routeDebugElement!.injector.get(ParcelsStore);
+    store.parcels.last.update(items => [...items!, { ...sampleParcels[0], id: 'same', boundary: preview.boundaries[0].geometry }]);
+    await choose(new File(['{}'], 'granice.geojson'));
+    const picks = () => rows().map(row => row.querySelector<HTMLInputElement>('.pick')!);
+    expect(rows()[0].textContent).toContain('Ovu granicu već pratiš');
+    expect(rows()[1].textContent).not.toContain('već pratiš');
+    expect(picks().map(pick => pick.checked)).toEqual([false, true, false]);
+    picks()[0].click();
+    await harness.fixture.whenStable();
+    await save();
+    expect(create.mock.calls.map(([parcel]) => parcel.name)).toEqual(['Bukova šuma', 'Parcela 2']);
+  });
+
   it('offers a new account the trial and picks the rest once the email is confirmed', async () => {
     plan = free;
     const { harness, root, choose, rows } = await open();

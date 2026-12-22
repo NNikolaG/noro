@@ -8,6 +8,8 @@
   container-type: size;
   min-block-size: 0;
 }
+// Ulična mapa je svetla u obe teme, pa i nacrt na njoj koristi boje svetle teme.
+:host([data-backdrop=streets]) :is(.draft, .vertex, .crosshair) { color-scheme: light; }
 // Satelitska slika je tamna u obe teme.
 :host([data-backdrop=satellite]) {
   --map-line: var(--noro-imagery-line);

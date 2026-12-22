@@ -350,6 +350,11 @@ export class ParcelMap {
     const container = this.container().nativeElement;
     const map = this.map;
     if (!map) return;
+    const scheme = getComputedStyle(container).colorScheme;
+    const dark = scheme === 'dark' || (scheme === 'light dark' && matchMedia('(prefers-color-scheme: dark)').matches);
+    // Ulična mapa je svetla i u tamnoj temi, pa granice i promene na njoj koriste boje svetle teme.
+    const streets = this.backdrop() === 'streets';
+    if (streets) container.style.colorScheme = 'light';
     // Satelitska slika je tamna i u svetloj temi, pa granica tada ima svoje boje.
     const imagery = this.backdrop() === 'satellite';
     const line = imagery ? 'imagery-boundary' : 'action';
@@ -383,14 +388,10 @@ export class ParcelMap {
       map.setPaintProperty('hatch', 'fill-pattern', 'stripes');
     }
     container.style.removeProperty('color');
-    const scheme = getComputedStyle(container).colorScheme;
-    const dark = scheme === 'dark' || (scheme === 'light dark' && matchMedia('(prefers-color-scheme: dark)').matches);
-    // Dok se traži mesto ili crta, šuma, njiva i put moraju da se razlikuju i u tamnoj temi.
-    const legible = this.locating() || this.draft() !== null;
-    // Svetla linija na svetloj podlozi traži taman obrub.
-    this.visible('casing', this.boundaries() && (imagery || (dark && legible && this.backdrop() === 'streets')));
-    map.setPaintProperty('streets', 'raster-brightness-max', !dark ? 1 : legible ? 0.85 : 0.55);
-    map.setPaintProperty('streets', 'raster-saturation', !dark || legible ? 0 : -0.5);
+    container.style.removeProperty('color-scheme');
+    this.visible('casing', this.boundaries() && imagery);
+    // Tek malo tamnija: šuma, njiva i put moraju da se razlikuju i u tamnoj temi.
+    map.setPaintProperty('streets', 'raster-brightness-max', dark ? 0.85 : 1);
   }
 
   protected pickLabel(id: string) {

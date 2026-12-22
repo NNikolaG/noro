@@ -76,7 +76,7 @@ Prva tačka zatvara ispravnu granicu. Ostale tačke se prevlače, ili se biraju 
 
 Satelitska podloga se podešava u `environments/` (`imagery`). Dok provajder nije izabran, sve mape počinju od ulične, a sloj „Satelitska slika” se ne prikazuje.
 
-Mapa zauzima ceo ekran, a korake vodi jedan panel gore levo (`.noro-map-screen`, `.noro-map-panel`). Do 52 rem panel je ispod mape. Mapa iz `--noro-map-inset` zna koliko joj panel zaklanja, pa granicu kadrira u slobodnom delu. Linija nacrta ima obrub da se vidi na svakoj podlozi. Na satelitskoj slici, koja je tamna u obe teme, granice koriste `--noro-imagery-*`. Tačka koju treba pomeriti je crvena i veća od ostalih. Nišan se vidi na dodir i pri radu tastaturom.
+Mapa zauzima ceo ekran, a korake vodi jedan panel gore levo (`.noro-map-screen`, `.noro-map-panel`). Do 52 rem panel je ispod mape. Mapa iz `--noro-map-inset` zna koliko joj panel zaklanja, pa granicu kadrira u slobodnom delu. Linija nacrta ima obrub da se vidi na svakoj podlozi. Ulična mapa je svetla u obe teme, pa granice, promene i nacrt na njoj koriste boje svetle teme. Na satelitskoj slici, koja je tamna u obe teme, granice koriste `--noro-imagery-*`. Tačka koju treba pomeriti je crvena i veća od ostalih. Nišan se vidi na dodir i pri radu tastaturom.
 
 ## Prvi pregled
 
@@ -88,7 +88,7 @@ Kada je spisak uspešno učitan i prazan, prvi ekran nudi crtanje na mapi, a isp
 
 Strelica u zaglavlju vraća na poslednju parcelu i datum. Granice iz datoteke odmah stoje na mapi. Jedna ispravna granica vodi pravo na ime i vrstu zemljišta, a njen oblik se čuva nepromenjen, sa odvojenim delovima i unutrašnjim prstenovima. Za više granica panel je spisak: broj u redu je isti kao broj na mapi i kadrira granicu, a klik na granicu vodi do njenog reda. Neizabrana granica je isprekidana. Prikaz na mapi ne menja izbor za čuvanje.
 
-Unapred je izabrano samo ono što staje u paket. Kad ne staje sve, panel kaže koliko staje i šta može da se uradi: nalog bez potvrđenog emaila dobija „Potvrdio sam” (`noro-email-unlock`), a ostali link ka paketima. Granica koja ne može da se prati ostaje u spisku sa razlogom. Čuvanje ide jednu po jednu. Sačuvane se zaključavaju, a „Pokušaj ponovo” šalje samo ostale. Posle više sačuvanih parcela stoji jedna poruka o pregledu za sve, bez procenta i redosleda, jer ih API ne zna.
+Unapred je izabrano samo ono što staje u paket. Kad ne staje sve, panel kaže koliko staje i šta može da se uradi: nalog bez potvrđenog emaila dobija „Email je potvrđen” (`noro-email-unlock`), a ostali link ka paketima. Granica koja ne može da se prati ostaje u spisku sa razlogom. Granica koja se već prati ima napomenu i nije unapred izabrana, ali može da se izabere. Čuvanje ide jednu po jednu. Sačuvane se zaključavaju, a „Pokušaj ponovo” šalje samo ostale. Posle više sačuvanih parcela stoji jedna poruka o pregledu za sve, bez procenta i redosleda, jer ih API ne zna.
 
 ## Uređivanje probne granice
 

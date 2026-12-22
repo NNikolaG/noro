@@ -58,6 +58,7 @@
             }
           </div>
         </fieldset>
+        @if (followed().has(0)) { <p class="noro-caption" role="status">Ovu granicu već pratiš.</p> }
         @if (failures().get(0); as message) { <p class="noro-field-error" role="alert">{{ message }}</p> }
         <p class="noro-caption">Granica je iz datoteke {{ file()?.name }}.</p>
         <ng-container [ngTemplateOutlet]="limits" />
@@ -124,6 +125,8 @@
                 <span class="message noro-field-error">{{ message }}</span>
               } @else if (overPlan().has(index)) {
                 <span class="message noro-field-error">Ne staje u paket.</span>
+              } @else if (followed().has(index)) {
+                <span class="message noro-caption">Ovu granicu već pratiš.</span>
               }
             </li>
           }
