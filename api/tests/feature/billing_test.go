@@ -210,6 +210,77 @@ func TestMonitoringShrinksToThePlanAndTheUserChoosesWhatStays(t *testing.T) {
 	}
 }
 
+// Podsetnik pre kraja probnog perioda stiže jednom, u poslednjih pet dana, i kaže šta se menja za
+// parcele koje korisnik prati. Ko je već kupio paket ne dobija ga, ni kad mu plaćeni mesec
+// ističe pre probe, jer se obnavlja; ko je kupovinu otkazao, dobija ga.
+func TestTheTrialEndingIsAnnouncedOnceToThoseWhoWouldLoseThePlan(t *testing.T) {
+	client := tests.New(t)
+	emails := mailtest.New(client)
+	storeProducts(t, client)
+	endTrialIn := func(email, interval string) {
+		t.Helper()
+		if _, err := db.Exec(client.Context(), `update subscriptions set ends_at = now() + ?::interval
+			where source = 'trial' and user_id = (select id from users where email = ?)`, interval, email); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reminders := func() map[string]string {
+		t.Helper()
+		if err := billing.NotifyTrialsEnding(client.Context(), "https://noro.test"); err != nil {
+			t.Fatal(err)
+		}
+		got := map[string]string{}
+		for _, m := range emails.QueuedEmails() {
+			if strings.Contains(m.Subject, "probni period ističe") {
+				if _, twice := got[m.To[0].Email]; twice {
+					t.Errorf("drugi podsetnik za %s", m.To[0].Email)
+				}
+				got[m.To[0].Email] = m.Text
+			}
+		}
+
+		return got
+	}
+	for _, email := range []string{"vise@example.com", "mala@example.com", "kupac@example.com", "otkazao@example.com"} {
+		s := register(client, email, "ios")
+		client.NewBrowser().PostJSON("/v1/auth/email/verify", map[string]any{"token": lastEmailToken(t, emails)}).AssertNoContent()
+		as := client.NewBrowser().WithToken(s.Tokens.AccessToken)
+		createParcel(t, as, "Bukva", rectangle(19.84, 45.15, 0.002, 0.002))
+		if email == "vise@example.com" {
+			createParcel(t, as, "Cer", rectangle(19.88, 45.15, 0.003, 0.003))
+		}
+		endTrialIn(email, "6 days")
+	}
+	for email, status := range map[string]string{"kupac@example.com": "active", "otkazao@example.com": "canceled"} {
+		user := userByEmail(t, client, email)
+		ends := time.Now().AddDate(0, 0, 2)
+		if err := billing.Record(client.Context(), &user, billing.Event{Source: "paddle", ExternalID: "sub_" + status, ProductID: "pri_cuvar",
+			Status: status, StartsAt: time.Now().AddDate(0, 0, -28), EndsAt: &ends, OccurredAt: time.Now()}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := reminders(); len(got) != 0 {
+		t.Fatalf("šest dana pre kraja je rano: %v", got)
+	}
+
+	for _, email := range []string{"vise@example.com", "mala@example.com", "kupac@example.com", "otkazao@example.com"} {
+		endTrialIn(email, "4 days")
+	}
+	reminders()
+	got := reminders()
+	if len(got) != 3 || got["kupac@example.com"] != "" || got["otkazao@example.com"] == "" {
+		t.Fatalf("podsetnik ide svima osim kupcu: %v", got)
+	}
+	more, one := got["vise@example.com"], got["mala@example.com"]
+	if !strings.Contains(more, "Sada pratimo 2 parcele") || !strings.Contains(more, "https://noro.test/account/plan") {
+		t.Errorf("ko prelazi besplatan paket mora znati da se praćenje pauzira:\n%s", more)
+	}
+	if strings.Contains(one, "pauzirano") || !strings.Contains(one, "od oktobra do aprila") {
+		t.Errorf("kome parcela staje gubi samo radar:\n%s", one)
+	}
+	t.Log(more)
+}
+
 func userByEmail(t *testing.T, client *laraveltest.Client, email string) models.User {
 	t.Helper()
 	user, err := model.Query[models.User]().WhereEq("email", email).First(client.Context())

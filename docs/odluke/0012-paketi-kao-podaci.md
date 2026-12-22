@@ -37,6 +37,7 @@ Datum: 12. 12. 2026.
 - Potvrda emaila automatski daje probni period, jednom po nalogu.
 - Probni period nudi paket čija kolona `trial_days` nije prazna: sada Čuvar, 30 dana. Paket i trajanje menjaju se migracijom.
 - Počinje uz potvrdu emaila, a ne uz registraciju: tako nov email ne daje odmah nov probni period, a upozorenja ionako stižu na tu adresu.
+- Pet dana pre kraja stiže jedan mejl: kad proba ističe, šta besplatan paket nastavlja da prati i gde se bira paket (odlučeno 22. 12. 2026). Ne dobija ga ko već ima pretplatu koja se obnavlja ili traje duže od probe.
 
 **Mobilne aplikacije (odlučeno 12. 12. 2026; razrađeno odlukom 0015 od 17. 12. 2026):**
 

@@ -55,7 +55,7 @@ Ne obrađujemo posebne vrste podataka (zdravlje, verska ili politička uverenja 
 
 ## 5. Mejlovi koje ti šaljemo
 
-Šaljemo samo poruke koje su deo usluge: potvrda emaila, link za novu lozinku, potvrda promene emaila i obaveštenje na staru adresu, obaveštenje da je nalog obrisan, obaveštenje da je praćenje nekih parcela pauzirano jer je paket istekao, i upozorenje o potvrđenoj promeni na parceli. Ne šaljemo reklamne poruke. Ako ih budemo slali, tražićemo tvoju saglasnost unapred i svaka poruka će imati link za odjavu.
+Šaljemo samo poruke koje su deo usluge: potvrda emaila, link za novu lozinku, potvrda promene emaila i obaveštenje na staru adresu, obaveštenje da je nalog obrisan, podsetnik da probni period uskoro ističe, obaveštenje da je praćenje nekih parcela pauzirano jer je paket istekao, i upozorenje o potvrđenoj promeni na parceli. Ne šaljemo reklamne poruke. Ako ih budemo slali, tražićemo tvoju saglasnost unapred i svaka poruka će imati link za odjavu.
 
 ## 6. Ko još dobija tvoje podatke
 
