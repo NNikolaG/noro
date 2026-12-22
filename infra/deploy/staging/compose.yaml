@@ -1,0 +1,135 @@
+# Staging: jedan mali ARM server koji deli sa drugim programima, pa je memorija ograničena.
+# Image-i se grade na razvojnom računaru (deploy.sh); server ništa ne gradi.
+name: noro-staging
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+x-api: &api
+  image: noro-api:${IMAGE_TAG:?}
+  restart: unless-stopped
+  logging: *logging
+  depends_on:
+    postgres:
+      condition: service_healthy
+  environment: &api-env
+    APP_NAME: Noro
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_KEY: ${APP_KEY:?}
+    APP_URL: https://${DOMAIN:?}/api
+    WEB_URL: https://${DOMAIN}
+    AUTH_COOKIE_SECURE: "true"
+    TRUSTED_PROXIES: 172.30.80.0/24
+    DATABASE_URL: postgres://noro:${POSTGRES_PASSWORD:?}@postgres:5432/noro?sslmode=disable
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: info
+    BCRYPT_ROUNDS: "12"
+    # Dok nema slanja mejlova, poruke su u logu radnika.
+    MAIL_MAILER: ${MAIL_MAILER:-log}
+    MONITORING_ENABLED: ${MONITORING_ENABLED:-false}
+    MONITORING_ONLY_EMAILS: ${MONITORING_ONLY_EMAILS:-}
+    CDSE_CLIENT_ID: ${CDSE_CLIENT_ID:-}
+    CDSE_CLIENT_SECRET: ${CDSE_CLIENT_SECRET:-}
+    PADDLE_WEBHOOK_SECRET: ${PADDLE_WEBHOOK_SECRET:-}
+    ESRI_API_KEY: ${ESRI_API_KEY:-}
+    ESRI_DRAWING_ALLOWED: ${ESRI_DRAWING_ALLOWED:-true}
+    GOMEMLIMIT: 120MiB
+
+services:
+  postgres:
+    image: noro-postgres:${IMAGE_TAG}
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_cron
+      - -c
+      - cron.database_name=noro
+      - -c
+      - cron.timezone=Europe/Belgrade
+      - -c
+      - shared_buffers=96MB
+      - -c
+      - effective_cache_size=256MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - max_connections=50
+    environment:
+      POSTGRES_DB: noro
+      POSTGRES_USER: noro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U noro -d noro"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    mem_limit: 448m
+    restart: unless-stopped
+    logging: *logging
+
+  api:
+    <<: *api
+    mem_limit: 160m
+    healthcheck:
+      test: ["CMD", "/app/app", "health", "--url=http://127.0.0.1:8000/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  worker:
+    <<: *api
+    command: ["queue:work"]
+    mem_limit: 160m
+    healthcheck:
+      test: ["CMD", "/app/app", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  scheduler:
+    <<: *api
+    command: ["schedule:work"]
+    mem_limit: 160m
+    healthcheck:
+      test: ["CMD", "/app/app", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Veb fajlovi, HTTPS i prosleđivanje /api na API. Jedini servis koji je dostupan spolja.
+  web:
+    image: noro-web:${IMAGE_TAG}
+    environment:
+      DOMAIN: ${DOMAIN}
+      GATE_USER: ${GATE_USER:?}
+      GATE_HASH: ${GATE_HASH:?}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # Folder, ne fajl: git pull zameni fajl, a vezan fajl bi ostao stari.
+      - ./caddy:/etc/caddy:ro
+      - caddy_data:/data
+    mem_limit: 96m
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  caddy_data:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.80.0/24

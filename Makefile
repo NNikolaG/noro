@@ -1,6 +1,6 @@
 COMPOSE = docker compose -f infra/compose.yaml --env-file $(if $(wildcard infra/.env),infra/.env,infra/.env.example)
 
-.PHONY: help up down logs migrate migrate-fresh migrate-new seed municipalities places psql api api-image release api-test web web-install web-build
+.PHONY: help up down logs migrate migrate-fresh migrate-new seed municipalities places psql api api-image release staging api-test web web-install web-build
 
 help:            ## Spisak komandi
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -50,6 +50,9 @@ release:         ## Pokreni produkcijski image (API na http://localhost:8090 i r
 	  | $(COMPOSE) exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
 	$(COMPOSE) --profile release run --rm api-release migrate --force
 	$(COMPOSE) --profile release up -d --wait api-release worker-release scheduler-release
+
+staging:         ## Objavi origin/main na staging (STAGING_SERVER=ubuntu@adresa)
+	infra/deploy/staging/deploy.sh
 
 api-test:        ## Testovi API-ja (go test) u kontejneru
 	$(COMPOSE) --profile api run --rm api go test ./...

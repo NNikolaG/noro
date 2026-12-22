@@ -1,0 +1,30 @@
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex, nofollow"
+		X-Content-Type-Options nosniff
+	}
+
+	# Staging nije javan: cela aplikacija je iza zajedničke lozinke. Paddle nema tu lozinku, a
+	# njegova obaveštenja proverava sam API po potpisu.
+	@gated not path /api/v1/webhooks/paddle
+	basic_auth @gated {
+		{$GATE_USER} {$GATE_HASH}
+	}
+
+	handle_path /api/* {
+		reverse_proxy api:8000 {
+			# Lozinka staginga nije prijava u Noro.
+			header_up -Authorization
+		}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+		@assets path *.js *.css *.woff2
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+	}
+}

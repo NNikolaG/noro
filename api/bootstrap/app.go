@@ -1,7 +1,11 @@
 package bootstrap
 
 import (
+	"os"
+	"strings"
+
 	laravel "go.laravel.com"
+	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/web"
@@ -25,6 +29,14 @@ func Options() laravel.Options {
 			Health:   "/up",
 
 			APIPrefix: "/v1",
+		},
+
+		// Iza proksija koji drži HTTPS adresa posetioca stiže u X-Forwarded-For. Bez ovoga bi svi
+		// imali adresu proksija, pa bi ograničenje pokušaja prijave važilo za sve zajedno.
+		Middleware: func(m *laravel.Middleware, _ *config.Config) {
+			if proxies := os.Getenv("TRUSTED_PROXIES"); proxies != "" {
+				m.Proxies = strings.Split(proxies, ",")
+			}
 		},
 
 		Drivers:    []db.Driver{postgres.Driver},
