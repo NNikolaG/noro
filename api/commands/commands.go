@@ -9,5 +9,6 @@ var All = []laravel.Command{
 	&ImportPlaces{},
 	&GrantPlan{},
 	&PlanProduct{},
+	&CoverageSet{},
 	&SetRole{},
 }

@@ -1056,7 +1056,7 @@ paths:
         Pravila za granicu (greška 422 na polju `geometry`, poruka za prikaz ispod editora):
 
         - GeoJSON `Polygon` ili `MultiPolygon`, WGS84, koordinate `[dužina, širina]`;
-        - unutar oblasti Srbije i susednih zemalja (oko 13–30° istočne dužine, 39–49° severne širine);
+        - unutar oblasti iz `GET /map/area`;
         - najviše 300 ha i 10.000 tačaka; samopresecanja API ispravlja sam.
       requestBody:
         required: true
@@ -1230,6 +1230,26 @@ paths:
           $ref: '#/components/responses/CsrfHeaderMissing'
         '404':
           $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /map/area:
+    get:
+      tags: [parcels]
+      operationId: getMapArea
+      summary: Oblast koju Noro pokriva
+      description: |
+        Jedini izvor oblasti (odluka 0019): po istom pravougaoniku API prima granice parcela, a klijent
+        ograničava pomeranje mape i proverava koordinate i lokaciju. Zemlje se dodaju u bazi, pa klijent
+        ne sme da ima svoje brojeve ni spisak. Ranije sačuvana parcela može da bude van oblasti.
+      responses:
+        '200':
+          description: Oblast
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MapArea'}
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
         default:
           $ref: '#/components/responses/Problem'
 
@@ -1971,6 +1991,30 @@ components:
                 area_ha:
                   type: [number, 'null']
                   exclusiveMinimum: 0
+
+    MapArea:
+      type: object
+      required: [bounds, places]
+      properties:
+        bounds:
+          type: array
+          description: Pravougaonik u stepenima (WGS84), redom zapad, jug, istok, sever
+          minItems: 4
+          maxItems: 4
+          items: {type: number}
+        places:
+          type: array
+          minItems: 1
+          description: Zemlje i regioni koje pokrivamo, za prikaz nazivom
+          items:
+            type: object
+            required: [code, name]
+            properties:
+              code: {type: string}
+              name: {type: string}
+      example:
+        bounds: [13.2, 40.8, 28.9, 46.6]
+        places: [{code: rs, name: Srbija}]
 
     MapImagery:
       type: object

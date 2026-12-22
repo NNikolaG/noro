@@ -42,6 +42,12 @@ Paket mimo naplate u aplikaciji (faktura, poklon, probni korisnik), odluka `../d
 docker compose -f infra/compose.yaml --profile api run --rm api go run . billing:grant --email=... --plan=cuvar --until=2027-12-31
 ```
 
+Zemlje i regioni koje pratimo su podaci u tabeli `coverage_areas` (odluka `../docs/odluke/0019-oblast-kao-podatak.md`). Dodavanje i izmena, a `--off` isključuje:
+
+```
+docker compose -f infra/compose.yaml --profile api run --rm api go run . coverage:set --code=hu --name=Mađarska --bounds=16.1,45.7,22.9,48.6
+```
+
 Pretplate iz izvora naplate (veb procesor, App Store, Google Play; odluka `../docs/odluke/0015-naplata-po-platformi-ista-pretplata.md`) upisuje samo `billing.Record`, sa događajem svedenim na isti oblik. Paket nalazi po šifri proizvoda iz tabele `plan_products`. Šifre se razlikuju po okruženju (Paddle sandbox i live), pa se u svakom okruženju upisuju komandom: `billing:product --source=paddle --plan=cuvar --product=pri_...`. Nepoznata šifra je greška, a ponovljen ili stariji događaj ne menja ništa.
 
 Veb naplata je Paddle (odluka `../docs/odluke/0016-paddle-za-veb.md`). Webhook-ovi stižu na `POST /v1/webhooks/paddle`; adapter `sources/paddle` proverava potpis tajnom `PADDLE_WEBHOOK_SECRET` iz `api/.env` (bez nje API odbija svako obaveštenje) i događaj svodi na `billing.Notification`, a `billing.Receive` ga čuva u `billing_events` i primenjuje jednom. Pretplata se vezuje za nalog po `custom_data.user_id` (javni ID naloga) iz checkout-a. Obaveštenje koje nije primenjeno ima razlog u `billing_events.error`.

@@ -21,5 +21,6 @@ Svaka važnija tehnička odluka je jedan kratak fajl: kontekst, odluka, posledic
 | 0016 | [Paddle kao veb procesor, IPS kasnije](0016-paddle-za-veb.md) | Prihvaćeno; dopunjuje 0015; webhook i kupovina na vebu urađeni, zasad samo sandbox |
 | 0017 | [Upozorenje u dva nivoa: moguća promena, pa potvrda](0017-upozorenje-u-dva-nivoa.md) | Prihvaćeno; dopunjuje 0013; API i veb urađeni |
 | 0018 | [Ranije promene i pregled parcele](0018-ranije-promene-i-pregled-parcele.md) | Prihvaćeno; dopunjuje 0013 i 0017; API i veb urađeni |
+| 0019 | [Oblast koju pratimo je podatak u bazi](0019-oblast-kao-podatak.md) | Prihvaćeno; API urađen, veb prelazi na njega |
 
-Broj 0014 (naplata samo na vebu) je obrisan pre primene; važi 0015. Sledeća odluka je 0019.
+Broj 0014 (naplata samo na vebu) je obrisan pre primene; važi 0015. Sledeća odluka je 0020.

@@ -72,6 +72,10 @@ func ReadImport(ctx context.Context, f io.ReaderAt, size int64) (*ImportPreview,
 		return nil, fieldError("file", msgTooMany)
 	}
 
+	area, err := CoverageOf(ctx)
+	if err != nil {
+		return nil, err
+	}
 	out := &ImportPreview{Data: make([]Imported, 0, len(items)), SkippedCount: skipped}
 	checked := map[string]bool{}
 	for _, it := range items {
@@ -85,7 +89,7 @@ func ReadImport(ctx context.Context, f io.ReaderAt, size int64) (*ImportPreview,
 		if !inLonLatRange(g) {
 			return nil, fieldError("file", msgNotWGS84)
 		}
-		imp, err := preview(ctx, it.name, g)
+		imp, err := preview(ctx, it.name, g, area)
 		if err != nil {
 			return nil, err
 		}
@@ -111,7 +115,7 @@ func toWGS84(ctx context.Context, g geo.MultiPolygon, crs string, checked bool) 
 // preview proverava granicu istim pravilima kao createParcel i čisti je istom funkcijom kao
 // okidač tabele, pa klijent vidi granicu i površinu kakve će dobiti posle čuvanja. Površina
 // se meri i za granicu sa problemom.
-func preview(ctx context.Context, name string, g geo.MultiPolygon) (Imported, error) {
+func preview(ctx context.Context, name string, g geo.MultiPolygon, area Coverage) (Imported, error) {
 	imp := Imported{Geometry: g}
 	if name != "" {
 		imp.Name = &name
@@ -127,7 +131,7 @@ func preview(ctx context.Context, name string, g geo.MultiPolygon) (Imported, er
 	if err != nil {
 		return imp, err
 	}
-	msg := boundaryProblem(g)
+	msg := boundaryProblem(g, area)
 	if c.Geometry == nil {
 		if msg == "" {
 			msg = "Granica nema površinu."

@@ -30,9 +30,6 @@ const (
 	MaxPoints = 10_000
 )
 
-// Oblast Srbije i susednih zemalja (odluka vlasnika proizvoda), kao pravougaonik.
-var regionLo, regionHi = geo.Point{13, 39}, geo.Point{30, 49}
-
 // LandTypes su vrste zemljišta iz ugovora (LandType).
 var LandTypes = []string{"forest", "orchard", "field", "meadow", "plot"}
 
@@ -42,7 +39,7 @@ var ErrNotFound = problem.New(http.StatusNotFound, "not-found", "Nije pronađeno
 // tačaka, oblast i površinu. Samopresecanja ispravlja baza pri upisu (parcels_clean_geometry).
 type GeometryRule struct{}
 
-func (GeometryRule) Validate(_ context.Context, f validation.Field) error {
+func (GeometryRule) Validate(ctx context.Context, f validation.Field) error {
 	v, ok := f.Bound()
 	if !ok {
 		return nil
@@ -51,30 +48,33 @@ func (GeometryRule) Validate(_ context.Context, f validation.Field) error {
 	if !ok {
 		return nil
 	}
-	if msg := geometryProblem(in); msg != "" {
+	area, err := CoverageOf(ctx)
+	if err != nil {
+		return err
+	}
+	if msg := geometryProblem(in, area); msg != "" {
 		return f.Fail(msg)
 	}
 
 	return nil
 }
 
-func geometryProblem(in geo.Input) string {
+func geometryProblem(in geo.Input, area Coverage) string {
 	g, err := in.MultiPolygon()
 	if err != nil {
 		return "Granica nije ispravan GeoJSON Polygon ili MultiPolygon sa zatvorenim prstenovima."
 	}
 
-	return boundaryProblem(g)
+	return boundaryProblem(g, area)
 }
 
-// boundaryProblem su pravila za granicu koja ne traže bazu: broj tačaka, oblast i površina.
-func boundaryProblem(g geo.MultiPolygon) string {
+// boundaryProblem su pravila za granicu pre upisa: broj tačaka, oblast i površina.
+func boundaryProblem(g geo.MultiPolygon, area Coverage) string {
 	if g.NumPoints() > MaxPoints {
 		return fmt.Sprintf("Granica može imati najviše %d tačaka.", MaxPoints)
 	}
-	lo, hi := g.Bounds()
-	if lo[0] < regionLo[0] || lo[1] < regionLo[1] || hi[0] > regionHi[0] || hi[1] > regionHi[1] {
-		return "Granica je van oblasti koju pratimo (Srbija i susedne zemlje)."
+	if msg := area.problem(g); msg != "" {
+		return msg
 	}
 	if !g.HasArea() {
 		return "Granica nema površinu. Nacrtaj bar tri tačke koje nisu na istoj liniji."

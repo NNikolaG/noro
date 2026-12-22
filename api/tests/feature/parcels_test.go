@@ -163,7 +163,7 @@ func TestABadBoundaryIsAnErrorOnTheGeometryField(t *testing.T) {
 		return as.PostJSON("/v1/parcels", map[string]any{"name": "Probna", "land_type": "field", "geometry": geometry})
 	}
 
-	assertGeometryError(t, post(rectangle(2.35, 48.85, 0.01, 0.01)), "Granica je van oblasti koju pratimo (Srbija i susedne zemlje).")
+	assertGeometryError(t, post(rectangle(2.35, 48.85, 0.01, 0.01)), "Granica je van oblasti koju pratimo (Srbija, Bosna i Hercegovina, Hrvatska, Crna Gora, Severna Makedonija, Bugarska).")
 	assertGeometryError(t, post(map[string]any{"type": "Polygon", "coordinates": [][][2]float64{{
 		{19.80, 45.10}, {19.81, 45.10}, {19.82, 45.10}, {19.80, 45.10},
 	}}}), "Granica nema površinu. Nacrtaj bar tri tačke koje nisu na istoj liniji.")
