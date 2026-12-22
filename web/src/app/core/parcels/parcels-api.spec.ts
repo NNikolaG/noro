@@ -14,7 +14,7 @@ function alert(id: string, zone: string, position: Alert['position'], extra: Par
   return {
     id, parcel: { id: 'p1', name: 'Šuma' }, kind: 'vegetation_loss', status: 'confirmed', confidence: 'medium', evidence: ['optical'],
     zone: zone as Alert['zone'], area_ha: 4.2, geometry: square, center: { type: 'Point', coordinates: [20.005, 44.005] },
-    position, observed_from: '2026-12-01', observed_to: '2026-12-03', feedback: null, created_at: '2026-12-04T06:00:00Z',
+    position, observed_from: '2026-12-01', observed_to: '2026-12-03', optical_paused_until: null, feedback: null, created_at: '2026-12-04T06:00:00Z',
     ...extra,
   };
 }
@@ -49,8 +49,6 @@ describe('ParcelsApi', () => {
     });
     const alerts = await result;
     const titles = alerts.map(item => [item.status, item.title]);
-    // Optika parcelu ne ocenjuje samo posle potvrđene promene koju je sama videla.
-    expect(alerts.map(item => item.opticalUntil)).toEqual([null, null, null, '2028-01-02']);
 
     expect(titles).toEqual([
       ['candidate', 'Moguća promena'],

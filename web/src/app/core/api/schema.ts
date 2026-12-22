@@ -1341,6 +1341,14 @@ export interface components {
              *     upozorenja to je snimak potvrde, a kod kandidata poslednji sumnjiv snimak.
              */
             observed_to: string;
+            /**
+             * Format: date-time
+             * @description Dan od kog optički snimci ponovo mogu da nađu novu promenu na parceli. Do tada nemaju
+             *     sa čim da se uporede, pa novu promenu može da nađe samo radar, ako ga paket ima. Može
+             *     da bude u prošlosti. null kad optika nije potvrdila ovu promenu (samo radar, candidate,
+             *     dismissed). Kad optika kasnije potvrdi promenu koju je prvi video radar, dobija vrednost.
+             */
+            optical_paused_until: string | null;
             /** @description Odgovor korisnika; null dok ne odgovori */
             feedback: components["schemas"]["AlertFeedback"] | null;
             /**
