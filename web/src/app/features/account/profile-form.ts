@@ -23,7 +23,7 @@ import { fieldErrors, focusFirstError } from './account-form';
       @if (auth.user(); as user) {
         <div class="noro-field">
           <span id="email-label">Email</span>
-          <div class="email" aria-labelledby="email-label">
+          <div class="email" role="group" aria-labelledby="email-label">
             <span class="address">{{ user.email }}</span>
             @if (user.email_verified) {
               <span class="noro-badge" data-tone="success">Potvrđen</span>
