@@ -1149,6 +1149,9 @@ paths:
         `active` ga nastavlja. Nastavak i veća granica moraju da stanu u paket (403
         `/problems/plan-limit-exceeded`). Tako korisnik preko paketa bira koju parcelu pratimo:
         pauzira jednu, pa nastavi drugu.
+
+        `pinned` kači ili otkačinje parcelu. To važi na svim uređajima korisnika, a ne menja
+        `updated_at` ni `geometry_updated_at` i ne pokreće pregled.
       requestBody:
         required: true
         content:
@@ -2164,6 +2167,9 @@ components:
         monitoring_status:
           type: string
           enum: [active, paused]
+        pinned:
+          type: boolean
+          description: Ponovljeno kačenje ne menja `pinned_at`
 
     ParcelImportPreview:
       type: object
@@ -2199,7 +2205,7 @@ components:
 
     Parcel:
       type: object
-      required: [id, name, land_type, geometry, area_ha, center, place, monitoring_status, monitoring_paused_by, monitoring_limited, geometry_updated_at, created_at, updated_at]
+      required: [id, name, land_type, geometry, area_ha, center, place, monitoring_status, monitoring_paused_by, monitoring_limited, pinned_at, check, geometry_updated_at, created_at, updated_at]
       properties:
         id:
           $ref: '#/components/schemas/PublicId'
@@ -2238,6 +2244,14 @@ components:
         monitoring_limited:
           type: boolean
           description: Parcela manja od 0,5 ha ili uža od 30 m; vide se samo promene na celoj parceli
+        pinned_at:
+          type: [string, 'null']
+          format: date-time
+          description: |
+            Kad je korisnik zakačio parcelu; `null` kad nije zakačena. Broj zakačenih nije
+            ograničen, pa klijent sam bira koliko ih prikazuje.
+        check:
+          $ref: '#/components/schemas/ParcelCheckSummary'
         geometry_updated_at:
           type: string
           format: date-time
@@ -2264,6 +2278,22 @@ components:
           description: Opština, da se razlikuju mesta istog imena
         center:
           $ref: '#/components/schemas/Point'
+
+    ParcelCheckSummary:
+      type: object
+      description: Sažetak poslednjeg pregleda, za spisak; ceo pregled daje `getParcelCheck`
+      required: [status, checked_at]
+      properties:
+        status:
+          type: string
+          enum: [pending, insufficient, completed]
+          description: Isto značenje kao `ParcelCheck.status`
+        checked_at:
+          type: [string, 'null']
+          format: date-time
+          description: |
+            Kad je završen poslednji pregled; `null` dok je `pending`. Ako je pre
+            `Parcel.geometry_updated_at`, pregled se odnosi na prethodnu granicu.
 
     ParcelCheck:
       type: object

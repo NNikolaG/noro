@@ -42,6 +42,10 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	parcelViews, err := parcels.Views(r, owned)
+	if err != nil {
+		return web.Fail(err)
+	}
 	found, err := alerts.Of(user).With("parcel").Get(r)
 	if err != nil {
 		return web.Fail(err)
@@ -51,15 +55,12 @@ func Show(r *web.Request) *web.Response {
 	v := view{
 		ExportedAt: now, User: identity.NewUserView(*user), Plan: billing.NewView(status),
 		Sessions: make([]identity.SessionView, 0, len(sessions)),
-		Parcels:  make([]parcels.View, 0, len(owned)),
+		Parcels:  parcelViews,
 		Alerts:   make([]alerts.View, 0, len(found)),
 	}
 	current := identity.CurrentSession(r)
 	for _, s := range sessions {
 		v.Sessions = append(v.Sessions, identity.NewSessionView(s, current))
-	}
-	for _, p := range owned {
-		v.Parcels = append(v.Parcels, parcels.NewView(p))
 	}
 	for _, a := range found {
 		v.Alerts = append(v.Alerts, alerts.NewView(a))

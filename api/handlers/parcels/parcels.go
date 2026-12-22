@@ -22,9 +22,9 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	data := make([]parcels.View, 0, len(paginator.Items()))
-	for _, p := range paginator.Items() {
-		data = append(data, parcels.NewView(p))
+	data, err := parcels.Views(r, paginator.Items())
+	if err != nil {
+		return web.Fail(err)
 	}
 
 	return web.JSON(page.List[parcels.View, page.Meta]{Data: data, Meta: page.MetaOf(paginator)})
@@ -60,7 +60,7 @@ func Store(r *web.Request) *web.Response {
 	}
 	jobs.StartMonitoring(r, p.UserID, p.ID)
 
-	return web.JSON(parcels.NewView(*p)).WithStatus(http.StatusCreated)
+	return view(r, p, http.StatusCreated)
 }
 
 // Show: jedna parcela (ugovor: getParcel).
@@ -70,7 +70,7 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.JSON(parcels.NewView(*p))
+	return view(r, p, http.StatusOK)
 }
 
 type UpdateParcel struct {
@@ -78,6 +78,7 @@ type UpdateParcel struct {
 	LandType         validation.Sometimes[string]    `json:"land_type"`
 	Geometry         validation.Sometimes[geo.Input] `json:"geometry"`
 	MonitoringStatus validation.Sometimes[string]    `json:"monitoring_status"`
+	Pinned           validation.Sometimes[bool]      `json:"pinned"`
 }
 
 func (f *UpdateParcel) Rules() validation.Rules {
@@ -89,7 +90,7 @@ func (f *UpdateParcel) Rules() validation.Rules {
 	)
 }
 
-// Update: izmena imena, tipa, granice ili nadzora; samo poslata polja (ugovor: updateParcel).
+// Update: izmena imena, tipa, granice, nadzora ili kačenja; samo poslata polja (ugovor: updateParcel).
 func Update(r *web.Request) *web.Response {
 	form, err := r.Validate[UpdateParcel]()
 	if err != nil {
@@ -112,15 +113,28 @@ func Update(r *web.Request) *web.Response {
 		values["monitoring_paused_by"] = map[string]any{"paused": "user", "active": nil}[status]
 	}
 	boundaryAt, wasActive := p.GeometryUpdatedAt, p.MonitoringStatus == "active"
-	p, err = parcels.Update(r, p, values)
+	var pinned *bool
+	if v, ok := form.Pinned.Get(); ok {
+		pinned = &v
+	}
+	p, err = parcels.Update(r, p, values, pinned)
 	if err != nil {
 		return web.Fail(err)
 	}
-	if !p.GeometryUpdatedAt.Equal(boundaryAt) || !wasActive {
+	if !p.GeometryUpdatedAt.Equal(boundaryAt) || (!wasActive && p.MonitoringStatus == "active") {
 		jobs.StartMonitoring(r, p.UserID, p.ID)
 	}
 
-	return web.JSON(parcels.NewView(*p))
+	return view(r, p, http.StatusOK)
+}
+
+func view(r *web.Request, p *models.Parcel, status int) *web.Response {
+	v, err := parcels.ViewOf(r, p)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(v).WithStatus(status)
 }
 
 // Destroy: trajno brisanje parcele i njenih upozorenja (ugovor: deleteParcel).

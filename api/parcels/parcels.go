@@ -130,7 +130,8 @@ func Create(ctx context.Context, user *models.User, name, landType string, g geo
 // razlikuje od sačuvane ide i vreme njene izmene. Istu granicu okvir ne upisuje, a granicu
 // koja posle čišćenja ispadne ista okidač vraća na staro vreme. Nastavak nadzora i veća
 // granica moraju da stanu u paket; ostalo prolazi i kad je korisnik već preko paketa.
-func Update(ctx context.Context, p *models.Parcel, values db.Values) (*models.Parcel, error) {
+// pinned nil ne menja kačenje.
+func Update(ctx context.Context, p *models.Parcel, values db.Values, pinned *bool) (*models.Parcel, error) {
 	if g, ok := values["geometry"].(geo.MultiPolygon); ok && !reflect.DeepEqual(g, p.Geometry) {
 		values["geometry_updated_at"] = date.Now(ctx)
 	}
@@ -142,6 +143,12 @@ func Update(ctx context.Context, p *models.Parcel, values db.Values) (*models.Pa
 		}
 		if err := model.Update(ctx, p, values); err != nil {
 			return nil, err
+		}
+		if pinned != nil {
+			// Mimo modela, da kačenje ne promeni updated_at.
+			if _, err := db.Exec(ctx, "update parcels set pinned_at = case when ? then coalesce(pinned_at, now()) end where id = ?", *pinned, p.ID); err != nil {
+				return nil, err
+			}
 		}
 		saved, err := reload(ctx, p.ID)
 		if err == nil && !saved.GeometryUpdatedAt.Equal(boundaryAt) {
@@ -187,15 +194,80 @@ type View struct {
 	MonitoringStatus   string           `json:"monitoring_status"`
 	MonitoringPausedBy *string          `json:"monitoring_paused_by"`
 	MonitoringLimited  bool             `json:"monitoring_limited"`
+	PinnedAt           *time.Time       `json:"pinned_at"`
+	Check              CheckSummary     `json:"check"`
 	GeometryUpdatedAt  time.Time        `json:"geometry_updated_at"`
 	CreatedAt          time.Time        `json:"created_at"`
 	UpdatedAt          time.Time        `json:"updated_at"`
 }
 
-func NewView(p models.Parcel) View {
+// CheckSummary je ParcelCheckSummary iz ugovora.
+type CheckSummary struct {
+	Status    string     `json:"status"`
+	CheckedAt *time.Time `json:"checked_at"`
+}
+
+// Views su parcele za odgovor, sa sažetkom pregleda pročitanim jednim upitom za sve.
+func Views(ctx context.Context, list []models.Parcel) ([]View, error) {
+	out := make([]View, 0, len(list))
+	if len(list) == 0 {
+		return out, nil
+	}
+	ids := make([]any, len(list))
+	for i, p := range list {
+		ids[i] = p.ID
+	}
+	type row struct {
+		ParcelID  int64
+		Status    string
+		UpdatedAt time.Time
+	}
+	// Isto pravilo za status kao alerts.CheckOf.
+	rows, err := db.Select[row](ctx, `
+		select parcel_id, case when compared_from is null then 'insufficient' else 'completed' end as status, updated_at
+		from parcel_checks where parcel_id in (`+strings.TrimSuffix(strings.Repeat("?, ", len(ids)), ", ")+")", ids...)
+	if err != nil {
+		return nil, err
+	}
+	checks := make(map[int64]CheckSummary, len(rows))
+	for _, r := range rows {
+		checks[r.ParcelID] = CheckSummary{Status: r.Status, CheckedAt: utc(&r.UpdatedAt)}
+	}
+	for _, p := range list {
+		check, ok := checks[p.ID]
+		if !ok {
+			check.Status = "pending"
+		}
+		out = append(out, newView(p, check))
+	}
+
+	return out, nil
+}
+
+// ViewOf je jedna parcela za odgovor.
+func ViewOf(ctx context.Context, p *models.Parcel) (View, error) {
+	views, err := Views(ctx, []models.Parcel{*p})
+	if err != nil {
+		return View{}, err
+	}
+
+	return views[0], nil
+}
+
+func utc(t *time.Time) *time.Time {
+	if t == nil {
+		return nil
+	}
+	u := t.UTC()
+
+	return &u
+}
+
+func newView(p models.Parcel, check CheckSummary) View {
 	return View{
 		ID: p.PublicID, Name: p.Name, LandType: p.LandType, Geometry: p.Geometry, AreaHa: p.AreaHa,
 		Center: p.Center, Place: p.Place, MonitoringStatus: p.MonitoringStatus, MonitoringPausedBy: p.MonitoringPausedBy, MonitoringLimited: p.MonitoringLimited,
+		PinnedAt: utc(p.PinnedAt), Check: check,
 		GeometryUpdatedAt: p.GeometryUpdatedAt.UTC(), CreatedAt: p.CreatedAt.UTC(), UpdatedAt: p.UpdatedAt.UTC(),
 	}
 }

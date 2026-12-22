@@ -22,6 +22,7 @@ type Parcel struct {
 	MonitoringStatus   string           `json:"-" db:",default"`
 	MonitoringPausedBy *string          `json:"-"`
 	Place              *string          `json:"-"`
+	PinnedAt           *time.Time       `json:"-"`
 	GeometryUpdatedAt  time.Time        `json:"-" db:",default"`
 	CreatedAt          time.Time        `json:"-"`
 	UpdatedAt          time.Time        `json:"-"`

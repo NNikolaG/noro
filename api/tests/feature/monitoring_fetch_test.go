@@ -250,6 +250,83 @@ func TestANewParcelIsCheckedRightAway(t *testing.T) {
 	}
 }
 
+// Spisak parcela kaže za svaku kad je pregledana i da li je zakačena. Kačenje pamti prvo vreme, ne
+// menja vreme izmene ni granice i ne pokreće pregled, ni za pauziranu parcelu.
+func TestTheListTellsWhatIsPinnedAndChecked(t *testing.T) {
+	client := tests.New(t)
+	queued := queuetest.New(client, queuetest.Only(jobs.MonitorParcel{}))
+	as := owner(client, "kacenje@example.com")
+	ctx := client.Context()
+	monitoring := &services.From(ctx).Monitoring
+	type row struct {
+		ID       string     `json:"id"`
+		Name     string     `json:"name"`
+		PinnedAt *time.Time `json:"pinned_at"`
+		Check    struct {
+			Status    string     `json:"status"`
+			CheckedAt *time.Time `json:"checked_at"`
+		} `json:"check"`
+		GeometryUpdatedAt time.Time `json:"geometry_updated_at"`
+		UpdatedAt         time.Time `json:"updated_at"`
+	}
+	list := func() map[string]row {
+		t.Helper()
+		out := map[string]row{}
+		for _, p := range as.Get("/v1/parcels").AssertOK().JSON[struct {
+			Data []row `json:"data"`
+		}]().Data {
+			out[p.Name] = p
+		}
+		return out
+	}
+	createParcel(t, as, "Bukva", rectangle(19.84, 45.15, 0.002, 0.002))
+	createParcel(t, as, "Cer", rectangle(19.88, 45.15, 0.002, 0.002))
+	createParcel(t, as, "Hrast", rectangle(19.92, 45.15, 0.002, 0.002))
+	if _, err := db.Exec(ctx, `
+		insert into parcel_checks (parcel_id, images, first_image, last_image, compared_from)
+		select id, 9, '2025-05-01', '2026-09-01', case when name = 'Bukva' then '2026-05-01'::date end
+		from parcels where name in ('Bukva', 'Cer')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(ctx, "update parcels set updated_at = now() - interval '1 day', geometry_updated_at = now() - interval '1 day'"); err != nil {
+		t.Fatal(err)
+	}
+	before := list()
+	for name, want := range map[string]string{"Bukva": "completed", "Cer": "insufficient", "Hrast": "pending"} {
+		if got := before[name]; got.Check.Status != want || (got.Check.CheckedAt == nil) != (want == "pending") || got.PinnedAt != nil {
+			t.Errorf("%s: očekivano %s, a dobijeno %+v", name, want, got)
+		}
+	}
+
+	monitoring.Enabled = true
+	monitoring.Source = &recordingSource{}
+	bukva := "/v1/parcels/" + before["Bukva"].ID
+	as.PatchJSON(bukva, map[string]any{"monitoring_status": "paused"}).AssertOK()
+	paused := list()["Bukva"]
+	as.PatchJSON(bukva, map[string]any{"pinned": true}).AssertOK()
+	if _, err := db.Exec(ctx, "update parcels set pinned_at = pinned_at - interval '1 hour' where pinned_at is not null"); err != nil {
+		t.Fatal(err)
+	}
+	first := list()["Bukva"]
+	as.PatchJSON(bukva, map[string]any{"pinned": true}).AssertOK()
+	again := list()["Bukva"]
+	if first.PinnedAt == nil || again.PinnedAt == nil || !again.PinnedAt.Equal(*first.PinnedAt) {
+		t.Errorf("ponovljeno kačenje čuva prvo vreme: %v, %v", first.PinnedAt, again.PinnedAt)
+	}
+	if !again.UpdatedAt.Equal(paused.UpdatedAt) || !again.GeometryUpdatedAt.Equal(paused.GeometryUpdatedAt) || list()["Cer"].PinnedAt != nil {
+		t.Errorf("kačenje menja samo pinned_at te parcele: %+v, pre %+v", again, paused)
+	}
+	as.PatchJSON(bukva, map[string]any{"name": "Bukva"}).AssertOK()
+	if list()["Bukva"].PinnedAt == nil {
+		t.Error("izmena bez pinned ne otkačinje parcelu")
+	}
+	as.PatchJSON(bukva, map[string]any{"pinned": false}).AssertOK()
+	if list()["Bukva"].PinnedAt != nil {
+		t.Error("parcela je otkačena")
+	}
+	queued.AssertNothingPushed()
+}
+
 // Nova granica ne čeka redovan termin, a izmena imena ne pokreće ništa. Merenja stare granice
 // se ne ocenjuju kao da su za novu.
 func TestANewBoundaryIsCheckedRightAway(t *testing.T) {
