@@ -40,22 +40,22 @@
         (resized)="listWidth.change($event)" />
     }
     <div class="stage">
-      <noro-parcel-map [parcels]="mapParcels()" [selected]="current" [changeSummary]="changeSummary()" (picked)="pick($event)"
-        [draft]="draft()?.points() ?? null" [activeVertex]="draft()?.active() ?? null" [invalidVertex]="draft()?.conflict() ?? null"
-        (dragged)="!saving() && draft()?.move($event.index, $event.point)"
-        (placed)="!saving() && draft()?.place($event)" (vertex)="!saving() && chooseVertex($event)" (available)="mapReady.set(true)" />
-      @if (draft(); as edit) {
-        <noro-boundary-editor [draft]="edit" [saving]="saving()" (confirmed)="confirm()" (cancelled)="draft.set(null)" />
+      <noro-parcel-map [parcels]="view.mapParcels()" [selected]="current" [changeSummary]="view.changeSummary()" (picked)="pick($event)"
+        [draft]="boundary.draft()?.points() ?? null" [activeVertex]="boundary.draft()?.active() ?? null" [invalidVertex]="boundary.draft()?.conflict() ?? null"
+        (dragged)="boundary.move($event.index, $event.point)"
+        (placed)="boundary.place($event)" (vertex)="boundary.choose($event)" (available)="mapReady.set(true)" />
+      @if (boundary.draft(); as edit) {
+        <noro-boundary-editor [draft]="edit" [saving]="boundary.saving()" (confirmed)="boundary.save()" (cancelled)="boundary.cancel()" />
       } @else {
-        @if (days().length > 1) {
-          <noro-parcel-timeline [days]="days()" [parcelDays]="parcelDays()" [index]="index()" (indexChange)="selectDate($event)" />
+        @if (view.days().length > 1) {
+          <noro-parcel-timeline [days]="view.days()" [parcelDays]="view.parcelDays()" [index]="view.index()" (indexChange)="selectDate($event)" />
         }
         @if (compact() && prompt(); as item) {
           <button type="button" class="noro-list-item review" [class.alert]="item.icon === 'warning'" aria-haspopup="dialog" (click)="toggle('details')">
             <noro-icon [name]="item.icon" /> <span>{{ item.title }}</span> <noro-icon name="next" />
           </button>
         }
-        @if (visibleDays().length) { <noro-satellite-source [days]="visibleDays()" /> }
+        @if (view.visibleDays().length) { <noro-satellite-source [days]="view.visibleDays()" /> }
       }
     </div>
     @if (!compact() && showDetails()) {
@@ -76,20 +76,20 @@
   </dialog>
 
   <ng-template #list>
-    <noro-parcel-list [parcels]="parcels()" [selected]="current" [changeIds]="changeIds()" [candidateIds]="candidateIds()" [(query)]="query"
+    <noro-parcel-list [parcels]="parcels()" [selected]="current" [changeIds]="view.changeIds()" [candidateIds]="view.candidateIds()" [(query)]="query"
       (picked)="sheet.open && sheet.close()" (action)="action($event.value, $event.id)" />
   </ng-template>
 
   <ng-template #details>
     <section class="details noro-stack" aria-label="Detalji parcele">
-      @if (review(); as item) {
+      @if (view.review(); as item) {
         @if (item.open) {
           <ng-container [ngTemplateOutlet]="checked" [ngTemplateOutletContext]="{ $implicit: item }" />
           <hr class="noro-separator">
         }
       }
       <ng-template #checked let-item>
-        <noro-parcel-check [parcel]="current" [check]="item.check" [state]="item.state" (answered)="answered($event)" />
+        <noro-parcel-check [parcel]="current" [check]="item.check" [state]="item.state" (answered)="view.answered($event)" />
       </ng-template>
       <dl class="noro-stack">
         <div class="monitoring">
@@ -119,8 +119,8 @@
         <noro-icon [name]="current.pausedBy ? 'play' : 'pause'" />
         {{ current.pausedBy ? 'Nastavi praćenje' : 'Pauziraj praćenje' }}
       </button>
-      @if (mapReady() && !draft()) {
-        @if (editable()) {
+      @if (mapReady() && !boundary.draft()) {
+        @if (boundary.editable()) {
           <button type="button" class="noro-button action" data-variant="ghost" (click)="edit()">
             <noro-icon name="edit" />
             Uredi granicu
@@ -130,21 +130,21 @@
         }
       }
       <hr class="noro-separator">
-      @if (review(); as item) {
+      @if (view.review(); as item) {
         @if (!item.open) {
           <ng-container [ngTemplateOutlet]="checked" [ngTemplateOutletContext]="{ $implicit: item }" />
           <hr class="noro-separator">
         }
-      } @else if (check.error()) {
+      } @else if (view.check.error()) {
         <p class="noro-caption" role="status">Stanje pregleda nije učitano.
-          <button type="button" class="noro-button" data-variant="ghost" (click)="check.reload()">Pokušaj ponovo</button></p>
+          <button type="button" class="noro-button" data-variant="ghost" (click)="view.check.reload()">Pokušaj ponovo</button></p>
       }
-      @if (day(); as value) {
+      @if (view.day(); as value) {
         <strong>Do {{ value | day:'until' }}</strong>
       }
       <noro-collection-status [state]="alerts" [compact]="true" loadingMessage="Učitavanje upozorenja…"
         errorMessage="Upozorenja nisu učitana." staleMessage="Upozorenja nisu osvežena." />
-      @if (alert(); as item) {
+      @if (view.alert(); as item) {
         <a class="notice noro-list-item" [class.candidate]="item.status === 'candidate'" routerLink="/alerts" [queryParams]="{parcel: current.id}">
           <noro-icon [name]="item.status === 'candidate' ? 'pending' : 'warning'" />
           <span>{{ item.title }}</span>
@@ -152,21 +152,21 @@
           @if (item.status === 'candidate') { <span class="noro-caption">Čeka potvrdu sledećim snimkom</span> }
           <span class="noro-caption">{{ item.location }}@if (item.area !== null) { · {{ item.area | hectares }} }</span>
           <span class="noro-caption">{{ item.date | day }}</span>
-          @if (stale()) { <span class="noro-caption">Upozorenje se odnosi na prethodnu granicu.</span> }
+          @if (view.stale()) { <span class="noro-caption">Upozorenje se odnosi na prethodnu granicu.</span> }
         </a>
         @if (item.status === 'confirmed') {
           <fieldset [noroAlertAnswer]="item.id" [feedback]="item.feedback" [options]="answers">
             <legend>Da li je upozorenje tačno?</legend>
           </fieldset>
         }
-      } @else if (alerts.ready() && review()?.compared) {
+      } @else if (alerts.ready() && view.review()?.compared) {
         <span class="noro-caption">Nema zabeleženih upozorenja.</span>
       }
       @if (!current.pausedBy) {
-        <noro-optical-pause [until]="opticalUntil()" />
+        <noro-optical-pause [until]="view.opticalUntil()" />
         <noro-season-notice />
       }
-      @if (compact() && !review()?.check?.lastImage && alert(); as item) { <noro-satellite-source [days]="[item.date]" /> }
+      @if (compact() && !view.review()?.check?.lastImage && view.alert(); as item) { <noro-satellite-source [days]="[item.date]" /> }
 
     </section>
   </ng-template>
