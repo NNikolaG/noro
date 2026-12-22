@@ -34,6 +34,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Podešavanja su pregled umesto dugačkog obrasca: ime, email, lozinka, uređaji i paket stoje u redovima, a polja za promenu emaila i lozinke ili brisanje naloga otvaraju se tek kad ih zatražiš.
+
 - Navigacija na vrhu pokazuje tvoj paket i dugme za dodavanje parcele, a na dnu profil sa podešavanjima, temom i odjavom. Kad neko upozorenje čeka tvoj odgovor, vidi se i u navigaciji i vodi pravo na promenu na mapi. Na upozorenje sada možeš da odgovoriš i u detaljima parcele, bez povratka na spisak.
 
 - Parcele koje najčešće gledaš možeš da zakačiš na vrh spiska, iz menija pored parcele. Važi na svim tvojim uređajima.

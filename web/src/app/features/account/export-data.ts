@@ -18,11 +18,11 @@ function exportFileName(response: HttpResponse<unknown>, today: Date): string {
   selector: 'noro-export-data',
   imports: [Icon],
   template: `
-    <header>
-      <h2>Tvoji podaci</h2>
-      <p id="export-description">Profil, paket, uređaji, parcele i upozorenja u jednoj JSON datoteci.</p>
-    </header>
-    <div class="actions">
+    <div class="noro-setting">
+      <div>
+        Izvoz podataka
+        <p id="export-description">Profil, paket, uređaji, parcele i upozorenja u jednoj JSON datoteci.</p>
+      </div>
       <button class="noro-button" type="button" aria-describedby="export-description"
         [attr.aria-disabled]="busy()" (click)="download()">
         @if (busy()) {
@@ -31,13 +31,12 @@ function exportFileName(response: HttpResponse<unknown>, today: Date): string {
           <noro-icon name="download" />
         }
         <span aria-live="polite">
-          <span [class.pending]="busy()">Preuzmi moje podatke</span>
-          @if (busy()) { <span>Priprema podataka…</span> }
+          <span [class.pending]="busy()">Preuzmi</span>
+          @if (busy()) { <span>Priprema…</span> }
         </span>
       </button>
     </div>
   `,
-  styleUrl: './settings.scss',
   styles: `
     button { display: inline-flex; align-items: center; gap: var(--noro-gap-inline); }
     button[aria-disabled=true] { cursor: progress; }

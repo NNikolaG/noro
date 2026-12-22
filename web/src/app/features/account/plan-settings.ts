@@ -1,43 +1,41 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 import { PlanStore } from '../../core/billing/plan-store';
 import { SeasonNotice } from '../../core/billing/season-notice';
-import { Workspace } from '../../core/shell/workspace';
 import { HectaresPipe } from '../../ui/hectares';
 import { formatDays } from '../../ui/plural';
-import { Icon } from '../../ui/icon';
 import { PlanPurchase } from './plan-purchase';
 
 @Component({
   selector: 'noro-plan-settings',
-  imports: [HectaresPipe, Icon, PlanPurchase, RouterLink, SeasonNotice],
+  imports: [HectaresPipe, PlanPurchase, SeasonNotice],
   template: `
     @if (plan.current(); as item) {
+      <section aria-labelledby="plan-title">
       <header>
-        <h2>{{ item.name }}</h2>
+        <h2 id="plan-title">Paket {{ item.name }}</h2>
         @if (plan.expiry(); as end) { <p>{{ end.label }} <time [attr.datetime]="end.at">{{ end.date }}</time></p> }
       </header>
-      <dl>
-        <div>
+      <dl class="noro-settings">
+        <div class="noro-setting">
           <dt>Praćene parcele</dt>
           <dd>{{ item.parcels }} <span>@if (item.parcelLimit === null) { · bez ograničenja } @else { od {{ item.parcelLimit }} }</span></dd>
           @if (item.parcelLimit !== null && item.parcelLimit > 0) {
             <dd class="track"><meter aria-label="Praćene parcele" [max]="item.parcelLimit" [value]="item.parcels"></meter></dd>
           }
         </div>
-        <div>
+        <div class="noro-setting">
           <dt>Površina</dt>
           <dd>{{ item.area | hectares }} <span>@if (item.areaLimit === null) { · bez ograničenja } @else { od {{ item.areaLimit | hectares }} }</span></dd>
           @if (item.areaLimit !== null && item.areaLimit > 0) {
             <dd class="track"><meter aria-label="Površina u hektarima" [max]="item.areaLimit" [value]="item.area"></meter></dd>
           }
         </div>
-        <div>
+        <div class="noro-setting">
           <dt>Satelitski snimci</dt>
           <dd>{{ item.radar ? 'Optika i radar' : 'Samo optika' }}</dd>
         </div>
-        <div>
+        <div class="noro-setting">
           <dt>Provera novih snimaka</dt>
           <dd>Na {{ formatDays(item.intervalDays) }}</dd>
         </div>
@@ -64,8 +62,8 @@ import { PlanPurchase } from './plan-purchase';
           }
         }
       </p>
-      @if (plan.purchasable()) { <noro-plan-purchase /> }
-      <a class="noro-button" data-variant="ghost" [routerLink]="workspace.map()">Pregledaj parcele <noro-icon name="next" /></a>
+      </section>
+      @if (plan.purchasable()) { <section aria-labelledby="purchase-title"><noro-plan-purchase /></section> }
     } @else if (plan.status.error()) {
       <p role="alert">Podaci o paketu nisu učitani.</p>
       <button type="button" class="noro-button" (click)="plan.status.reload()">Pokušaj ponovo</button>
@@ -76,9 +74,7 @@ import { PlanPurchase } from './plan-purchase';
   styleUrl: './settings.scss',
   styles: `
     dl, dd, p { margin: 0; }
-    dl { display: grid; gap: var(--noro-gap-control); font: var(--noro-label); }
-    dl div { display: flex; flex-wrap: wrap; gap: var(--noro-gap-inline); }
-    dd { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+    dd { font-variant-numeric: tabular-nums; }
     dd span { color: var(--noro-text-muted); }
     .track { flex-basis: 100%; }
     meter {
@@ -95,11 +91,9 @@ import { PlanPurchase } from './plan-purchase';
     }
     .noro-button { justify-self: start; }
     .activation:empty { display: none; }
-    a { margin-inline-start: calc(-1 * var(--noro-control-padding)); text-decoration: none; gap: var(--noro-gap-inline); }
   `,
 })
 export class PlanSettings {
   protected readonly formatDays = formatDays;
   protected readonly plan = inject(PlanStore);
-  protected readonly workspace = inject(Workspace);
 }

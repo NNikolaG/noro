@@ -16,12 +16,14 @@ const lastUsed = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'lo
   template: `
     <header>
       <h2 id="sessions-title">Uređaji</h2>
-      <p>Uređaji na kojima si prijavljen. Odjavi one koje ne prepoznaješ.</p>
+      @if (others()) {
+        <button type="button" class="noro-button" data-variant="ghost" [attr.aria-disabled]="busy()" (click)="revokeOthers()">Odjavi sve ostale</button>
+      }
     </header>
     @if (sessions.error()) {
       <p class="noro-caption"><span role="alert">Lista uređaja nije učitana.</span> <button type="button" class="link" (click)="reload()">Pokušaj ponovo</button></p>
     } @else if (sessions.hasValue()) {
-      <ul aria-labelledby="sessions-title">
+      <ul class="noro-settings" aria-labelledby="sessions-title">
         @for (session of rows(); track session.id) {
           <li>
             <noro-icon [name]="session.icon" />
@@ -37,11 +39,6 @@ const lastUsed = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'lo
           </li>
         }
       </ul>
-      @if (others()) {
-        <div class="actions">
-          <button type="button" class="noro-button" [attr.aria-disabled]="busy()" (click)="revokeOthers()">Odjavi sve ostale uređaje</button>
-        </div>
-      }
     } @else {
       <div class="noro-skeleton" aria-hidden="true"></div>
       <span class="noro-caption" role="status">Učitavanje uređaja…</span>
@@ -49,14 +46,13 @@ const lastUsed = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'lo
   `,
   styleUrl: './settings.scss',
   styles: `
-    ul { margin: 0; padding: 0; list-style: none; }
+    :host { display: grid; gap: var(--noro-gap-control); }
     li {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
-      column-gap: var(--noro-gap-inline);
-      padding-block: var(--noro-gap-inline);
-      & + li { border-block-start: 1px solid var(--noro-divider); }
+      column-gap: var(--noro-gap-control);
+      padding: var(--noro-gap-control) var(--noro-gap-stack);
     }
     noro-icon { grid-row: span 2; color: var(--noro-text-muted); }
     .name {
@@ -65,6 +61,7 @@ const lastUsed = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'lo
     }
     .meta { grid-column: 2; color: var(--noro-text-muted); font: var(--noro-caption); }
     li > button { grid-column: 3; grid-row: 1 / span 2; }
+    p { margin: 0; }
     .noro-skeleton { block-size: var(--noro-control-height); }
     .noro-caption[role='status'] { position: absolute; clip-path: inset(50%); }
   `,

@@ -1,18 +1,20 @@
-// Odeljak ekrana naloga: naslov sa opisom, pa sadržaj; odeljke deli tanka linija.
-:host {
-  display: grid;
-  gap: var(--noro-gap-stack);
-  padding-block: var(--noro-gap-panel);
-  min-inline-size: 0;
-}
+// Stranica podešavanja: odeljci sa naslovom i grupom redova (`.noro-settings` u styles/_controls.scss).
+section { display: grid; gap: var(--noro-gap-control); min-inline-size: 0; }
+section + section { margin-block-start: var(--noro-gap-section); }
 
-header { display: grid; gap: var(--noro-gap-tight); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--noro-gap-tight) var(--noro-gap-stack); min-block-size: var(--noro-control-height); }
+header > :first-child { flex: 1; }
 h2 { margin: 0; font: var(--noro-panel-title); }
 header p { margin: 0; color: var(--noro-text-muted); font: var(--noro-label); }
 
-form { display: grid; gap: var(--noro-gap-stack); }
+// Obrazac u otvorenom redu.
+form {
+  display: grid;
+  gap: var(--noro-gap-stack);
+  max-inline-size: var(--noro-account-width);
+  padding: var(--noro-gap-tight) var(--noro-gap-stack) var(--noro-gap-stack);
+}
 .hint { color: var(--noro-text-muted); font: var(--noro-caption); }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--noro-gap-inline); }
 
 // Tekstualna radnja unutar rečenice (npr. „Pošalji link ponovo”).
 .link {

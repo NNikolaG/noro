@@ -12,24 +12,26 @@ const period: Record<Billing, string> = { year: 'godišnje', month: 'mesečno' }
   selector: 'noro-plan-purchase',
   imports: [RouterLink],
   template: `
-    <h3>Pretplata</h3>
-    <p class="noro-caption">Plaćeni paketi uz optiku koriste i radar tokom cele godine, a nove snimke proveravamo na 3 dana.</p>
+    <header>
+    <h2 id="purchase-title">Pretplata</h2>
     <fieldset class="noro-radio-group">
-      <legend>Plaćanje</legend>
-      <div class="noro-segments">
+      <legend class="visually-hidden">Plaćanje</legend>
+      <div class="noro-segments" data-fit="content">
         <label><input type="radio" name="billing" value="year" [checked]="billing() === 'year'" (change)="billing.set('year')">Godišnje</label>
         <label><input type="radio" name="billing" value="month" [checked]="billing() === 'month'" (change)="billing.set('month')">Mesečno</label>
       </div>
     </fieldset>
+    </header>
+    <p class="noro-caption">Plaćeni paketi uz optiku koriste i radar tokom cele godine, a nove snimke proveravamo na 3 dana.</p>
     @if (offers.hasValue()) {
-      <ul>
+      <ul class="noro-settings">
         @for (offer of shown(); track offer.priceId) {
-          <li>
-            <span class="name">{{ offer.name }}</span>
-            <span class="price">{{ offer.total }} {{ period[offer.billing] }}</span>
-            <button type="button" class="noro-button" data-variant="primary" [disabled]="opening()" (click)="buy(offer)">
-              Izaberi {{ offer.name }}
-            </button>
+          <li class="noro-setting">
+            <div>
+              {{ offer.name }}
+              <p class="price">{{ offer.total }} {{ period[offer.billing] }}</p>
+            </div>
+            <button type="button" class="noro-button" [attr.aria-label]="'Izaberi ' + offer.name" [disabled]="opening()" (click)="buy(offer)">Izaberi</button>
           </li>
         }
       </ul>
@@ -46,15 +48,13 @@ const period: Record<Billing, string> = { year: 'godišnje', month: 'mesečno' }
       <p class="noro-caption" role="status">Učitavanje cena…</p>
     }
   `,
+  styleUrl: './settings.scss',
   styles: `
-    :host { display: grid; gap: var(--noro-gap-stack); }
-    h3, p { margin: 0; }
-    h3 { font: var(--noro-panel-title); }
-    ul { display: grid; gap: var(--noro-gap-stack); margin: 0; padding: 0; list-style: none; }
-    li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--noro-gap-inline); font: var(--noro-label); }
+    :host { display: grid; gap: var(--noro-gap-control); }
+    p { margin: 0; }
+    .noro-segments label { padding-inline: var(--noro-gap-control); white-space: nowrap; }
     a { color: var(--noro-action); }
-    .price { color: var(--noro-text-muted); font-variant-numeric: tabular-nums; }
-    button { margin-inline-start: auto; }
+    .price { font-variant-numeric: tabular-nums; }
   `,
 })
 export class PlanPurchase {

@@ -5,12 +5,10 @@ import { Theme } from '../../core/theme';
 @Component({
   selector: 'noro-appearance',
   template: `
-    <header>
-      <h2>Tema</h2>
-      <p>Sistemska tema prati izgled uređaja. Izbor se čuva u ovom pregledaču.</p>
-    </header>
+    <section>
+    <header><h2>Tema</h2></header>
     <fieldset class="noro-radio-group">
-      <legend>Izgled radnog prostora</legend>
+      <legend class="visually-hidden">Tema</legend>
       <div class="choices">
         @for (option of theme.options; track option.value) {
           <label>
@@ -26,9 +24,12 @@ import { Theme } from '../../core/theme';
         }
       </div>
     </fieldset>
+    <p class="hint">Sistemska tema prati izgled uređaja. Izbor se čuva u ovom pregledaču.</p>
+    </section>
   `,
   styleUrl: './settings.scss',
   styles: `
+    p { margin: 0; }
     .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--noro-gap-control); }
     label { cursor: pointer; font: var(--noro-label); }
     .choice { display: flex; align-items: center; gap: var(--noro-gap-tight); min-block-size: var(--noro-control-height); }

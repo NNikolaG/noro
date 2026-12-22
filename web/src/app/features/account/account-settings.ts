@@ -12,17 +12,25 @@ import { SessionList } from './session-list';
   selector: 'noro-account-settings',
   imports: [ProfileForm, EmailForm, PasswordForm, SessionList, ExportData, DeleteAccountForm],
   template: `
-    <noro-profile-form />
-    <noro-email-form />
-    <noro-password-form (changed)="sessions().reload()" />
-    <noro-session-list />
-    <noro-export-data />
-    <noro-delete-account-form />
+    <section aria-labelledby="profile-title">
+      <header><h2 id="profile-title">Profil i prijava</h2></header>
+      <div class="noro-settings">
+        <noro-profile-form />
+        <noro-email-form />
+        <noro-password-form (changed)="sessions().reload()" />
+      </div>
+    </section>
+    <section aria-labelledby="sessions-title"><noro-session-list /></section>
+    <section aria-labelledby="data-title">
+      <header><h2 id="data-title">Podaci i nalog</h2></header>
+      <div class="noro-settings">
+        <noro-export-data />
+        <noro-delete-account-form />
+      </div>
+    </section>
   `,
-  styles: `
-    :host { display: grid; }
-    :host > * + * { border-block-start: 1px solid var(--noro-divider); }
-  `,
+  styleUrl: './settings.scss',
+  styles: '.noro-settings > * { display: block; }',
 })
 export class AccountSettings {
   protected readonly sessions = viewChild.required(SessionList);

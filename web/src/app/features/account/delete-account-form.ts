@@ -12,51 +12,65 @@ import { submission } from './account-form';
   selector: 'noro-delete-account-form',
   imports: [FormField, FormRoot, FieldFeedback, PasswordField],
   template: `
-    <header>
-      <h2 id="delete-account-title">Brisanje naloga</h2>
-    </header>
-    <p class="noro-alert" data-tone="error" id="delete-account-warning">
-      <strong>Brisanje se ne može opozvati.</strong>
-      Nalog nestaje odmah, zajedno sa svim parcelama i upozorenjima, i odjavljuješ se sa svih uređaja.
-    </p>
-    @if (plan.current(); as item) {
-      @if (item.renews) {
+    <details #row (toggle)="row.open || clear()">
+      <summary class="noro-setting">
+        <span id="delete-account-title">Brisanje naloga</span>
+        <span class="noro-button when-closed" data-variant="danger">Obriši nalog</span>
+        <span class="noro-button when-open">Otkaži</span>
+      </summary>
+      <div class="warnings">
+      <p class="noro-alert" data-tone="error" id="delete-account-warning">
+        <strong>Brisanje se ne može opozvati.</strong>
+        Nalog nestaje odmah, zajedno sa svim parcelama i upozorenjima, i odjavljuješ se sa svih uređaja.
+      </p>
+      @if (plan.current(); as item) {
+        @if (item.renews) {
+          <p class="noro-alert" data-tone="warning" id="delete-account-subscription">
+            <strong>Prvo otkaži pretplatu.</strong>
+            Brisanje naloga je ne otkazuje, pa bi se i dalje naplaćivala.
+            @if (plan.managedIn(); as where) { <span>{{ where }}</span> }
+          </p>
+        }
+      } @else {
+        <!-- Dok paket nije poznat, ne tvrdimo ni da pretplata postoji ni da je nema. -->
         <p class="noro-alert" data-tone="warning" id="delete-account-subscription">
-          <strong>Prvo otkaži pretplatu.</strong>
-          Brisanje naloga je ne otkazuje, pa bi se i dalje naplaćivala.
-          @if (plan.managedIn(); as where) { <span>{{ where }}</span> }
+          <strong>Ako imaš pretplatu, prvo je otkaži.</strong>
+          Brisanje naloga je ne otkazuje, pa bi se i dalje naplaćivala. Otkazuje se tamo gde je kupljena.
         </p>
       }
-    } @else {
-      <!-- Dok paket nije poznat, ne tvrdimo ni da pretplata postoji ni da je nema. -->
-      <p class="noro-alert" data-tone="warning" id="delete-account-subscription">
-        <strong>Ako imaš pretplatu, prvo je otkaži.</strong>
-        Brisanje naloga je ne otkazuje, pa bi se i dalje naplaćivala. Otkazuje se tamo gde je kupljena.
-      </p>
-    }
-    <form [formRoot]="form" aria-labelledby="delete-account-title" aria-describedby="delete-account-warning delete-account-subscription">
-      <div class="noro-field">
-        <label for="delete-account-password">Lozinka</label>
-        <noro-password-field>
-          <input id="delete-account-password" class="noro-input" type="password" autocomplete="current-password"
-            [formField]="form.password" #password="noroField">
-        </noro-password-field>
-        <span class="noro-field-error" [id]="password.errorId">{{ password.message() }}</span>
       </div>
-      <div class="actions">
-        <button class="noro-button" data-variant="danger" type="submit" aria-describedby="delete-account-warning delete-account-subscription" [attr.aria-disabled]="form().submitting()">
-          {{ form().submitting() ? 'Brisanje…' : 'Trajno obriši nalog' }}
-        </button>
-      </div>
-    </form>
+      <form [formRoot]="form" aria-labelledby="delete-account-title" aria-describedby="delete-account-warning delete-account-subscription">
+        <div class="noro-field">
+          <label for="delete-account-password">Lozinka</label>
+          <noro-password-field>
+            <input id="delete-account-password" class="noro-input" type="password" autocomplete="current-password"
+              [formField]="form.password" #password="noroField">
+          </noro-password-field>
+          <span class="noro-field-error" [id]="password.errorId">{{ password.message() }}</span>
+        </div>
+          <button class="noro-button" data-variant="danger" type="submit" aria-describedby="delete-account-warning delete-account-subscription" [attr.aria-disabled]="form().submitting()">
+            {{ form().submitting() ? 'Brisanje…' : 'Trajno obriši nalog' }}
+          </button>
+      </form>
+    </details>
   `,
   styleUrl: './settings.scss',
-  styles: '.noro-alert { margin: 0; }',
+  styles: `
+    .warnings { display: grid; gap: var(--noro-gap-inline); padding: var(--noro-gap-tight) var(--noro-gap-stack) var(--noro-gap-control); }
+    .noro-alert { margin: 0; }
+    [type='submit'] { justify-self: start; }
+  `,
 })
 export class DeleteAccountForm {
   private readonly auth = inject(Auth);
   protected readonly plan = inject(PlanStore);
   private readonly model = signal({ password: '' });
+
+  /** Zatvoren red ne zadržava unetu lozinku. */
+  protected clear() {
+    this.model.set({ password: '' });
+    this.form().reset();
+  }
 
   protected readonly form = form(
     this.model,

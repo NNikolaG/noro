@@ -40,3 +40,9 @@ export function submission<T extends object>(send: (field: FieldTree<T>) => Prom
     onInvalid: focusFirstError,
   };
 }
+
+/** Zatvara red podešavanja posle uspešnog slanja i vraća fokus na njega, jer obrazac više nije vidljiv. */
+export function closeRow(row: HTMLDetailsElement) {
+  row.open = false;
+  row.querySelector('summary')?.focus();
+}

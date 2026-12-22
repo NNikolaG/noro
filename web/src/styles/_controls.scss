@@ -135,6 +135,41 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
   }
 }
 
+/* Grupa podešavanja: red po podešavanju, naziv i opis levo, vrednost ili radnja desno.
+   `details` u grupi je red koji otvara obrazac. `span.noro-button` u `summary` je samo izgled dugmeta. */
+.noro-settings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--noro-divider);
+  border-radius: var(--noro-panel-radius);
+
+  > * + * { border-block-start: 1px solid var(--noro-divider); }
+  summary {
+    list-style: none;
+    border-radius: var(--noro-panel-radius);
+    cursor: pointer;
+    &::-webkit-details-marker { display: none; }
+    @media (hover: hover) and (pointer: fine) {
+      &:hover .noro-button { background: var(--noro-button-hover); }
+    }
+    &:active .noro-button { background: var(--noro-button-pressed); }
+  }
+  details[open] .when-closed, details:not([open]) .when-open { display: none; }
+}
+
+.noro-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--noro-gap-tight) var(--noro-gap-stack);
+  padding: var(--noro-gap-control) var(--noro-gap-stack);
+  font: var(--noro-label);
+
+  > :first-child { flex: 1 1 10rem; min-inline-size: 0; overflow-wrap: anywhere; }
+  p { margin: 0; color: var(--noro-text-muted); font: var(--noro-caption); }
+}
+
 /* Dugme koje ostaje u fokusu i kad radnja nije moguća izgleda isto kao isključeno. */
 :where(.noro-button)[aria-disabled='true'],
 :where(.noro-button, .noro-input, .noro-select):disabled, .noro-check:has(input:disabled) {

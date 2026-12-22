@@ -24,7 +24,7 @@ import { Icon } from '../../ui/icon';
   styles: `
     :host { display: block; max-inline-size: var(--noro-settings-width); margin-inline: auto; }
     h1 { margin: 0; font: var(--noro-panel-title); }
-    nav { margin: 0; flex-wrap: wrap; }
+    nav { margin-block-end: var(--noro-gap-panel); flex-wrap: wrap; }
   `,
 })
 export class Settings {
