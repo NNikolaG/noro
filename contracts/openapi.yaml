@@ -32,7 +32,7 @@ info:
 
     ### Kad stigne 401
 
-    1. Na bilo kojoj ruti osim `/auth/*`: pozovi **jednom** `POST /auth/refresh`, pa ponovi originalni zahtev.
+    1. Na bilo kojoj ruti osim `/auth/*`, i na `/auth/logout`: pozovi **jednom** `POST /auth/refresh`, pa ponovi originalni zahtev.
     2. Ako `refresh` vrati **401**, sesija je gotova: pošalji korisnika na prijavu.
     3. Ako `refresh` vrati **409** (`refresh-conflict`), drugi zahtev (npr. drugi tab) je upravo osvežio sesiju: samo ponovi originalni zahtev. Na vebu pregledač već ima nove kolačiće.
     4. Kad više zahteva u istoj aplikaciji istovremeno dobije 401, osveži **samo jednom** i neka ostali sačekaju taj rezultat.
@@ -259,7 +259,12 @@ paths:
       tags: [identity]
       operationId: logout
       summary: Odjava sa ovog uređaja
-      description: Opoziva trenutnu sesiju. Veb dobija i brisanje kolačića.
+      description: |
+        Opoziva trenutnu sesiju. Veb dobija i brisanje kolačića.
+
+        401 ne znači da je sesija gotova, nego da je pristupni token istekao: osveži je i ponovi
+        odjavu. Bez toga token za osvežavanje i dalje važi, pa je korisnik posle ponovnog
+        otvaranja aplikacije opet prijavljen.
       responses:
         '204':
           description: Odjavljen

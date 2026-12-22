@@ -107,6 +107,10 @@ export interface paths {
         /**
          * Odjava sa ovog uređaja
          * @description Opoziva trenutnu sesiju. Veb dobija i brisanje kolačića.
+         *
+         *     401 ne znači da je sesija gotova, nego da je pristupni token istekao: osveži je i ponovi
+         *     odjavu. Bez toga token za osvežavanje i dalje važi, pa je korisnik posle ponovnog
+         *     otvaranja aplikacije opet prijavljen.
          */
         post: operations["logout"];
         delete?: never;
