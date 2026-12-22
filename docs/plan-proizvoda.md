@@ -1,6 +1,6 @@
 # Noro: plan proizvoda za nadzor imanja
 
-Verzija od 11. 12. 2026. Izvor: Claude Doc "Plan proizvoda: satelitski nadzor parcela i terena".
+Verzija od 11. 12. 2026, stanje i odluke dopunjeni 22. 12. 2026. Izvor: Claude Doc "Plan proizvoda: satelitski nadzor parcela i terena". Gde se plan i kasnija odluka razlikuju, važi odluka iz [docs/odluke/](odluke/README.md).
 
 Gradimo jedan proizvod (API, obrada satelitskih podataka, veb i nativne mobilne aplikacije za iOS i Android) za nadzor zemljišta iz satelita, koja počinje upozorenjem o seči i krčenju na parceli, a kasnije dodaje izveštaje o šteti, snimke na zahtev, panel za opštine i praćenje pomeranja tla.
 
@@ -9,7 +9,7 @@ Gradimo jedan proizvod (API, obrada satelitskih podataka, veb i nativne mobilne 
 - **Trošak:** podaci su besplatni, a za prve korisnike dovoljan je besplatan server (Oracle Cloud); plaćeni server od oko 100 € mesečno treba tek za obradu cele Srbije.
 - **Naplata iz Srbije:** na vebu Paddle (odluka `docs/odluke/0016-paddle-za-veb.md`; Stripe ne radi sa srpskim firmama), domaći IPS kasnije, u aplikacijama App Store i Google Play, faktura za firme i opštine. Jedna pretplata po nalogu važi svuda (odluka `docs/odluke/0015-naplata-po-platformi-ista-pretplata.md`).
 - **Glavni rizik:** licenca za prikaz komercijalnih snimaka korisniku; doplata čeka pisanu potvrdu provajdera.
-- **Prvi korak:** dve nedelje provere algoritma na poznatim sečama, pa MVP na vebu za 6–8 nedelja.
+- **Gde smo:** provera algoritma (faza 0) je završena, a MVP na vebu (faza 1) je u izradi; vidi [stanje faze 1](#stanje-faze-1).
 
 ## Servisi i redosled uvođenja
 
@@ -48,7 +48,7 @@ Korisnik nacrta parcelu, dobije upozorenje kad se na njoj nešto promeni, ode na
 | Uvoz parcele | Otprema KML, KMZ, GeoJSON ili zipovan shapefile, npr. od geometra | da | ne | MVP |
 | Obilazak granice | Hoda duž granice sa telefonom, aplikacija od GPS traga pravi poligon | ne | da | Faza 2 |
 | Grupe parcela | Grupiše parcele (npr. "Šuma Gornji kraj") i podešava ih zajedno | da | da | Faza 2 |
-| Mapa i vremenska traka | Oštra satelitska podloga (MapTiler ili Mapbox, sa datumom snimka) da korisnik prepozna svoje imanje, a preko nje Sentinel slojevi: prave boje, zelenilo (NDVI), radar i označene promene. Klizičem prolazi kroz datume. Sentinel (10 m) ne prikazujemo kao "fotografiju šume": izbliza je mutan i ne prepoznaje se ni selo | da | da | MVP |
+| Mapa i vremenska traka | Satelitska podloga da korisnik prepozna svoje imanje (za početak iz Copernicus snimaka, jer MapTiler i Mapbox ne dozvoljavaju komercijalno crtanje preko svoje slike, vidi [satelitska-podloga.md](satelitska-podloga.md)), a preko nje Sentinel slojevi: prave boje, zelenilo (NDVI), radar i označene promene. Klizičem prolazi kroz datume. Sentinel (10 m) ne prikazujemo kao "fotografiju šume": izbliza je mutan i ne prepoznaje se ni selo | da | da | MVP |
 | Pre/posle | Podeljen ekran: dva datuma jedan pored drugog | da | da | MVP |
 | Obaveštenja | Bira kanal (push, e-pošta), osetljivost po parceli i tihe sate | da | da | MVP e-pošta, Faza 2 push |
 | Dnevnik parcele | Hronologija: upozorenja, kupljeni snimci, beleške i fotografije sa terena | da | da | MVP |
@@ -115,7 +115,7 @@ Ovo treba jasno reći korisniku, na sajtu i u uslovima korišćenja, da ne bi o�
 
 ### Tačnost po veličini promene
 
-Korisnik mora da zna sa kojom sigurnošću nešto tvrdimo. Kartica upozorenja zato uvek nosi površinu promene i nivo pouzdanosti, a uz parcelu koja je premala ili preuska piše da je nadzor ograničen. Brojevi ispod su polazna pretpostavka (piksel Sentinel-2 je 10 × 10 m, dakle 100 m²); faza 0 ih potvrđuje ili menja.
+Korisnik mora da zna sa kojom sigurnošću nešto tvrdimo. Kartica upozorenja zato uvek nosi površinu promene i nivo pouzdanosti, a uz parcelu koja je premala ili preuska piše da je nadzor ograničen. Brojevi ispod su polazna pretpostavka (piksel Sentinel-2 je 10 × 10 m, dakle 100 m²); faza 0 ih je uglavnom potvrdila (`analysis/RESULTS.md`).
 
 | Promena | Piksela | Šta tvrdimo |
 | --- | --- | --- |
@@ -179,11 +179,13 @@ Besplatan paket daje jednu parcelu sa pravim upozorenjima, da korisnik vidi vred
 | --- | --- | --- | --- |
 | Površina | 1 parcela, do 10 ha | do 50 ha, neograničen broj parcela | do 300 ha |
 | Satelitski izvori | Sentinel-2 (optika) | Sentinel-2 i Sentinel-1 (radar, radi i kad je oblačno) | Isto kao Čuvar |
-| Upozorenje o seči ili kršenju | Jednom nedeljno, u aplikaciji | Odmah po novom snimku: push i e-pošta | Isto, plus više primalaca (porodica, čuvar, lovočuvar) |
+| Upozorenje o seči ili krčenju | Provera jednom nedeljno; samo optika, pa od oktobra do aprila nema upozorenja | Provera na 3 dana, cele godine; e-pošta, kasnije push | Isto, plus više primalaca (porodica, čuvar, lovočuvar) |
 | Istorija parcele | 12 meseci | od 2017. | od 2017. |
 | Izveštaj o šteti (PDF pre/posle) | ne | 2 mesečno | neograničeno |
 | Deljenje parcele sa drugim nalogom | ne | ne | da |
 | Snimak visoke rezolucije | doplata | doplata | doplata, 10% popusta |
+
+U kodu su za sada površina, broj parcela, radar i učestalost provere ([odluka 0012](odluke/0012-paketi-kao-podaci.md)). Istorija je u svim paketima ista, od 1. januara pre dve godine, a mejl o upozorenju stiže i u besplatnom paketu. Ostali redovi se uvode kad dođe njihova funkcija.
 
 ### Doplate (za sve pakete)
 
@@ -321,8 +323,8 @@ Isprekidane linije su deo koji se uvodi tek kad backend sam obrađuje cele scene
 | Baza | PostgreSQL sa proširenjima (vidi ispod) | Parcele, prostorni upiti, vremenske serije, red poslova i raspored na jednom mestu |
 | Obrada, faze 1–2 | Sentinel Hub Statistical i Process API, poziva ih API direktno preko HTTP-a | Dok parcele staju u besplatnu kvotu, obrada je na strani Copernicusa, pa Python na serveru ne treba |
 | Obrada, od sopstvene obrade i faze 4 | Python radnici: rasterio, xarray, GDAL, pystac-client; za InSAR SNAP, ISCE2, MintPy | Za cele scene i InSAR alati postoje samo u Pythonu. Python ovde nije spor: računanje rade GDAL i NumPy, koji su napisani u C-u |
-| Red poslova | pgmq (red u PostgreSQL-u) | Poruke su JSON, a red se koristi preko SQL funkcija, pa radi iz Go-a i iz Pythona bez Redisa |
-| Raspored | pg_cron ili raspored iz Laravel Go | Provera novih scena, čišćenje starih isečaka |
+| Red poslova | `database` drajver Laravel Go-a ([odluka 0010](odluke/0010-red-poslova.md)); pgmq tek za razmenu sa Python obradom | Radi nad istim PostgreSQL-om, bez Redisa i bez našeg koda za red |
+| Raspored | Raspored iz Laravel Go; pg_cron za čist SQL | Provera novih snimaka, čišćenje isteklih podataka |
 | Skladište | S3-kompatibilno skladište (RustFS lokalno), snimci kao Cloud Optimized GeoTIFF (COG) | Isečci po parceli, jeftino čuvanje |
 | Prikaz mapa | Vektorske pločice parcela iz PostGIS-a (`ST_AsMVT`), rasterske pločice iz TiTilera, MapLibre GL JS na vebu i MapLibre Native na telefonima | Bez komercijalnih servisa za mape; isti stil na sve tri platforme |
 | Veb | Angular (poslednja verzija, sada 22) | Tvoj alat; pravila su u "Veb aplikacija" |
@@ -356,8 +358,8 @@ Rizici i kako se smanjuju:
 | Proširenje | Za šta | Od kada |
 | --- | --- | --- |
 | PostGIS | Parcele kao poligoni, provera i popravka geometrije (`ST_MakeValid`), površina, preklapanja, uvoz KML i GeoJSON (`ST_GeomFromKML`, `ST_GeomFromGeoJSON`), vektorske pločice (`ST_AsMVT`) | Faza 1 |
-| pgmq | Red poslova između API-ja i Python obrade | Faza 1 za poslove API-ja, kasnije i za obradu |
-| pg_cron | Periodični poslovi u samoj bazi | Faza 1 |
+| pgmq | Red poslova između API-ja i Python obrade | Od sopstvene obrade; instaliran, još se ne koristi |
+| pg_cron | Periodični poslovi u samoj bazi | Kad zatreba; instaliran, još se ne koristi |
 | Particionisane tabele (ugrađeno) ili TimescaleDB | Vremenske serije indeksa po parceli (NDVI, radarski odziv po datumu), brzi upiti za grafik i za prag upozorenja | Faza 1 particije; TimescaleDB samo ako zatreba |
 | postgis_raster | Statistika po parceli nad COG-om van baze (`ST_Clip`, `ST_SummaryStats`) | Sopstvena obrada: deo "statistika po parceli" može iz Pythona da pređe u SQL |
 | h3-pg | Heksagonalna mreža za zbirni prikaz promena po opštini | Faza 3 |
@@ -368,8 +370,8 @@ Rizici i kako se smanjuju:
 
 - Angular poslednje verzije (sada 22.3), ažurira se na svaku glavnu verziju preko `ng update`.
 - Samostalne (standalone) komponente, signali za stanje, rad bez zone.js (podrazumevano od verzije 21), novi kontrolni tok u šablonima (`@if`, `@for`), `inject()` umesto konstruktora, lenje učitavanje ruta.
-- Klijent za API se generiše iz `contracts/openapi.yaml`, ne piše se ručno.
-- MapLibre GL JS za mapu; parcele kao vektorske pločice iz PostGIS-a, snimci iz TiTilera.
+- Tipovi za API se generišu iz `contracts/openapi.yaml` (`npm run api:types`), ne pišu se ručno.
+- MapLibre GL JS za mapu; parcele su zasad GeoJSON iz API-ja. Vektorske pločice iz PostGIS-a dolaze kad parcela bude mnogo, a snimci iz TiTilera sa satelitskom podlogom.
 
 ### Lokalni razvoj i Docker
 
@@ -386,10 +388,11 @@ Zašto Angular ne radi u Dockeru tokom razvoja: na macOS-u Docker vidi fajlove p
 
 Komande u korenu repoa:
 
-- `make up` diže bazu, skladište, TiTiler i API.
+- `make up` diže bazu, skladište i TiTiler.
+- `make api` pokreće API, radnika reda i raspored.
 - `make web` pokreće `ng serve` sa proxy-jem.
-- `make clients` generiše klijente iz OpenAPI-ja za veb, iOS i Android.
-- `make prod-build` gradi sve image-e kao na serveru.
+- `make release` pokreće produkcijski image API-ja lokalno.
+- Ostale: `make help`.
 
 ### Organizacija koda
 
@@ -420,15 +423,15 @@ Pravila:
 1. **Jedan repo, bez git submodule-a.** Promena API-ja i svih klijenata ide u jednom commitu.
 2. **Folderi ne uvoze kod jedni od drugih.** Razgovaraju samo preko API-ja, baze (pgmq i SQL funkcije) i `contracts/openapi.yaml`.
 3. **Svaki folder ima svoj `CLAUDE.md`** sa komandama za build i test i pravilima za taj deo, da agent radi samo sa onim što mu treba.
-4. **CI po folderu.** GitHub Actions pokreće samo poslove za folder koji se promenio (`paths: [api/**]`, `paths: [ios/**]` i tako dalje).
+4. **CI po folderu** (još nije podešen). GitHub Actions pokreće samo poslove za folder koji se promenio (`paths: [api/**]`, `paths: [ios/**]` i tako dalje).
 5. **Folderi se prave kad dođe njihova faza**, da repo ne bude pun praznih kostura.
 6. **Izdvajanje kasnije.** Ako neki deo dobije svoj tim ili javni repo, izdvaja se sa istorijom preko `git subtree split`.
 
 ### Kako modul radi
 
 1. Modul se prijavi za vrstu podataka koja mu treba (Sentinel-2, Sentinel-1, kupljeni snimak).
-2. Kad stigne nova scena, za svaku parcelu sa pravom na taj modul upisuje se posao u pgmq.
-3. Posao dobija statistiku za parcelu (dok staje u besplatnu kvotu, od Sentinel Hub-a, kasnije iz sopstvene obrade), upisuje je u vremensku seriju i u SQL-u poredi sa prethodnim stanjem; ako je prag pređen, upisuje upozorenje.
+2. Kad stigne nova scena, za svaku parcelu sa pravom na taj modul upisuje se posao u red.
+3. Posao dobija statistiku za parcelu (dok staje u besplatnu kvotu, od Sentinel Hub-a, kasnije iz sopstvene obrade), upisuje je u vremensku seriju, a detektor (Go, [odluka 0013](odluke/0013-detektor-u-go.md)) je poredi sa prethodnim stanjem; ako je prag pređen, upisuje upozorenje.
 4. API šalje obaveštenje i pokazuje upozorenje u aplikacijama; pravo na modul i učestalost dolaze iz paketa korisnika.
 5. Za kupljene snimke postoji jedan adapter po provajderu (SkyWatch, UP42, SkyFi), pa se provajder menja bez izmena u modulima.
 
@@ -443,6 +446,23 @@ Prvo se proverava da li upozorenja o seči pogađaju stvarne slučajeve, pa tek 
 | 2. Mobilna i doplate | Nativne aplikacije, Android pa iOS (Kotlin i Swift), push obaveštenja, paket Imanje, deljenje parcele, istorija od 2017, doplata za arhivski snimak visoke rezolucije, mejl adresa po parceli za kamere, ručna prijava sa terena | 4–6 nedelja | Doplata se pušta tek posle pisane potvrde provajdera da snimak sme da se isporuči korisniku |
 | 3. Firme i opštine | Grupe parcela, API, webhook za druge izvore nadzora, panel promena za opštinu, izveštaji za osiguranje | 6–8 nedelja | Pilot sa jednom opštinom ili jednim udruženjem šumovlasnika |
 | 4. InSAR pilot | Mapa pomeranja tla za jednu trasu, klizište ili rudnik | 2–3 meseca učenja i obrade | Kad postoji kupac spreman da plati pilot i stručni partner za proveru na terenu |
+
+### Stanje faze 1
+
+Stanje 22. 12. 2026. Faza 0 je završena: uslov je ispunjen za požare i seče od 0,3 ha naviše (`analysis/RESULTS.md`).
+
+| Deo MVP-a | Stanje |
+| --- | --- |
+| Nalog, sesije, izvoz i brisanje podataka | Urađeno; prijava Google nalogom i engleski jezik nisu |
+| Crtanje i uvoz parcele, pretraga mesta | Urađeno; satelitska podloga nije |
+| Nadzor i upozorenja mejlom | Urađeno, isključeno do probe sa oko 10 parcela u januaru 2027. |
+| Paketi, probni period, ručno dodeljivanje | Urađeno |
+| Naplata na vebu (Paddle) | Radi u sandbox-u; nalog za pravu naplatu još ne postoji. Nije uslov za MVP |
+| Politika privatnosti i uslovi | Nacrti su u aplikaciji; čekaju podatke firme i advokata (`docs/pravno/README.md`) |
+| PDF izveštaj, slike pre i posle, beleške, nedeljni pregled | Nije počelo |
+| Server, slanje mejlova, rezervne kopije, CI | Nije počelo |
+
+Pre objave treba zameniti i javne OpenStreetMap pločice ([satelitska-podloga.md](satelitska-podloga.md)) i proveriti aplikaciju na pravom telefonu, u Safariju i Firefox-u i sa čitačem ekrana.
 
 ## Pristup tržištu u Srbiji
 

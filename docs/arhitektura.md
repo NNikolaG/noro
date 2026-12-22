@@ -2,6 +2,8 @@
 
 Ovo je radni dokument za developere i agente. Zašto je nešto izabrano piše u `docs/odluke/`, a šta proizvod radi i kojim redom u `docs/plan-proizvoda.md`.
 
+**Stanje 22. 12. 2026.** Dokument opisuje i delove koji još ne postoje. U kodu su `web/`, `api/`, PostgreSQL i poziv ka Sentinel Hub-u (Statistical API). RustFS i TiTiler se dižu lokalno, ali ih kod još ne koristi. `ios/`, `android/` i `processing/` nisu napravljeni, kao ni domeni `notifications`, `reports`, `imagery` i `organizations`.
+
 ## Komponente
 
 ```mermaid
@@ -55,17 +57,19 @@ Domeni su zajednički rečnik: isti naziv pojma u bazi, u `openapi.yaml` (tag) i
 Pravila između domena:
 
 1. Domen čita tuđe podatke samo preko javnih funkcija ili servisa tog domena, ne direktno iz njegovih tabela (u bazi je dozvoljen JOIN, ali ga piše vlasnik podataka kao SQL funkciju ili pogled).
-2. `alerts` ne zna za `notifications`: upozorenje se upiše, a `notifications` reaguje na događaj `alert.created` (posao u redu `notifications`).
+2. `alerts` ne zna za `notifications`: upozorenje se upiše, a `notifications` reaguje na događaj `alert.created`. Dok je mejl jedini kanal, domen `notifications` ne postoji i mejl u red stavlja sam `alerts`; pravilo važi od drugog kanala.
 3. `billing` je jedini izvor istine za prava; ostali domeni pitaju `billing` ("sme li ovaj korisnik još jednu parcelu?").
 4. Novi servis (požar, šteta, InSAR) je novi detektor u `alerts` i, po potrebi, novi izvor u `observations`; ne pravi novi domen.
 
 ## Tok podataka (faza 1)
 
-1. Korisnik nacrta ili učita parcelu → `parcels` upiše geometriju kroz SQL funkciju (validacija, površina).
-2. Laravel raspoređivač jednom dnevno pokrene proveru novih scena → za svaku parcelu sa pravom na modul upisuje se posao u red `observations`.
-3. API radnik uzme posao, pozove Sentinel Hub Statistical API za poligon parcele i upiše rezultat u `observations` (vremenska serija) i sličicu u S3.
-4. Detektor u `alerts` (Go, odluka 0013) poredi novo stanje sa prethodnim; ako je prag pređen, upiše upozorenje i pošalje poruku u red `notifications`.
-5. `notifications` šalje e-poštu (kasnije push) po podešavanjima korisnika.
+1. Korisnik nacrta ili učita parcelu → `parcels` je upiše, a okidač u bazi čisti geometriju i računa površinu i mesto.
+2. Nova parcela (ili nova granica) odmah ide u red. Ostale svakog sata stavlja raspored, kad su im merenja starija od intervala iz paketa: 3 dana, a u besplatnom 7.
+3. Radnik pozove Sentinel Hub Statistical API za granicu parcele i upiše merenja u `observations`. Optika se meri uvek, a radar kad ga paket daje.
+4. Detektor u `alerts` (Go, [odluka 0013](odluke/0013-detektor-u-go.md)) poredi merenja sa istim dobom prethodnih godina. Prvi sumnjiv snimak je tiha moguća promena, a potvrđen niz je upozorenje ([odluka 0017](odluke/0017-upozorenje-u-dva-nivoa.md)). Promena od pre dodavanja parcele vidi se samo uz pregled parcele ([odluka 0018](odluke/0018-ranije-promene-i-pregled-parcele.md)).
+5. Za novo potvrđeno upozorenje vlasniku stiže mejl, kroz red.
+
+Nadzor je isključen dok se ne postavi `MONITORING_ENABLED=true`, a staje kad potrošnja dostigne mesečnu granicu (`api/CLAUDE.md`). Sličice, push i tihi sati dolaze kasnije.
 
 ## Standardi po folderu
 
@@ -77,7 +81,7 @@ Svaki folder sledi standard svog ekosistema i ima svoj `CLAUDE.md` sa detaljima,
 | `analysis/` | Python paket po [PyPA src layout](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/), PEP 8 kroz ruff | uv, ruff, pytest |
 | `contracts/` | OpenAPI 3.1 | Redocly CLI (lint) |
 | `infra/` | [Compose specifikacija](https://compose-spec.io/) | Docker Compose |
-| `api/` (faza 1) | Struktura koju generiše Laravel Go (`laravel new`), uz domenske pakete, `sources/` i `platform/`; detalji u [api-arhitektura.md](api-arhitektura.md). Šema baze je čist SQL u `api/database/`, pravila u `api/database/CLAUDE.md` | Laravel Go CLI, `go test`, `gofmt`, `golangci-lint` |
+| `api/` | Struktura koju generiše Laravel Go (`laravel new`), uz domenske pakete, `sources/` i `platform/`; detalji u [api-arhitektura.md](api-arhitektura.md). Šema baze je čist SQL u `api/database/`, pravila u `api/database/CLAUDE.md` | `go run .` u kontejneru, `go test`, `gofmt`, `go vet` |
 | `ios/` (faza 2) | [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/), SwiftUI, Swift Package moduli po funkcionalnostima | Xcode, Swift Testing, SwiftLint |
 | `android/` (faza 2) | [Android app architecture](https://developer.android.com/topic/architecture) i [modularizacija](https://developer.android.com/topic/modularization) (`:core:*`, `:feature:*`) | Gradle (Kotlin DSL), ktlint, JUnit |
 | `processing/` (kasnije) | Isto kao `analysis/` | uv, ruff, pytest |
@@ -106,6 +110,8 @@ Svaki folder sledi standard svog ekosistema i ima svoj `CLAUDE.md` sa detaljima,
 ### Redovi poslova
 
 Poslovi API-ja idu kroz Laravel red sa `database` drajverom (tabela `jobs`), a ne kroz pgmq ([odluka 0010](odluke/0010-red-poslova.md)).
+
+Danas su svi poslovi u podrazumevanom redu: nadzor parcele (`observations.monitor-parcel`), link za novu lozinku i mejlovi. Kad budu tražili različit prioritet, dele se ovako:
 
 | Red | Ko piše | Ko čita |
 | --- | --- | --- |

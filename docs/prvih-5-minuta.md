@@ -1,6 +1,6 @@
 # Prvih 5 minuta novog korisnika
 
-Status: **u radu**, 22. 12. 2026. Vlasnik proizvoda je izbor toka prepustio timu, pa se radi po njemu. Gotove ekrane gleda vlasnik pre objave. Ranije promene i vrste zemljišta su odlučene (`odluke/0018-ranije-promene-i-pregled-parcele.md`).
+Status: **napravljeno osim satelitske podloge**, 22. 12. 2026. Tok je proveren sa lokalnim API-jem i veštačkim rezultatom pregleda; proba sa pravim snimcima i sa pet ljudi tek sledi. Vlasnik proizvoda je izbor toka prepustio timu, pa se radi po njemu. Gotove ekrane gleda vlasnik pre objave. Ranije promene i vrste zemljišta su odlučene (`odluke/0018-ranije-promene-i-pregled-parcele.md`).
 
 Dokument određuje tok, sadržaj i stanja ekrana. Izgled (boje, tipografija, ilustracije) određuje redizajn. Tekstovi su predlog i smeju da se doteraju, ali tvrdnje u njima ne smeju da postanu jače.
 
@@ -12,9 +12,9 @@ Dokument određuje tok, sadržaj i stanja ekrana. Izgled (boje, tipografija, ilu
 2. vidi da je Noro počeo da pregleda snimke baš njegove parcele,
 3. zna kada i kako će mu se Noro javiti, i šta ne može da vidi.
 
-## Šta se dešava danas
+## Od čega se krenulo
 
-Provereno 22. 12. 2026. prolaskom kroz lokalnu aplikaciju sa novim nalogom.
+Nalazi iz prolaska sa novim nalogom 22. 12. 2026, pre izmena. Rešeni su svi osim 2 (ulična mapa je sada podrazumevana, satelitska podloga još ne postoji) i 7 (pravila su ista, a aplikacija upozorava za sve osim šume).
 
 | # | Nalaz | Posledica |
 | --- | --- | --- |
@@ -116,12 +116,12 @@ Tok mora da radi u pregledaču telefona od 360 px. Mapa je preko celog ekrana, u
 
 | Deo | Gde |
 | --- | --- |
-| Satelitska podloga (provajder) | odluka, pa `web/` |
+| Satelitska podloga | izvor je odlučen (Copernicus), izrada nije počela: `satelitska-podloga.md` |
 | Pretraga mesta | urađeno: `GET /places`, naselja iz OpenStreetMap-a |
 | Početak pregleda odmah posle čuvanja, bez čekanja rasporeda | urađeno; najviše tri parcele na sat po nalogu, ostale uzima raspored |
 | Stanje prvog pregleda, broj snimaka i ranije promene u ugovoru | urađeno: `GET /parcels/{parcelId}/check` |
 | Email „Prvi pregled je gotov” | urađeno; link je `/parcels?id={id}` |
-| Ekrani 2–5, čuvanje nacrta, povratak posle potvrde emaila | `web/` |
+| Ekrani 2–5, čuvanje nacrta, povratak posle potvrde emaila | urađeno |
 
 Razvoj i testovi koriste lažan izvor snimaka. Pravo preuzimanje sa Copernicusa ne počinje bez posebnog odobrenja.
 
@@ -134,7 +134,7 @@ Razvoj i testovi koriste lažan izvor snimaka. Pravo preuzimanje sa Copernicusa 
 
 1. **Ranije promene:** odlučeno 22. 12. 2026, pokazuju se u prvom pregledu kao pitanje, bez slanja upozorenja.
 2. **Vrsta zemljišta:** odlučeno 22. 12. 2026, primaju se sve, uz upozorenje za sve osim šume.
-3. **Satelitska podloga:** provajder, posle poređenja cene, kvaliteta nad Srbijom i dozvole za crtanje preko slike.
+3. **Satelitska podloga:** odlučeno 22. 12. 2026, od besplatnih Copernicus snimaka. Način izrade je otvoren (`satelitska-podloga.md`).
 
 ## Nije provereno
 

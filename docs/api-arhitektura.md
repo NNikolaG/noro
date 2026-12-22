@@ -1,6 +1,13 @@
 # API: slojevi, izvori podataka i tok obrade
 
-Projekat za `api/` (Laravel Go). Opšta arhitektura i domeni su u `arhitektura.md`, a ovde je kako je API iznutra složen. Laravel Go je beta (0.x); delovi označeni sa **proveriti** se potvrđuju u probnom projektu pre faze 1.
+Projekat za `api/` (Laravel Go). Opšta arhitektura i domeni su u `arhitektura.md`, a ovde je kako je API iznutra složen. Laravel Go je beta (verzija 0.3.0).
+
+**Stanje 22. 12. 2026.** Ovo je ciljni oblik; kod je zasad jednostavniji, a slojevi se dodaju kad zatrebaju:
+
+- Domeni u kodu su `identity`, `billing`, `parcels`, `places`, `observations` i `alerts`. Spoljni izvori su `sources/cdse` (Statistical API, token i kvota zajedno) i `sources/paddle`.
+- Domen su obične funkcije nad bazom, u fajlovima po temi (`alerts/evaluate.go`, `observations/fetch.go`), bez `service.go` i `ports.go`. Interfejs prema izvoru je `observations.Provider`, a povezuje ga `services/services.go`.
+- `platform/` ima `geo`, `page` i `problem`. S3, STAC katalog, sličice i sirovi odgovori se još ne koriste; mesečnu potrošnju izvora beleži tabela `source_usage`.
+- CI i `golangci-lint` nisu podešeni, pa pravilo o zavisnostima za sada čuva pregled koda.
 
 ## Princip
 
@@ -8,7 +15,7 @@ Tri pravila drže projekat čistim i kad broj izvora podataka raste:
 
 1. **Domen u sredini, sve ostalo oko njega.** Domen (`parcels`, `observations`, `alerts` ...) zna pravila posla i ne zna za HTTP, Laravel Go handler-e, Sentinel Hub ni procesor plaćanja.
 2. **Svaki spoljni izvor je adapter iza interfejsa koji definiše domen.** Domen kaže "treba mi statistika indeksa za poligon u periodu", a adapter zna da je to Sentinel Hub Statistical API sa OAuth tokenom. Novi provajder je novi adapter, bez izmena u domenu.
-3. **Zavisnosti idu samo ka unutra.** HTTP, poslovi i komande zovu domen; adapteri implementiraju interfejse domena; domen ne uvozi ništa od toga. Pravilo proverava `golangci-lint` (depguard) u CI-ju.
+3. **Zavisnosti idu samo ka unutra.** HTTP, poslovi i komande zovu domen; adapteri implementiraju interfejse domena; domen ne uvozi ništa od toga. Kad bude CI, pravilo proverava `golangci-lint` (depguard).
 
 ```mermaid
 flowchart TB
@@ -85,7 +92,7 @@ api/
 
 | Pitanje | Odgovor |
 | --- | --- |
-| Nova ruta | `contracts/openapi.yaml` → `make clients` → `routes/api.go` → `handlers/<domen>/` → metoda u `<domen>/service.go` |
+| Nova ruta | `contracts/openapi.yaml` → `npm run api:types` u `web/` → `routes/api.go` → `handlers/<domen>/` → metoda u `<domen>/service.go` |
 | Novi izvor podataka | Interfejs u `<domen>/ports.go` (ako ne postoji) → `sources/<izvor>/` → veza u `services/services.go` → test sa snimljenim odgovorima |
 | Novi pozadinski posao | Logika u `<domen>/service.go`, omotač u `jobs/`, upis u `jobs.All` |
 | Upit nad prostorom | SQL funkcija u `database/functions/<domen>.sql` + SQL migracija, poziv iz `<domen>/store.go` |
@@ -184,7 +191,9 @@ cog/<parcel_public_id>/<scene_id>.tif    # isečci za TiTiler
 reports/<report_public_id>.pdf
 ```
 
-## Tok obrade (faza 1)
+## Tok obrade (cilj)
+
+Danas je to jedan posao po parceli, `MonitorParcel`: preuzme merenja koja nedostaju, pokrene detektor i stavi mejl u red. Stavlja ga raspored svakog sata za parcele kojima je istekao interval iz paketa, a za novu parcelu ili granicu odmah API. Katalog scena (STAC) nije potreban, jer Statistical API vraća samo dane sa snimkom. Dijagram ispod je podela za kasnije, kad bude više izvora.
 
 ```mermaid
 sequenceDiagram
@@ -215,7 +224,7 @@ sequenceDiagram
 
 Poslovi API-ja idu kroz ugrađeni `database` drajver Laravel Go-a: tabela `jobs` u istoj bazi, radnik `queue:work` (servis `worker` u `infra/compose.yaml`), ponovni pokušaji i tabela `failed_jobs` (`queue:failed`, `queue:retry`). Raspored (npr. dnevna provera novih scena) radi Laravel raspoređivač, a ne pg_cron. Odluka i razlozi: [0010](odluke/0010-red-poslova.md).
 
-Nazivi u tabeli su imena redova (`queue.Options{Queue: ...}`), pa radnik može da ih obrađuje po prioritetu (`--queue=alerts,notifications,observations,reports`). pgmq se koristi tek kad Python obrada (`processing/`) bude razmenjivala poslove sa API-jem.
+Danas su svi poslovi u podrazumevanom redu. Nazivi u tabeli su predviđena imena redova (`queue.Options{Queue: ...}`), pa radnik može da ih obrađuje po prioritetu (`--queue=alerts,notifications,observations,reports`). pgmq se koristi tek kad Python obrada (`processing/`) bude razmenjivala poslove sa API-jem.
 
 | Red | Poslovi |
 | --- | --- |
@@ -233,9 +242,9 @@ Nazivi u tabeli su imena redova (`queue.Options{Queue: ...}`), pa radnik može d
 | SQL | Funkcije iz `database/functions/` | Test kopija baze (`laraveltest.RefreshDatabase`), šema iz SQL migracija |
 | HTTP | Rute, prava, greške | Laravel Go feature testovi + provera odgovora protiv `openapi.yaml` |
 
-Nijedan test ne zove pravi CDSE, naplatu ni FIRMS; pravi pozivi idu samo kroz ručnu komandu (`laravel sources:check`).
+Nijedan test ne zove pravi CDSE, naplatu ni FIRMS; pravi pozivi idu samo kad je nadzor uključen (`MONITORING_ENABLED=true`).
 
-## Šta probni projekat treba da potvrdi
+## Šta je probni projekat potvrdio
 
 1. `laravel new --go` u `api/`: kako se uklanja frontend (Inertia, React, Vite), jer je API bez interfejsa. Urađeno.
 2. Šema baze: rešeno odlukom [0008](odluke/0008-laravel-migracije.md). Laravel pokreće naše SQL migracije iz `database/migrations/sql/`, a `RefreshDatabase` gradi test bazu sa PostGIS-om i pgmq-om (test `tests/feature/database_test.go`).

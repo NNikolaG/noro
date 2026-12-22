@@ -1,34 +1,71 @@
 # Noro
 
-Noro je aplikacija za nadzor imanja. Vlasnik nacrta ili uveze granicu parcele, a Noro mu javlja kada na satelitskim snimcima uoči promenu poput seče, krčenja ili požara. U planu su i upozorenja sa kamera i senzora.
+Noro je aplikacija za nadzor imanja iz satelita. Vlasnik nacrta ili uveze granicu parcele, a Noro mu javlja kada na snimcima Copernicus Sentinel uoči promenu poput seče, krčenja ili požara.
 
-Sve je u ovom repou, podeljeno po folderima:
+## Trenutno stanje
+
+Faza 1, veb MVP (stanje 22. 12. 2026). Aplikacija radi lokalno i još nije objavljena.
+
+| Deo | Stanje |
+| --- | --- |
+| Provera ideje (faza 0) | Završena: na 96 poznatih slučajeva detektor vidi sve požare i većinu seča od 0,3 ha naviše, bez lažnih upozorenja na mirnim šumama. Brojevi i ograničenja: [analysis/RESULTS.md](analysis/RESULTS.md) |
+| Nalog, parcele, upozorenja | Rade: prijava, crtanje i uvoz parcele (KML, KMZ, GeoJSON, shapefile), pretraga mesta, prvi pregled, upozorenja u dva nivoa, mejlovi, izvoz podataka, administracija |
+| Nadzor sa satelita | Napravljen, a podrazumevano isključen (`MONITORING_ENABLED`), jer troši besplatnu Copernicus kvotu. Proba sa pravim snimcima je sledeći korak |
+| Naplata | Paddle na vebu radi samo u probnom okruženju (sandbox). Do prve naplate paketi se daju ručno |
+| Još nije napravljeno | Satelitska podloga mape, slike pre i posle, PDF izveštaj, server i objava, mobilne aplikacije |
+
+Promene koje vide korisnici su u [CHANGELOG.md](CHANGELOG.md), a ceo plan po fazama u [docs/plan-proizvoda.md](docs/plan-proizvoda.md).
+
+## Struktura
 
 | Folder | Šta je | Tehnologija |
 | --- | --- | --- |
-| `api/` | Nalozi, parcele, paketi, naplata, obaveštenja, pozivi ka Sentinel Hub-u; šema baze u `api/database/` | Laravel Go, u Dockeru; PostgreSQL sa PostGIS, pgmq, pg_cron |
-| `processing/` | Sopstvena obrada scena i InSAR, tek kad zatreba | Python, u Dockeru |
-| `analysis/` | Provera ideje iz faze 0 | Python skripte i notebook-ovi |
-| `web/` | Veb aplikacija | Angular 22 + MapLibre GL JS |
-| `ios/` | iOS aplikacija | Swift, SwiftUI, MapLibre Native |
-| `android/` | Android aplikacija | Kotlin, Jetpack Compose, MapLibre Native |
-| `contracts/` | OpenAPI ugovor; iz njega se generišu klijenti | OpenAPI |
-| `infra/` | Docker Compose i deploy | PostgreSQL, RustFS (S3), TiTiler |
+| [`web/`](web/CLAUDE.md) | Veb aplikacija | Angular 22, MapLibre GL JS |
+| [`api/`](api/CLAUDE.md) | Nalozi, parcele, paketi, naplata, nadzor i mejlovi; šema baze u `api/database/` | Laravel for Go (beta), PostgreSQL 18 sa PostGIS |
+| [`contracts/`](contracts/CLAUDE.md) | Ugovor API-ja; iz njega nastaju tipovi za veb, a testovi API-ja proveravaju svaki odgovor | OpenAPI 3.1 |
+| [`analysis/`](analysis/CLAUDE.md) | Provera detektora na poznatim promenama; izvor pravila koja koristi API | Python, uv |
+| [`infra/`](infra/CLAUDE.md) | Lokalno okruženje | Docker Compose: PostgreSQL, RustFS (S3), TiTiler |
+| [`docs/`](docs/) | Plan, arhitektura, odluke, pravni nacrti | |
 
-Folderi se prave kad dođe njihova faza. Arhitektura i standardi po folderu: [docs/arhitektura.md](docs/arhitektura.md). Uputstvo za agente: [CLAUDE.md](CLAUDE.md).
+`ios/`, `android/` (faza 2) i `processing/` (sopstvena obrada snimaka) prave se kad dođe njihova faza.
 
-Lokalno pokretanje: `make up && make migrate`, pa `make web`.
+## Lokalno pokretanje
+
+Potrebni su Docker, `make` i Node (verzija u `web/.nvmrc`). Go se ne instalira; API radi u kontejneru.
+
+Prvi put:
+
+```
+make up              # baza, S3, TiTiler
+docker compose -f infra/compose.yaml --profile api run --rm api go run . key:generate   # pravi api/.env
+make migrate         # šema baze
+make municipalities  # granice opština iz OpenStreetMap-a
+make places          # naselja, potesi i vrhovi za pretragu mesta
+make seed            # probni nalog sa parcelama i upozorenjima
+make web-install     # zavisnosti veb aplikacije
+```
+
+Svaki sledeći put `make up`, pa u dva terminala:
+
+```
+make api             # http://localhost:8000
+make web             # http://localhost:4200
+```
+
+Probni nalog je `SEED_EMAIL` i `SEED_PASSWORD` iz `infra/.env.example`. Mejlovi se lokalno ne šalju, nego se ispisuju u logu. Sve komande: `make help`.
 
 ## Dokumentacija
 
-- [Plan proizvoda](docs/plan-proizvoda.md): servisi i redosled, funkcionalnosti, paketi, naplata, arhitektura i organizacija koda, faze, pristup tržištu, licence i izvori.
-- [Podaci i atribucije](NOTICE.md): izvori podataka i šta aplikacija mora da navede.
+- [Plan proizvoda](docs/plan-proizvoda.md): servisi i redosled, paketi i cene, faze, tržište, licence i izvori.
+- [Arhitektura](docs/arhitektura.md) i [slojevi API-ja](docs/api-arhitektura.md): komponente, domeni, tok podataka, konvencije.
+- [Odluke](docs/odluke/README.md): zašto je nešto izabrano.
+- [Dizajn jezik](web/DESIGN.md): izgled i ponašanje veb aplikacije.
+- [Prvih 5 minuta](docs/prvih-5-minuta.md): tok novog korisnika.
+- [Satelitska podloga](docs/satelitska-podloga.md): poređenje izvora i dozvola.
+- [Podaci i atribucije](NOTICE.md): izvori podataka i šta mora da se navede.
 - [Pravni dokumenti](docs/pravno/README.md): nacrti politike privatnosti i uslova korišćenja, sa otvorenim pitanjima.
-- [Promene](CHANGELOG.md)
-
-## Trenutna faza
-
-Faza 0, provera ideje: skripta koja na 5–10 poznatih seča u Srbiji računa promenu iz Sentinel-1 i Sentinel-2 i pokazuje da li upozorenja pogađaju stvarne slučajeve. Detalji su u planu, u delu "Plan po fazama i prvi korisnici".
+- [Dnevnik rada](docs/dnevnik/): šta je urađeno, po danu.
+- [Uputstvo za agente](CLAUDE.md): pravila za rad u repou.
 
 ## Doprinos i bezbednost
 

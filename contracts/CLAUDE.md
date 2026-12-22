@@ -1,11 +1,12 @@
 # contracts/: ugovor API-ja
 
-`openapi.yaml` (OpenAPI 3.1) je jedini izvor istine za API. Iz njega se generišu klijenti za `web/`, `ios/` i `android/`, a `api/` mora da mu odgovara (test u fazi 1).
+`openapi.yaml` (OpenAPI 3.1) je jedini izvor istine za API. Iz njega nastaju tipovi za `web/` (kasnije i klijenti za `ios/` i `android/`), a `api/` mora da mu odgovara: svaki odgovor u testovima API-ja proverava se protiv ugovora (`api/tests/contract.go`).
 
 ## Komande
 
 ```
 npx @redocly/cli lint openapi.yaml
+cd ../web && npm run api:types   # posle izmene: tipovi u web/src/app/core/api/schema.ts
 ```
 
 ## Pravila
