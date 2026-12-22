@@ -1,6 +1,6 @@
 # Satelitska podloga za crtanje parcele
 
-Stanje: 22. 12. 2026. Poređenje i predlog; izbor je na vlasniku proizvoda. Ovo nije pravni savet.
+Stanje: 22. 12. 2026. Odlučeno: podloga ide od besplatnih Copernicus snimaka, a upiti RGZ-u i Esri-ju se za sada ne šalju. Otvoreno: da li Srbiju slažemo od javnih snimaka (bez ključa) ili pravimo Copernicus ključ za gotov mozaik. Podloga još nije u aplikaciji. Ovo nije pravni savet.
 
 Potrebna je slika na kojoj vlasnik prepozna i nacrta svoju parcelu. Odlučuje **dozvola**, ne cena: mi čuvamo nacrtanu granicu i naplaćujemo uslugu, a većina provajdera precrtavanje preko svoje slike komercijalno zabranjuje.
 
@@ -24,7 +24,7 @@ HERE i Azure Maps: javne stranice nisu dale odgovor o crtanju, pa nisu ocenjeni.
 1. **Odmah: sopstvena podloga iz Copernicus mozaika.** Slika Srbije bez oblaka za leto 2026, koju služimo sami (TiTiler i S3 već postoje u `infra/`). Nema plaćanja po prikazu ni zabrane crtanja.
    - Slaba strana je detalj: jedan piksel je 10 m. Vide se šuma, njiva, put i reka, a međa i uska parcela često ne. Zato uz nju ostaju ulice iz OpenStreetMap-a, uvoz datoteke i poruka da granica služi samo za praćenje.
    - To je ista slika iz koje detektor meri promenu, pa korisnik vidi ono što vidi i Noro.
-2. **Uporedo: pisani upit RGZ-u i Esri-ju** za sliku na kojoj se vidi međa. Ko prvi pismeno dozvoli, ide kao drugi sloj. Šalje ga vlasnik proizvoda.
+2. **Kasnije: pisani upit RGZ-u i Esri-ju** (odloženo, odluka vlasnika 22. 12. 2026) za sliku na kojoj se vidi međa. Ko prvi pismeno dozvoli, ide kao drugi sloj. Šalje ga vlasnik proizvoda.
 
 ## Proba (22. 12. 2026.)
 
