@@ -11,10 +11,11 @@ import (
 	"go.laravel.com/db"
 )
 
-// placesQuery traži naselja Srbije kao tačke.
+// placesQuery traži naselja, potese i vrhove Srbije kao tačke.
 const placesQuery = `[out:json][timeout:300];
 area["ISO3166-1"="RS"][admin_level=2]->.rs;
-node(area.rs)[place~"^(city|town|suburb|village|hamlet)$"];
+(node(area.rs)[place~"^(city|town|suburb|village|hamlet|locality)$"];
+node(area.rs)[natural=peak][name];);
 out;`
 
 // ImportPlaces puni tabelu places naseljima iz OpenStreetMap-a, za pretragu mesta. Pokreće se
@@ -55,7 +56,10 @@ func (c *ImportPlaces) Run(ctx context.Context, out *console.Console) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		saved := 0
 		for _, e := range res.Elements {
-			name := latinName(e.Tags)
+			name, kind := latinName(e.Tags), e.Tags["place"]
+			if kind == "" {
+				kind = e.Tags["natural"]
+			}
 			if e.Type != "node" || name == "" {
 				continue
 			}
@@ -64,7 +68,7 @@ func (c *ImportPlaces) Run(ctx context.Context, out *console.Console) error {
 				select ?, ?, ?, municipalities_place(g), g from (select st_setsrid(st_makepoint(?, ?), 4326) as g) as a
 				on conflict (osm_id) do update set name = excluded.name, kind = excluded.kind,
 					municipality = excluded.municipality, center = excluded.center, updated_at = now()`,
-				e.ID, name, e.Tags["place"], e.Lon, e.Lat); err != nil {
+				e.ID, name, kind, e.Lon, e.Lat); err != nil {
 				return fmt.Errorf("naselje %s (OSM %d): %w", name, e.ID, err)
 			}
 			saved++

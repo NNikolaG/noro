@@ -1191,9 +1191,9 @@ paths:
     get:
       tags: [parcels]
       operationId: searchPlaces
-      summary: Pretraga naselja, za nalaženje parcele na mapi
+      summary: Pretraga naselja, potesa i vrhova, za nalaženje parcele na mapi
       description: |
-        Naselja Srbije po početku imena ili reči u imenu, bez obzira na pismo i kvačice. Deo posle
+        Naselja, potesi i vrhovi Srbije po početku imena ili reči u imenu, bez obzira na pismo i kvačice. Deo posle
         zareza je opština: „Dobrinja, Požega”. Najviše 10 rezultata; za manje od dva slova lista je
         prazna. Klijent čeka kratku pauzu u kucanju pre poziva. Koordinate prepoznaje klijent sam.
 
@@ -1207,7 +1207,7 @@ paths:
           example: Dobrinja
       responses:
         '200':
-          description: Naselja, najbolje poklapanje prvo
+          description: Mesta, najbolje poklapanje prvo
           content:
             application/json:
               schema:
@@ -2252,8 +2252,8 @@ components:
           type: string
         kind:
           type: string
-          enum: [city, town, suburb, village, hamlet]
-          description: Grad, varoš, deo grada, selo ili zaselak
+          enum: [city, town, suburb, village, hamlet, locality, peak]
+          description: Grad, varoš, deo grada, selo, zaselak, potes (nenaseljeno mesto sa imenom) ili vrh
         municipality:
           type: [string, 'null']
           description: Opština, da se razlikuju mesta istog imena

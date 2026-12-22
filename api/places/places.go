@@ -1,4 +1,4 @@
-// Package places je pretraga naselja, da korisnik nađe svoju parcelu na mapi. Naselja su iz
+// Package places je pretraga naselja, potesa i vrhova, da korisnik nađe svoju parcelu na mapi. Podaci su iz
 // OpenStreetMap-a (komanda places:import).
 package places
 
@@ -21,7 +21,7 @@ type Place struct {
 	Center       geo.Location `json:"center"`
 }
 
-// Search traži naselja po početku imena ili neke reči u imenu, bez obzira na pismo i kvačice.
+// Search traži mesta po početku imena ili neke reči u imenu, bez obzira na pismo i kvačice.
 // Deo posle zareza je opština („Gornja Dobrinja, Požega”). Tačno ime ide prvo, pa veće mesto.
 func Search(ctx context.Context, query string) ([]Place, error) {
 	name, municipality, _ := strings.Cut(query, ",")
@@ -33,6 +33,6 @@ func Search(ctx context.Context, query string) ([]Place, error) {
 			and (starts_with(p.search, q.name) or strpos(p.search, ' ' || q.name) > 0)
 			and (q.municipality = '' or starts_with(p.municipality_search, q.municipality))
 		order by p.search <> q.name, not starts_with(p.search, q.name),
-			array_position(array['city', 'town', 'suburb', 'village', 'hamlet'], p.kind), p.search, p.municipality, p.osm_id
+			array_position(array['city', 'town', 'suburb', 'village', 'hamlet', 'locality', 'peak'], p.kind), p.search, p.municipality, p.osm_id
 		limit ?`, name, municipality, maxResults)
 }

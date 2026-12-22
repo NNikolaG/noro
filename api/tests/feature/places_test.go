@@ -28,6 +28,8 @@ func TestPlacesAreFoundRegardlessOfScriptAndDiacritics(t *testing.T) {
 			node(3, "village", "Горње Ђурђево", 20.02, 44.02),
 			node(4, "town", "Ђурђевоград", 20.5, 44.5),
 			node(5, "village", "Љубиш", 20.03, 44.03),
+			node(6, "locality", "Љубишка коса", 20.02, 44.01),
+			map[string]any{"type": "node", "id": 7, "lon": 20.01, "lat": 44.02, "tags": map[string]string{"natural": "peak", "name": "Љубиш"}},
 		}})
 	}))
 	client.Command("municipalities:import").AssertSuccessful()
@@ -56,7 +58,7 @@ func TestPlacesAreFoundRegardlessOfScriptAndDiacritics(t *testing.T) {
 	for query, want := range map[string]string{
 		"Đurđevo": all, "djurdjevo": all, "ЂУРЂЕВО": all, "durdevo": all,
 		"đurđevo, probog": "Đurđevo/Probograd",
-		"ljubis":          "Ljubiš/Probna",
+		"ljubis":          "Ljubiš/Probna, Ljubiš/Probna, Ljubiška kosa/Probna",
 		"đ":               "", "%": "", "nema ga": "",
 	} {
 		if got := search(query); got != want {
