@@ -13,6 +13,7 @@ let nextId = 0;
  * ```
  */
 @Directive({
+  // eslint-disable-next-line @angular-eslint/directive-selector -- Važi za svako polje vezano kroz [formField], bez posebnog atributa.
   selector: 'input[formField], textarea[formField], select[formField]',
   exportAs: 'noroField',
   host: {
@@ -24,6 +25,7 @@ export class FieldFeedback {
   private readonly field = inject(FormField);
   readonly errorId = `noro-field-error-${nextId++}`;
   /** Id stalnog uputstva uz polje (npr. pravila za lozinku). */
+  // eslint-disable-next-line @angular-eslint/no-input-rename -- Atribut na tuđem elementu mora da ima prefiks.
   readonly hint = input<string | null>(null, { alias: 'noroFieldHint' });
 
   protected readonly shown = computed(() => {

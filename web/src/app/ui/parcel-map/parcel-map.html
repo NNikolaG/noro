@@ -67,6 +67,7 @@
   }
 </div>
 @if (ready()) {
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- Escape stiže od summary i polja u meniju. -->
   <details class="layers noro-surface" #layers (keydown.escape)="layers.open = false; summary.focus(); $event.stopPropagation()">
     <summary #summary>
       <noro-icon name="layers" />

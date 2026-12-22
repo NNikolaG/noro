@@ -12,7 +12,7 @@ describe('PanelResizer', () => {
     ref.setInput('initial', 17);
     ref.setInput('width', 17);
     ref.setInput('end', true);
-    fixture.componentInstance.resize.subscribe(value => ref.setInput('width', value));
+    fixture.componentInstance.resized.subscribe(value => ref.setInput('width', value));
     await fixture.whenStable();
     const handle = fixture.nativeElement.querySelector('[role=separator]');
     for (const [key, expected] of [['ArrowLeft', 18], ['End', 20], ['ArrowLeft', 20],

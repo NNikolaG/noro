@@ -19,6 +19,7 @@ import type { SelectOption } from '../select/select';
     </label>
     <div #panel popover="auto" class="noro-popover"
       (focusout)="leave($event, panel, trigger)" (toggle)="!panel.matches(':popover-open') && touch.emit()">
+      <!-- eslint-disable-next-line @angular-eslint/template/no-autofocus -- Fokus prelazi na listu tek kad korisnik otvori popover. -->
       <div #list ngListbox multi selectionMode="explicit" focusMode="activedescendant" autofocus
         [(value)]="value" [disabled]="disabled()" [attr.aria-label]="label()">
         @for (option of options(); track option.value) {

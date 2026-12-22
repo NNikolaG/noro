@@ -8,6 +8,7 @@ Angular 22, bez SSR-a, SCSS, Vitest. Standard: [Angular style guide](https://ang
 npm ci            # zavisnosti (Node iz .nvmrc)
 npm start         # http://localhost:4200, /api ide na API u Dockeru (proxy.conf.json)
 npm test          # Vitest
+npm run lint      # ESLint: Angular pravila, pristupačnost šablona i granice slojeva
 npm run build     # produkcijski build u dist/
 ```
 

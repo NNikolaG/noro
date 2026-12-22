@@ -217,7 +217,7 @@ Za povezane odeljke koristi se `.noro-accordion` sa Angular Aria direktivama `ng
 
 ## Segmentirani izbor
 
-Za kratak izbor jedne vrednosti u okviru radio grupe koristi se `.noro-segments`. Svaki segment je oznaka sa nativnim radio poljem. Izabranu vrednost označava površina `--noro-segment-selected` na podlozi `--noro-segment-track`. Fokus tastature ima zasebnu konturu. U dijalogu sloja strelice menjaju privremeni izbor. „Primeni sloj” ga potvrđuje, a „Otkaži” i Escape zadržavaju prethodni sloj.
+Za kratak izbor jedne vrednosti u okviru radio grupe koristi se `.noro-segments`. Uz `data-fit="content"` opcije dele prostor po dužini teksta (npr. pet vrsta zemljišta na uskom panelu). Svaki segment je oznaka sa nativnim radio poljem. Izabranu vrednost označava površina `--noro-segment-selected` na podlozi `--noro-segment-track`. Fokus tastature ima zasebnu konturu. U dijalogu sloja strelice menjaju privremeni izbor. „Primeni sloj” ga potvrđuje, a „Otkaži” i Escape zadržavaju prethodni sloj.
 
 ## Paleta komandi
 

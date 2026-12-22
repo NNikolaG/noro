@@ -39,6 +39,7 @@ import { DayPipe } from '../../ui/day';
       <ul>
         @for (item of items(); track item.id; let index = $index) {
           @let open = preview() === item.id;
+          <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- Hvata tastere linka i pregleda u redu; sam red ne prima fokus. -->
           <li #entry (keydown)="navigate($event, index)" [class.open]="open" [class.dismissed]="item.status === 'dismissed'" (focusin)="workspace.lastAlert.set(item.id)">
             <a #row class="noro-list-item" [state]="{sourceAlert: item.id}" routerLink="/parcels" [queryParams]="{id: item.parcel.id, day: item.date}">
               @let status = item.status === 'candidate' ? 'Čeka potvrdu' : item.status === 'dismissed' ? 'Nije potvrđeno'

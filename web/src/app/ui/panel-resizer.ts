@@ -8,7 +8,7 @@ import { Component, computed, input, output } from '@angular/core';
       [attr.aria-label]="label()" [attr.aria-controls]="controls()"
       [attr.aria-valuemin]="min()" [attr.aria-valuemax]="max()" [attr.aria-valuenow]="width()"
       [attr.aria-valuetext]="width() + ' rem'"
-      (keydown)="key($event)" (dblclick)="resize.emit(initial())"
+      (keydown)="key($event)" (dblclick)="resized.emit(initial())"
       (pointerdown)="start($event, handle)" (pointermove)="move($event, handle)">
     </div>
     <div class="steps">
@@ -78,14 +78,14 @@ export class PanelResizer {
   readonly max = input.required<number>();
   readonly initial = input.required<number>();
   readonly width = input.required<number>();
-  readonly resize = output<number>();
+  readonly resized = output<number>();
   private readonly direction = computed(() => this.end() ? -1 : 1);
   private origin = 0;
   private unit = 1;
 
   protected set(value: number) {
     const next = Math.max(this.min(), Math.min(this.max(), value));
-    if (next !== this.width()) this.resize.emit(next);
+    if (next !== this.width()) this.resized.emit(next);
   }
 
   protected key(event: KeyboardEvent) {

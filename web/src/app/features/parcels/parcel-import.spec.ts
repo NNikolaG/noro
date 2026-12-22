@@ -175,7 +175,7 @@ describe('ParcelImport', () => {
   });
 
   it('keeps the screen open with the reason when the API rejects one boundary, and saves only the rest on retry', async () => {
-    const { harness, root, choose, rows, save } = await open();
+    const { root, choose, rows, save } = await open();
     await choose(new File(['{}'], 'granice.geojson'));
     create.mockImplementationOnce(parcel => of({ ...sampleParcels[0], id: 'first', name: parcel.name }))
       .mockReturnValueOnce(throwError(() => validation({ geometry: ['Granica ima previše tačaka.'] })));

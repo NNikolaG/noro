@@ -36,7 +36,7 @@
       <div id="parcel-list" class="side" [style.inline-size.rem]="listWidth.value()"><ng-container [ngTemplateOutlet]="list" /></div>
       <noro-panel-resizer label="Spisak parcela" controls="parcel-list"
         [width]="listWidth.value()" [min]="minimum" [max]="limit()" [initial]="initial"
-        (resize)="listWidth.change($event)" />
+        (resized)="listWidth.change($event)" />
     }
     <div class="stage">
       <noro-parcel-map [parcels]="mapParcels()" [selected]="current" [changeSummary]="changeSummary()" (picked)="pick($event)"
@@ -62,7 +62,7 @@
     @if (!compact() && showDetails()) {
       <noro-panel-resizer label="Detalji parcele" controls="parcel-details" [end]="true"
         [width]="detailsWidth.value()" [min]="minimum" [max]="limit()" [initial]="initial"
-        (resize)="detailsWidth.change($event)" />
+        (resized)="detailsWidth.change($event)" />
       <div id="parcel-details" class="side" [style.inline-size.rem]="detailsWidth.value()"><ng-container [ngTemplateOutlet]="details" /></div>
     }
   </div>
