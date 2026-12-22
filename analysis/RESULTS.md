@@ -141,27 +141,31 @@ Za fazu 1 to znači:
 4. **Radar ne rešava seču na delu parcele.** Radar dodaje dve seče na desetini parcele (16 → 18 od 28), a radarsko pravilo za deo parcele nije bolje od šuma.
 5. **Upozorenje u dva nivoa.** Posle prvog sumnjivog snimka parcela dobija tihu oznaku u aplikaciji ("moguća promena, čekamo potvrdu"), a obaveštenje ide tek posle potvrde. Upozorenje već posle jednog snimka bi na mirnim šumama dalo 67 lažnih u 72 godine (sa potvrdom 2), uz 118 umesto 110 od 137 pogođenih promena i požar za 1 dan umesto 4. Jedan snimak prevare senka oblaka, dim i sneg, a radar smrznuto tlo; prava promena ostaje i na sledećem snimku.
 6. **Istorija pri prijavi parcele.** Osnovica su isto doba godine u prethodnim godinama, pa API pri prijavi parcele preuzima merenja od 1. januara pre dve godine (20–35 PU jednom po maloj parceli, optika i oba radarska prolaza). Bez toga prve godine nema upozorenja.
-7. **Cena nadzora.** Ova ocena je potrošila skoro celu mesečnu besplatnu kvotu (10.000 PU). Koliko parcela staje u kvotu kad nadzor radi, piše u delu "Kapacitet besplatne kvote".
+7. **Cena nadzora.** Ova ocena je u decembru 2026. potrošila 11.918 od 30.000 PU i 3.000 od 30.000 zahteva (tabla naloga). Koliko parcela staje u kvotu kad nadzor radi, piše u delu "Kapacitet besplatne kvote".
 
 ## Kapacitet besplatne kvote
 
-Računato 21. 12. 2026. iz sačuvanih merenja, bez novih preuzimanja. Granica je 9.000 zahteva i 9.000 PU mesečno, koliko API dozvoljava ispod kvote od 10.000.
+Računato 22. 12. 2026. iz sačuvanih merenja, bez novih preuzimanja. Nalog ima 30.000 zahteva i 30.000 PU mesečno (tabla CDSE naloga, 22. 12. 2026), a računa se sa 27.000, da ostane 10% rezerve. Dokumentacija CDSE-a navodi 10.000, pa nije potvrđeno da je 30.000 trajno: sa 10.000 svi brojevi kapaciteta su tri puta manji.
+
+API podrazumevano staje na 9.000 (`CDSE_MONTHLY_REQUESTS`, `CDSE_MONTHLY_PU`). Dok se ta granica ne podigne na 27.000, staje trećina parcela iz tabela.
 
 **Cena snimka.** Površina okvira / (512×512 piksela), najmanje 0,01, puta broj kanala / 3, puta 2 za 32-bitni izlaz, a za radar još puta 2,5 za korekciju terena ([pravila CDSE-a](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/ProcessingUnit.html)). Za malu parcelu to je oko 0,033 PU i za optiku i za radar. Formula daje 7.633 PU za sve što je preuzeto (prvo preuzimanje optike), a izmereno je oko 7.500.
 
+**Provera na nalogu.** Tabla pokazuje 11.918 PU za decembar pre probe nadzora, a zbir zapisanih preuzimanja je oko 9.130 (sa ponovljenom optikom). Razlika od oko 2.790 PU nije objašnjena; mogući su nezapisani probni pozivi i ponovljeni zahtevi. Proba nadzora (22. 12. 2026) je za istoriju 10 malih parcela potrošila 339 PU i 90 zahteva, oko 34 PU po parceli, u okviru procene od 20–35.
+
 | Po maloj parceli | PU | Zahteva | Kvota pokriva |
 | --- | --- | --- | --- |
-| Istorija, jednom | oko 28 (20–35) | 9 | oko 320 novih parcela mesečno |
-| Nadzor na 3 dana, optika i radar, mesečno | oko 3,7 | oko 31 | oko 290 parcela |
-| Nadzor jednom nedeljno, samo optika, mesečno | oko 0,7 | oko 4,3 | oko 2.090 parcela |
+| Istorija, jednom | oko 28 (20–35) | 9 | oko 960 novih parcela mesečno |
+| Nadzor na 3 dana, optika i radar, mesečno | oko 3,7 | oko 31 | oko 870 parcela |
+| Nadzor jednom nedeljno, samo optika, mesečno | oko 0,7 | oko 4,3 | oko 6.270 parcela |
 
 | Nalozi | Svi na 3 dana sa radarom (API sada) | Besplatni jednom nedeljno, samo optika |
 | --- | --- | --- |
-| Samo besplatni, 1 parcela | oko 290 | oko 2.090 |
-| Samo plaćeni, po 3 parcele | oko 98 | oko 98 |
-| 80% besplatnih, 20% plaćenih | oko 210 (168 + 42) | oko 410 (330 + 80) |
+| Samo besplatni, 1 parcela | oko 870 | oko 6.270 |
+| Samo plaćeni, po 3 parcele | oko 290 | oko 290 |
+| 80% besplatnih, 20% plaćenih | oko 620 (500 + 120) | oko 1.225 (980 + 245) |
 
-- Nadzor ograničava broj zahteva, a istoriju PU. Ako se sve parcele prijave na početku istog meseca, staje ih oko 225.
+- Nadzor ograničava broj zahteva, a istoriju PU. Ako se sve parcele prijave na početku istog meseca, staje ih oko 675.
 - API svaki put ponovo traži poslednjih 6 dana, pa se isti snimak plaća oko 4 puta. To je uračunato i ne smeta dok su zahtevi uže grlo.
 - Promena granice parcele ponovo plaća celu istoriju.
 
