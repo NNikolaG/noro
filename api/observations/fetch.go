@@ -19,6 +19,10 @@ type Provider interface {
 // ErrQuota: mesečna kvota izvora je potrošena; merenja čekaju sledeći mesec.
 var ErrQuota = errors.New("observations: mesečna kvota izvora je potrošena")
 
+// ErrBoundaryChanged: granica je promenjena dok je preuzimanje trajalo. Merenja za novu granicu
+// preuzima njen posao, a ovaj staje.
+var ErrBoundaryChanged = errors.New("observations: granica parcele je promenjena tokom preuzimanja")
+
 // Area je granica parcele pripremljena za izvor: u UTM zoni parcele, u metrima.
 type Area struct {
 	GeoJSON     json.RawMessage
@@ -64,15 +68,17 @@ var resolutions = []int{10, 20, 30, 60, 120}
 
 // Fetch dopunjuje merenja parcele do danas: za novu parcelu od 1. januara pre dve godine, a
 // posle od poslednjeg merenja svakog senzora. Kad se granica promeni, stara merenja su za
-// drugu površinu, pa se brišu i preuzimaju ispočetka. Koji se senzori mere zavisi od paketa.
+// drugu površinu, pa se brišu i preuzimaju ispočetka (claim). Koji se senzori mere zavisi od paketa.
 func Fetch(ctx context.Context, p Provider, parcelID int64) error {
 	type parcel struct {
-		GeoJSON            string
-		EPSG               int
-		AreaM2             float64
-		BoxM2              float64
-		GeometryUpdatedAt  time.Time
-		MeasuredGeometryAt *time.Time
+		GeoJSON           string
+		EPSG              int
+		AreaM2            float64
+		BoxM2             float64
+		GeometryUpdatedAt time.Time
+	}
+	if err := claim(ctx, parcelID); err != nil {
+		return err
 	}
 	x, err := db.SelectOne[parcel](ctx, `
 		with z as (
@@ -82,15 +88,10 @@ func Fetch(ctx context.Context, p Provider, parcelID int64) error {
 		), u as (select z.*, st_transform(z.geometry, z.epsg) as utm from z)
 		select st_asgeojson(utm, 3, 0) as geo_json, epsg, st_area(utm) as area_m2,
 			(st_xmax(utm) - st_xmin(utm)) * (st_ymax(utm) - st_ymin(utm)) as box_m2,
-			geometry_updated_at, observations_geometry_at as measured_geometry_at
+			geometry_updated_at
 		from u`, parcelID)
 	if err != nil {
 		return err
-	}
-	if x.MeasuredGeometryAt != nil && !x.MeasuredGeometryAt.Equal(x.GeometryUpdatedAt) {
-		if _, err := db.Exec(ctx, "delete from observations where parcel_id = ?", parcelID); err != nil {
-			return err
-		}
 	}
 	area := Area{GeoJSON: json.RawMessage(x.GeoJSON), EPSG: x.EPSG, ResolutionM: resolutions[len(resolutions)-1]}
 	for _, r := range resolutions {
@@ -125,12 +126,50 @@ func Fetch(ctx context.Context, p Provider, parcelID int64) error {
 			if err != nil {
 				return err
 			}
-			if err := Save(ctx, parcelID, samples); err != nil {
+			if err := saveFor(ctx, parcelID, x.GeometryUpdatedAt, samples); err != nil {
 				return err
 			}
 		}
 	}
-	_, err = db.Exec(ctx, "update parcels set observations_fetched_at = now(), observations_geometry_at = ? where id = ?", x.GeometryUpdatedAt, parcelID)
+	_, err = db.Exec(ctx, "update parcels set observations_fetched_at = now() where id = ? and observations_geometry_at = ?", parcelID, x.GeometryUpdatedAt)
 
 	return err
+}
+
+// claim vezuje merenja parcele za trenutnu granicu (observations_geometry_at) pre prvog zahteva
+// i briše merenja prethodne. Dok preuzimanje ne završi, observations_fetched_at je prazan, pa
+// se nepotpuna merenja ne ocenjuju.
+func claim(ctx context.Context, parcelID int64) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		res, err := db.Exec(ctx, `
+			update parcels set observations_geometry_at = geometry_updated_at, observations_fetched_at = null
+			where id = ? and observations_geometry_at is distinct from geometry_updated_at`, parcelID)
+		if err != nil {
+			return err
+		}
+		if n, err := res.RowsAffected(); err != nil || n == 0 {
+			return err
+		}
+		_, err = db.Exec(ctx, "delete from observations where parcel_id = ?", parcelID)
+
+		return err
+	})
+}
+
+// saveFor upisuje merenja samo dok parcela ima granicu za koju su preuzeta. Red parcele ostaje
+// zaključan do kraja upisa, da ga izmena granice ne pretekne.
+func saveFor(ctx context.Context, parcelID int64, boundaryAt time.Time, samples []Sample) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		_, err := db.SelectOne[int64](ctx, `
+			select id from parcels where id = ? and geometry_updated_at = ? and observations_geometry_at = ?
+			for share`, parcelID, boundaryAt, boundaryAt)
+		if db.IsNotFound(err) {
+			return ErrBoundaryChanged
+		}
+		if err != nil {
+			return err
+		}
+
+		return Save(ctx, parcelID, samples)
+	})
 }

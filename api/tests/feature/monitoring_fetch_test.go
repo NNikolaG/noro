@@ -2,6 +2,7 @@ package feature_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -306,6 +307,77 @@ func TestANewBoundaryIsCheckedRightAway(t *testing.T) {
 	if !checkedAt().After(*first) {
 		t.Error("posle novih merenja pregled važi za novu granicu")
 	}
+}
+
+// Vlasnik ispravi granicu dok prvi pregled još preuzima snimke. Merenja stare površine ne smeju
+// da ostanu ni kad stari posao pukne na pola, ni kad se preklopi sa poslom za novu granicu.
+func TestABoundaryChangedDuringTheFetchDoesNotMixMeasurements(t *testing.T) {
+	for name, overlap := range map[string]bool{"stari posao pukne": false, "poslovi se preklope": true} {
+		t.Run(name, func(t *testing.T) {
+			client := tests.New(t)
+			queued := queuetest.New(client, queuetest.Only(jobs.MonitorParcel{}))
+			as := owner(client, "usred@example.com")
+			ctx := client.Context()
+			source := &interruptedSource{recordingSource: recordingSource{from: map[string]string{}}}
+			monitoring := &services.From(ctx).Monitoring
+			monitoring.Enabled = true
+			monitoring.Source = source
+			parcel := createParcel(t, as, "Bukva", rectangle(19.84, 45.15, 0.005, 0.003))
+			job := queued.Pushed[jobs.MonitorParcel]()[0].Job
+			forNewBoundary := func() {
+				t.Helper()
+				source.from = map[string]string{}
+				if err := job.Handle(ctx); err != nil {
+					t.Fatal(err)
+				}
+			}
+			source.interrupt = func() error {
+				as.PatchJSON("/v1/parcels/"+parcel.ID, map[string]any{"geometry": rectangle(19.84, 45.15, 0.002, 0.002)}).AssertOK()
+				if !overlap {
+					return errors.New("izvor ne odgovara")
+				}
+				forNewBoundary()
+				return nil
+			}
+
+			if err := job.Handle(ctx); overlap && err != nil {
+				t.Fatal(err)
+			}
+			if !overlap {
+				forNewBoundary()
+			}
+			if history := fmt.Sprintf("%d-01-01", time.Now().UTC().Year()-2); source.from["s2"] != history {
+				t.Errorf("nova granica traži istoriju od početka, a traženo je od %s", source.from["s2"])
+			}
+			sizes, err := db.Select[int](ctx, "select distinct pixels from observations")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(sizes) != 1 {
+				t.Errorf("merenja su za jednu granicu, a površine u pikselima su %v", sizes)
+			}
+			if c := as.GetJSON("/v1/parcels/" + parcel.ID + "/check").AssertOK().JSON[checkBody](); c.Status == "pending" {
+				t.Error("nova granica je pregledana")
+			}
+		})
+	}
+}
+
+// interruptedSource jednom, usred drugog zahteva, pozove interrupt.
+type interruptedSource struct {
+	recordingSource
+	calls     int
+	interrupt func() error
+}
+
+func (s *interruptedSource) Samples(ctx context.Context, sensor string, area observations.Area, from, to time.Time) ([]observations.Sample, error) {
+	if s.calls++; s.calls == 2 {
+		if err := s.interrupt(); err != nil {
+			return nil, err
+		}
+	}
+
+	return s.recordingSource.Samples(ctx, sensor, area, from, to)
 }
 
 // recordingSource daje po jedno merenje za poslednji traženi dan i pamti prvi dan po senzoru.

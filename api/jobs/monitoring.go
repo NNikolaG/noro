@@ -37,6 +37,8 @@ func (j MonitorParcel) Handle(ctx context.Context) error {
 	switch {
 	case db.IsNotFound(err):
 		return nil // parcela je obrisana dok je posao čekao
+	case errors.Is(err, observations.ErrBoundaryChanged):
+		return nil // nova granica je već na redu (parcels.Update)
 	case errors.Is(err, observations.ErrQuota):
 		slog.WarnContext(ctx, "nadzor čeka sledeći mesec: kvota izvora je potrošena", "parcel_id", j.ParcelID)
 		return nil

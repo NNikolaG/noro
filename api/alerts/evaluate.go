@@ -36,8 +36,8 @@ func Evaluate(ctx context.Context, webURL string, parcelID int64) (int, error) {
 	if parcel.MonitoringStatus != "active" {
 		return 0, nil
 	}
-	// Granica promenjena dok je posao radio: merenja su za staru, a nova je već u redu.
-	stale, err := db.SelectOne[bool](ctx, "select coalesce(observations_geometry_at <> geometry_updated_at, false) from parcels where id = ?", parcel.ID)
+	// Merenja su za staru granicu, ili su za novu još nepotpuna; ocenjuje ih posao nove granice.
+	stale, err := db.SelectOne[bool](ctx, "select observations_geometry_at is not null and (observations_geometry_at <> geometry_updated_at or observations_fetched_at is null) from parcels where id = ?", parcel.ID)
 	if err != nil || stale {
 		return 0, err
 	}
