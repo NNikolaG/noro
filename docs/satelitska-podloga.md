@@ -22,9 +22,21 @@ HERE i Azure Maps: javne stranice nisu dale odgovor o crtanju, pa nisu ocenjeni.
 ## Predlog
 
 1. **Odmah: sopstvena podloga iz Copernicus mozaika.** Slika Srbije bez oblaka za leto 2026, koju služimo sami (TiTiler i S3 već postoje u `infra/`). Nema plaćanja po prikazu ni zabrane crtanja.
-   - Slaba strana je detalj: jedan piksel je verovatno 10 m. Vide se šuma, njiva, put i reka, a međa i uska parcela često ne. Zato uz nju ostaju ulice iz OpenStreetMap-a, uvoz datoteke i poruka da granica služi samo za praćenje.
+   - Slaba strana je detalj: jedan piksel je 10 m. Vide se šuma, njiva, put i reka, a međa i uska parcela često ne. Zato uz nju ostaju ulice iz OpenStreetMap-a, uvoz datoteke i poruka da granica služi samo za praćenje.
    - To je ista slika iz koje detektor meri promenu, pa korisnik vidi ono što vidi i Noro.
 2. **Uporedo: pisani upit RGZ-u i Esri-ju** za sliku na kojoj se vidi međa. Ko prvi pismeno dozvoli, ide kao drugi sloj. Šalje ga vlasnik proizvoda.
+
+## Proba (22. 12. 2026.)
+
+Pregledan je Sentinel-2 snimak bez oblaka od 29. 7. 2026. (ploča 34TDP, Užice i Požega), iz javne AWS arhive `sentinel-cogs`, bez naloga. Lokalni TiTiler je pročitao samo potrebne delove, nekoliko megabajta.
+
+- Rezolucija je 10 m. Na širini ekrana od oko 4 km slika je meka, ali se jasno razlikuju šuma, livada, njiva, put i kuće. Čistina od oko pola hektara se vidi.
+- Međa unutar šume se ne vidi. Uske njive se naziru, ali se ivica ne pogađa tačno.
+- Ulična mapa ume da pogreši vrstu zemljišta: probna parcela na 19,95 / 43,90 je na njoj većim delom van šume, a snimak pokazuje šumu. Satelit zato nije samo ukras.
+- Tamna šuma traži posvetljavanje slike.
+- Prikaz direktno iz tuđe arhive je spor (3 do 17 sekundi po slici), pa podloga mora da bude kod nas.
+
+Mozaik nije preuzet: naš Copernicus ključ važi za merenja, a ne za preuzimanje datoteka („Token audience not allowed”). Mozaik traži poseban ključ sa istog naloga, koji pravi vlasnik. Druga mogućnost je da podlogu složimo od javnih snimaka bez oblaka, za šta ključ ne treba.
 
 ## Upit za slanje
 
@@ -32,9 +44,8 @@ HERE i Azure Maps: javne stranice nisu dale odgovor o crtanju, pa nisu ocenjeni.
 
 ## Nije provereno
 
-- Kako mozaik izgleda nad šumama u Srbiji i da li je 10 m (jedna najava pominje i 20 m). Treba preuzeti jednu ploču, oko 750 MB. Pravi snimci se ne preuzimaju bez odobrenja, pa je to prvi korak posle njega.
+- Kako izgleda sam mozaik (boje, ostaci oblaka i spojevi); proba je rađena na jednom snimku.
 - Koliko prostora traži cela Srbija posle obrade. Izvorno je 18 ploča, 13,5 GB (letnji mozaik 2026, prebrojano u javnom katalogu).
-- Da li za preuzimanje treba nov pristupni ključ.
 
 ## Javne OpenStreetMap pločice
 
