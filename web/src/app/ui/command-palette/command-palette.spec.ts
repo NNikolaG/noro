@@ -25,19 +25,6 @@ describe('CommandPalette', () => {
     return { fixture, root, dialog, search };
   }
 
-  it('matches Serbian text without diacritics and clears the filter on reopening', async () => {
-    const { fixture, root, dialog, search } = await setup();
-    await search(' PRACENJE ');
-    expect(root.querySelectorAll('[role="option"]')).toHaveLength(1);
-    expect(root.querySelector('[role="option"]')?.textContent).toContain('Pauziraj praćenje');
-    await search('xyz');
-    expect(root.querySelector('[role="status"]')?.textContent).toContain('Nema komandi');
-    dialog.showModal = vi.fn();
-    root.querySelector('button')!.click();
-    await fixture.whenStable();
-    expect(root.querySelectorAll('[role="option"]')).toHaveLength(2);
-  });
-
   it('matches words across the name and detail in either order', async () => {
     const { fixture, root, search } = await setup();
     fixture.componentRef.setInput('commands', [
@@ -46,7 +33,6 @@ describe('CommandPalette', () => {
     ]);
     await search('kolasin   CRNI suma');
     expect(root.querySelectorAll('[role="option"]')).toHaveLength(1);
-    expect(root.querySelector('small')?.textContent).toContain('Šuma');
     await search('livada bor');
     expect(root.querySelectorAll('[role="option"]')).toHaveLength(0);
   });

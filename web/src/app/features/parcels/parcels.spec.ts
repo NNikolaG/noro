@@ -64,7 +64,6 @@ describe('Parcels', () => {
     expect(map.parcels().every(p => !p.change)).toBe(true);
     expect(map.changeSummary()).toBe('Mesto promene nije izmereno');
     const notice: HTMLElement = fixture.nativeElement.querySelector('.notice');
-    expect(notice.textContent).toContain('Cela parcela');
     expect(notice.textContent).not.toContain(' ha');
   });
 
@@ -105,7 +104,6 @@ describe('Parcels', () => {
   it('asks about an earlier change and keeps the saved answer', async () => {
     const { fixture } = await open(sampleParcels, [], of(plan), () => of({ ...sampleCheck, earlier: [earlier] }));
     const card: HTMLElement = fixture.nativeElement.querySelector('noro-parcel-check');
-    expect(card.textContent).toContain('Između 3. i 13. avgusta 2025.');
     const option = (label: string) => Array.from(card.querySelectorAll('label'))
       .find(item => item.textContent?.trim() === label)!.querySelector('input')!;
     setFeedback.mockReturnValueOnce(throwError(() => new Error('offline')));

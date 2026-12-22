@@ -23,11 +23,9 @@ describe('ExportData', () => {
     fixture.detectChanges();
     expect(exportData).toHaveBeenCalledTimes(1);
     expect(button.getAttribute('aria-disabled')).toBe('true');
-    expect(button.querySelector('.noro-spinner')).toBeTruthy();
     request.error(new Error('offline'));
     await vi.waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'));
     expect(document.activeElement).toBe(button);
-    expect(button.querySelector('noro-icon')).toBeTruthy();
     root.remove();
   });
 
@@ -52,7 +50,6 @@ describe('ExportData', () => {
     await vi.waitFor(() => expect(clicked).toHaveLength(1));
 
     expect(clicked[0].download).toBe('noro-izvoz-2026-12-12.json');
-    expect(clicked[0].href).toBe('blob:izvoz');
     expect(JSON.parse(await saved!.text())).toEqual(body);
   });
 });

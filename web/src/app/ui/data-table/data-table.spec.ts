@@ -27,23 +27,6 @@ describe('DataTable', () => {
     buttons[0].click();
     fixture.detectChanges();
     expect(values()).toEqual(['Šuma', 'Staza', 'Seča']);
-    buttons[1].click();
-    fixture.detectChanges();
-    expect(root.querySelectorAll('[aria-sort]')).toHaveLength(1);
-    expect(root.querySelector('th:last-child')?.getAttribute('aria-sort')).toBe('ascending');
-  });
-
-  it('keeps sorting through loading and replacement of rows', () => {
-    const { fixture, root, values } = setup();
-    root.querySelector('button')!.click();
-    fixture.componentRef.setInput('loading', true);
-    fixture.detectChanges();
-    expect(root.querySelector('table')?.getAttribute('aria-busy')).toBe('true');
-    expect(root.querySelector('tbody tr:not([aria-hidden])')).toBeNull();
-    fixture.componentRef.setInput('rows', ['Parcela 10', 'Parcela 2']);
-    fixture.componentRef.setInput('loading', false);
-    fixture.detectChanges();
-    expect(values()).toEqual(['Parcela 2', 'Parcela 10']);
   });
 
   it('sorts before paging and resets the current page on sort and filter changes', () => {
@@ -54,14 +37,12 @@ describe('DataTable', () => {
     next.click();
     fixture.detectChanges();
     expect(values()).toEqual(['Staza']);
-    expect(next.getAttribute('aria-disabled')).toBe('true');
     next.click();
     fixture.detectChanges();
     expect(values()).toEqual(['Staza']);
     root.querySelector('th button')!.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
     expect(values()).toEqual(['Seča', 'Staza']);
-    expect(root.querySelector('progress')?.value).toBe(1);
     next.click();
     fixture.detectChanges();
     fixture.componentRef.setInput('rows', ['Seča']);

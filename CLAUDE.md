@@ -26,6 +26,7 @@ Folderi `ios/` i `android/` (faza 2) i `processing/` (sopstvena obrada) još ne 
 6. **Tajne.** Ništa iz `.env` ne ide u git; primeri idu u `.env.example`.
 7. **Javni repo.** Repo je javno vidljiv, ali nije otvorenog koda (`LICENSE`). Ne commituj podatke korisnika, ključeve ni kupljene snimke.
 8. **Commit.** Mali commitovi, poruka na srpskom u imperativu ("Dodaj ...", "Ispravi ..."). Promene koje vide korisnici beleže se u `CHANGELOG.md`.
+9. **Testovi.** Test se piše samo za logiku koja može da se pokvari i čiji bi kvar korisnik osetio. Ne testira se da se nešto napravilo, puki tekst, klase i atributi, sitne pomoćne funkcije ni ono za šta odgovaraju okvir, pregledač ili biblioteka. Ako test ne bi pao na stvarnoj grešci, ne pišemo ga.
 
 ## Komande (iz korena)
 

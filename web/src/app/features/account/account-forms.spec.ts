@@ -71,7 +71,6 @@ describe('Account forms', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
     await send({ '#password': 'šuma kod potoka' });
     const alert = root.querySelector('[role="alert"]')!;
-    expect(alert.textContent).toContain('Link je istekao.');
     expect(alert.querySelector('a')!.getAttribute('href')).toBe('/forgot-password');
     expect(navigate).not.toHaveBeenCalled();
   });

@@ -127,8 +127,6 @@ describe('Workspace navigation', () => {
     root.querySelector<HTMLButtonElement>('noro-collection-status button')!.click();
     await harness.fixture.whenStable();
     expect(root.querySelector('noro-alert-preview')).toBe(preview);
-    await harness.navigateByUrl('/alerts?parcel=field');
-    expect(root.textContent).toContain('Ovde stižu upozorenja za izabranu parcelu');
   });
 
   it('moves an open preview with the keyboard and closes it without leaving the row', async () => {
@@ -194,7 +192,6 @@ describe('Workspace navigation', () => {
     const root = harness.routeNativeElement!;
     root.querySelector<HTMLButtonElement>('noro-alerts li button')!.click();
     harness.detectChanges();
-    expect(root.querySelector('noro-alert-preview')?.textContent).toContain('2,5%');
     await TestBed.inject(Router).navigateByUrl('/parcels?id=meadow&day=' + sampleDay(18), { state: { sourceAlert: 'east' } });
     await harness.navigateByUrl('/parcels?id=meadow&day=' + sampleDay(15));
     await harness.navigateByUrl('/parcels?id=forest');

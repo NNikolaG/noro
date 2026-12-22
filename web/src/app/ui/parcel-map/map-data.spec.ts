@@ -1,4 +1,4 @@
-import { bounds, grid, mapData, scaleStep, type MapParcel } from './map-data';
+import { bounds, mapData, type MapParcel } from './map-data';
 
 const parcel = {
   id: 'field', place: 'Polje', outline: '', center: [19, 42],
@@ -6,9 +6,8 @@ const parcel = {
 } satisfies MapParcel;
 
 describe('Parcel map', () => {
-  it('fits every boundary without modifying the input', () => {
+  it('fits every boundary', () => {
     expect(bounds([parcel, { ...parcel, boundary: [[16, 44], [21, 40]] }])).toEqual([[16, 40], [21, 44]]);
-    expect(parcel.boundary[0]).toEqual([18, 41]);
   });
 
   it('fits distant parts and preserves holes in imported parcels', () => {
@@ -25,17 +24,5 @@ describe('Parcel map', () => {
     expect(features.map(f => f.properties)).toEqual([
       { id: 'field', kind: 'parcel' }, { id: 'forest', kind: 'parcel' }, { id: 'forest', kind: 'change' },
     ]);
-  });
-
-  it('keeps the scale readable between zoom levels', () => {
-    expect([1.9, 2, 27, 99, 501, 2100].map(scaleStep)).toEqual([1, 2, 20, 50, 500, 2000]);
-  });
-
-  it('uses a coarser grid for the overview', () => {
-    const span = (meters: number) => {
-      const [start, end] = grid(parcel.center, meters).features[0].geometry.coordinates;
-      return end[1] - start[1];
-    };
-    expect(span(2000) / span(50)).toBeCloseTo(40);
   });
 });

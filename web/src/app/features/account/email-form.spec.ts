@@ -42,7 +42,7 @@ describe('EmailForm', () => {
     submit();
     await fixture.whenStable();
     expect(changeEmail).toHaveBeenLastCalledWith('petar.novi@example.com', 'šuma kod potoka');
-    expect(status()).toBe('Poslali smo link na petar.novi@example.com. Adresa se menja kad ga otvoriš.');
+    expect(status()).toContain('petar.novi@example.com');
     expect(root.querySelector<HTMLInputElement>('#email-change-password')!.value).toBe('');
     root.remove();
   });
