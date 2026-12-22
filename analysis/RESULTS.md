@@ -33,6 +33,11 @@ Optika ima i drugo pravilo, za seču na delu parcele (`PARTIAL`): gleda se razli
 
 - Ako drugi senzor javi promenu u roku od pola godine, to je ista promena: ostaje jedno upozorenje sa prvim datumom i spiskom senzora koji su je videli.
 - Posle upozorenja osnovica počinje iznova. Stanje posle seče postaje nova normala, pa ista seča ne stiže ponovo sledeće zime.
+- Posle optičkog upozorenja se optički snimci ne ocenjuju dok ne prođe 365 + 30 dana od prvog sumnjivog (od 22. 12. 2026). Ranije bi prozor osnovice bio odsečen na početku, pa bi se početak maja poredio samo sa kasnijim, zelenijim danima.
+  - Povod je proba nadzora: `loss-2025-0_3-1ha-10` je posle pogotka u maju 2025. dobio i upozorenje u maju 2026, a šuma se do kraja juna vratila na prošlogodišnju vrednost. Verovatno je kasno olistala.
+  - Pogoci (110 od 137) i lažna upozorenja su isti kao pre. Promena sa još jednim upozorenjem posle prvog u prozoru ima 12 umesto 13; tabela ispod takva upozorenja ne broji.
+  - Cena: nova promena u optici posle upozorenja može da se vidi do 30 dana kasnije.
+  - Radar ne čeka. Kasno listanje ga ne vara, a čekanje bi uklonilo samo jedno ponovljeno upozorenje (`loss-2019-5-500ha-02`, januar 2020) i odložilo bi novu zimsku seču.
 
 ## Rezultat
 

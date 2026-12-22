@@ -17,13 +17,14 @@ Kako radi:
    se gleda preskače se, ne prekida niz.
 4. Upozorenje ide tek kad je `confirmations` gledanih snimaka zaredom sumnjivo:
    jedan snimak sa senkom ili izmaglicom koju maska ne uhvati ne diže uzbunu.
-5. Posle upozorenja osnovica počinje iznova od prvog sumnjivog snimka (vidi `detect`).
+5. Posle upozorenja osnovica počinje iznova od prvog sumnjivog snimka, a optika se
+   ponovo ocenjuje tek kad je prozor osnovice ceo (vidi `detect`).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
@@ -46,6 +47,10 @@ class Settings:
     season_days: int = 30
     min_baseline: int = 3  # najmanje snimaka u osnovici
     confirmations: int = 2
+    # Posle upozorenja se snimci ne ocenjuju dok ne prođe godina i `season_days` od prvog
+    # sumnjivog. Ranije bi prozor osnovice bio odsečen na početku: maj bi se poredio samo
+    # sa kasnijim, zelenijim danima, pa bi kasno listanje izgledalo kao nova seča.
+    wait_full_baseline: bool = True
 
 
 @dataclass(frozen=True)
@@ -120,22 +125,30 @@ def detect(samples: pd.DataFrame, settings: Settings | None = None) -> list[Aler
 
     Posle upozorenja stanje posle promene je nova normala: osnovica se gradi samo od
     snimaka od prvog sumnjivog nadalje, pa ista seča ne stiže ponovo sledeće zime, a
-    nova promena se vidi tek kad se skupi godina nove osnovice.
+    nova promena se vidi tek kad se skupi godina nove osnovice (uz `wait_full_baseline`
+    i još `season_days`).
     """
     settings = settings or Settings()
     alerts: list[Alert] = []
     while True:
         since = alerts[-1].first_seen if alerts else None
         part = samples if since is None else samples[samples["acquired"] >= since]
-        alert = _first_alert(part, settings)
+        judge_from = None
+        if since is not None and settings.wait_full_baseline:
+            judge_from = since + timedelta(days=365 + settings.season_days)
+        alert = _first_alert(part, settings, judge_from)
         if alert is None or (since is not None and alert.first_seen <= since):
             return alerts
         alerts.append(alert)
 
 
-def _first_alert(samples: pd.DataFrame, settings: Settings) -> Alert | None:
+def _first_alert(
+    samples: pd.DataFrame, settings: Settings, judge_from: date | None = None
+) -> Alert | None:
     indices = _indices(settings)
     table = anomalies(samples, settings)
+    if judge_from is not None:
+        table = table[table["acquired"] >= judge_from]
     in_season = np.array([d.month in settings.season for d in table["acquired"]], dtype=bool)
     limits = np.where(
         in_season[:, None],
@@ -171,10 +184,13 @@ def _first_alert(samples: pd.DataFrame, settings: Settings) -> Alert | None:
 # snimka zaredom. Deo parcele: donjih 5% parcele padne 0,2 više od njene medijane, četiri
 # snimka zaredom (seča na 10–30% parcele ne pomeri medijanu). Radar: pad VH od 2,5 dB
 # cele godine, tri snimka zaredom iz oba prolaza (zimi smrznuto tlo i sneg spuste VH
-# mirne šume i do 3 dB na jednom snimku).
+# mirne šume i do 3 dB na jednom snimku). Radar posle upozorenja ne čeka ceo prozor
+# osnovice: kasno listanje ga ne vara, a čekanje bi odložilo novu zimsku seču.
 OPTICAL = Settings()
 PARTIAL = Settings(statistic="p5", relative_to="p50", confirmations=4)
-RADAR = Settings(thresholds={"vh": 2.5}, off_season={"vh": 2.5}, confirmations=3)
+RADAR = Settings(
+    thresholds={"vh": 2.5}, off_season={"vh": 2.5}, confirmations=3, wait_full_baseline=False
+)
 SAME_CHANGE_DAYS = 183
 
 

@@ -55,3 +55,17 @@ def test_clearing_on_a_third_of_the_parcel_is_seen_only_below_its_median():
     alerts = detect_parcel(samples)
 
     assert [(a.first_seen, a.confirmed) for a in alerts] == [(date(2022, 5, 21), date(2022, 6, 15))]
+
+
+# Hansen gubitak 2025 (0,5 ha kod Raške): upozorenje u maju 2025, a šuma u maju 2026. kasno
+# lista i do kraja juna se vrati na prošlogodišnju vrednost.
+LATE_LEAVES = Path(__file__).parent / "fixtures" / "s2-samples-late-leaves.csv"
+
+
+def test_late_leaves_a_year_after_an_alert_are_not_a_new_clearing():
+    samples = read_samples(LATE_LEAVES)
+    samples["acquired"] = samples["acquired"].dt.date
+
+    assert [a.confirmed for a in detect_parcel(samples)] == [date(2025, 5, 15)]
+    impatient = detect(samples, Settings(wait_full_baseline=False))
+    assert [a.confirmed for a in impatient] == [date(2025, 5, 15), date(2026, 5, 27)]
