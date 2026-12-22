@@ -4,6 +4,7 @@ import { type Observable, tap } from 'rxjs';
 
 import type { Point } from '../../ui/parcel-map/map-data';
 import type { AlertFeedback, AlertRecord, NewParcel, Parcel, ParcelAlert } from './parcel';
+import { isUnanswered } from './alert-change';
 import { ParcelsApi } from './parcels-api';
 
 // Greška pri osvežavanju ne sme da ukloni poslednji uspešan odgovor, čak ni prazan.
@@ -40,8 +41,8 @@ export class ParcelsStore {
     })),
   };
 
-  /** Potvrđena upozorenja bez odgovora, za broj u navigaciji; moguća promena ne pali bedž (odluka 0017). */
-  readonly unanswered = computed(() => this.alerts.items().filter(alert => alert.status === 'confirmed' && alert.feedback === null).length);
+  /** Potvrđena upozorenja bez odgovora, za karticu i broj u navigaciji; moguća promena ne pali bedž (odluka 0017). */
+  readonly unanswered = computed(() => this.alerts.items().filter(isUnanswered));
 
   find(id: string | null | undefined): Parcel | undefined {
     return id ? this.byId().get(id) : undefined;
@@ -63,6 +64,11 @@ export class ParcelsStore {
     return this.api.setMonitoring(id, active).pipe(tap(saved => this.replace(saved)));
   }
 
+  /** Kačenje ne menja potrošnju, pa se paket ne čita ponovo. */
+  setPinned(id: string, pinned: boolean): Observable<Parcel> {
+    return this.api.setPinned(id, pinned).pipe(tap(saved => this.swap(saved)));
+  }
+
   /** Čuva odgovor i menja upozorenje onim koje vrati API, pa se broj u navigaciji odmah smanji. */
   answer(id: string, feedback: AlertFeedback): Observable<AlertRecord> {
     return this.api.setFeedback(id, feedback).pipe(tap(saved =>
@@ -71,6 +77,10 @@ export class ParcelsStore {
 
   private replace(saved: Parcel) {
     this.monitoringRevision.update(value => value + 1);
+    this.swap(saved);
+  }
+
+  private swap(saved: Parcel) {
     this.parcels.last.update(items => items?.map(item => item.id === saved.id ? saved : item) ?? null);
   }
 

@@ -40,6 +40,12 @@
   }
 }
 nav { display: grid; padding-inline: var(--noro-gap-inline); }
+h2 {
+  margin: 0;
+  padding: var(--noro-gap-inline) var(--noro-gap-inline) var(--noro-gap-tight);
+  color: var(--noro-metadata);
+  &:first-child { padding-block-start: var(--noro-gap-tight); }
+}
 a { text-decoration: none; }
 nav .noro-list-item {
   &:focus-visible { outline-offset: calc(-1 * var(--noro-focus-width)); }

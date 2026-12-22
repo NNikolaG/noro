@@ -52,6 +52,7 @@ function toParcel(parcel: Schemas['Parcel']): Parcel {
     pausedBy: parcel.monitoring_status === 'paused' ? parcel.monitoring_paused_by ?? 'user' : null,
     limited: parcel.monitoring_limited,
     geometryUpdatedAt: parcel.geometry_updated_at,
+    pinnedAt: parcel.pinned_at,
   };
 }
 
@@ -162,6 +163,14 @@ export class ParcelsApi {
     const body: Schemas['UpdateParcelRequest'] = { monitoring_status: active ? 'active' : 'paused' };
     return this.http.patch<Schemas['Parcel']>(`${apiBase}/parcels/${encodeURIComponent(id)}`, body, {
       context: notify(active ? 'Praćenje je nastavljeno.' : 'Praćenje je pauzirano.'),
+    }).pipe(map(toParcel));
+  }
+
+  /** Kači parcelu na vrh spiska ili je skida; važi na svim uređajima naloga. */
+  setPinned(id: string, pinned: boolean): Observable<Parcel> {
+    const body: Schemas['UpdateParcelRequest'] = { pinned };
+    return this.http.patch<Schemas['Parcel']>(`${apiBase}/parcels/${encodeURIComponent(id)}`, body, {
+      context: notify(pinned ? 'Parcela je zakačena na vrh spiska.' : 'Parcela je otkačena.'),
     }).pipe(map(toParcel));
   }
 

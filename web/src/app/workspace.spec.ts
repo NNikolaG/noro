@@ -188,7 +188,7 @@ describe('Workspace navigation', () => {
     expect(TestBed.inject(Router).url).toBe('/parcels?id=forest&day=' + sampleDay(18));
   });
 
-  it('remembers the preview and last date per parcel while the inbox filter stays the same', async () => {
+  it('remembers the preview while the inbox filter stays the same', async () => {
     const harness = await RouterTestingHarness.create('/alerts?parcel=meadow');
     const workspace = harness.routeDebugElement!.injector.get(Workspace);
     const root = harness.routeNativeElement!;
@@ -198,7 +198,6 @@ describe('Workspace navigation', () => {
     await TestBed.inject(Router).navigateByUrl('/parcels?id=meadow&day=' + sampleDay(18), { state: { sourceAlert: 'east' } });
     await harness.navigateByUrl('/parcels?id=meadow&day=' + sampleDay(15));
     await harness.navigateByUrl('/parcels?id=forest');
-    expect(workspace.recent().map(({id, day}) => [id, day])).toEqual([['forest', sampleDay(21)], ['meadow', sampleDay(15)]]);
     await harness.navigateByUrl(workspace.inbox().toString());
     expect(root.querySelector('noro-alert-preview')).not.toBeNull();
     expect(document.activeElement).toBe(root.querySelector('noro-alerts li a'));
@@ -239,7 +238,7 @@ describe('Workspace navigation', () => {
     await harness.fixture.whenStable();
     const status = () => root.querySelector('noro-alerts a [role="img"]')?.getAttribute('aria-label');
     expect(status()).toBe('Bez odgovora');
-    expect(store.unanswered()).toBe(2);
+    expect(store.unanswered()).toHaveLength(2);
     root.querySelector<HTMLButtonElement>('noro-alerts li button')!.click();
     await harness.fixture.whenStable();
     const option = (label: string) => Array.from(root.querySelectorAll('noro-alert-preview label'))
@@ -247,7 +246,7 @@ describe('Workspace navigation', () => {
     option('Lažna uzbuna').click();
     await harness.fixture.whenStable();
     expect(save).toHaveBeenCalledWith(sampleAlerts[1].id, 'false_alarm');
-    expect(store.unanswered()).toBe(1);
+    expect(store.unanswered()).toHaveLength(1);
     expect(status()).toBe('Odgovoreno');
     expect(option('Lažna uzbuna').checked).toBe(true);
     save.mockReturnValueOnce(throwError(() => new Error('offline')));

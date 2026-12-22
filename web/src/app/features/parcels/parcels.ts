@@ -13,7 +13,8 @@ import { panelDefault, panelMaximum, panelMinimum, panelWidth } from './panel-wi
 import { Icon } from '../../ui/icon';
 import { SeasonNotice } from '../../core/billing/season-notice';
 import { SatelliteSource } from '../../ui/satellite-source';
-import { changeShare, isStale } from '../../core/parcels/alert-change';
+import { AlertAnswer, alertAnswers } from '../../core/parcels/alert-answer';
+import { changeShare, isStale, isUnanswered } from '../../core/parcels/alert-change';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import type { EarlierChange, Parcel, ParcelAlert } from '../../core/parcels/parcel';
 import { ParcelsApi } from '../../core/parcels/parcels-api';
@@ -38,7 +39,7 @@ type Panel = 'list' | 'details';
 @Component({
   selector: 'noro-parcels',
   imports: [
-    FirstParcel, CollectionStatus, ParcelList, PanelResizer, Icon, NgTemplateOutlet, RouterLink, ParcelMap,
+    AlertAnswer, FirstParcel, CollectionStatus, ParcelList, PanelResizer, Icon, NgTemplateOutlet, RouterLink, ParcelMap,
     ParcelCheckCard, ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent, DayPipe,
     SatelliteSource, SeasonNotice,
   ],
@@ -100,6 +101,7 @@ export class Parcels {
     }
     return this.parcels().map(parcel => ({ ...parcel, change: zones.get(parcel.id) }));
   });
+  protected readonly answers = alertAnswers;
   protected readonly query = this.workspace.search;
   protected readonly selected = computed(() => this.store.find(this.params()?.get('id')) ?? this.parcels().at(0));
   /** Uređivač čuva jedan spoljni prsten. Ostali delovi i unutrašnji prstenovi bi se izgubili. */
@@ -149,6 +151,13 @@ export class Parcels {
       open: state === 'earlier' ? check.earlier.some(change => change.feedback === null) : state !== 'clear' && state !== 'reviewed',
     };
   });
+  /** Na uskom ekranu su detalji zatvoreni, pa jedan red ispod mape kaže šta u njima čeka korisnika. */
+  protected readonly prompt = computed(() => {
+    const alert = this.alert();
+    if (alert && isUnanswered(alert)) return { icon: 'warning' as const, title: alert.title };
+    const review = this.review();
+    return review?.open ? { icon: 'satellite' as const, title: review.title } : null;
+  });
   protected readonly parcelDays = computed(() => {
     const id = this.selected()?.id;
     return new Set(this.current().filter(a => a.parcel.id === id).map(a => a.date));
@@ -156,12 +165,9 @@ export class Parcels {
 
   constructor() {
     effect(() => {
-      const current = this.selected();
-      if (current) this.workspace.remember(current, this.day() ?? null);
-      else {
-        this.mapReady.set(false);
-        this.panel.set(null);
-      }
+      if (this.selected()) return;
+      this.mapReady.set(false);
+      this.panel.set(null);
     });
     const host = inject(ElementRef<HTMLElement>).nativeElement;
     const destroyRef = inject(DestroyRef);
@@ -183,6 +189,11 @@ export class Parcels {
   protected async action(value: string, id: string) {
     if (value === 'alerts') {
       await this.router.navigate(['/alerts'], { queryParams: { parcel: id } });
+      return;
+    }
+    if (value === 'pin' || value === 'unpin') {
+      // Ishod prikazuje problemInterceptor.
+      this.store.setPinned(id, value === 'pin').subscribe({ error: () => undefined });
       return;
     }
     if (this.selected()?.id !== id) {

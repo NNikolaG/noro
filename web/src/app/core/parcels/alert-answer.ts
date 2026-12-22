@@ -8,6 +8,13 @@ export interface AnswerOption {
   readonly label: string;
 }
 
+/** Ponuđeni odgovori na potvrđeno upozorenje, uz pitanje „Da li je upozorenje tačno?”. */
+export const alertAnswers: readonly AnswerOption[] = [
+  { value: 'confirmed', label: 'Tačno' },
+  { value: 'false_alarm', label: 'Lažna uzbuna' },
+  { value: 'own_activity', label: 'Moja seča' },
+];
+
 /** Odgovor vlasnika na promenu. Pitanje je `legend`, koji stranica stavlja u `fieldset`. */
 @Component({
   selector: 'fieldset[noroAlertAnswer]',

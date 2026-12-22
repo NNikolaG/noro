@@ -32,7 +32,9 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
-- Navigacija na vrhu pokazuje tvoj paket i dugme za dodavanje parcele, a na dnu profil sa podešavanjima, temom i odjavom. Nedavne parcele su kartice na kojima se vidi upozorenje bez odgovora, moguća promena ili pauzirano praćenje.
+- Navigacija na vrhu pokazuje tvoj paket i dugme za dodavanje parcele, a na dnu profil sa podešavanjima, temom i odjavom. Kad neko upozorenje čeka tvoj odgovor, vidi se i u navigaciji i vodi pravo na promenu na mapi. Na upozorenje sada možeš da odgovoriš i u detaljima parcele, bez povratka na spisak.
+
+- Parcele koje najčešće gledaš možeš da zakačiš na vrh spiska, iz menija pored parcele. Važi na svim tvojim uređajima.
 
 - Mapa parcele počinje od ulične podloge umesto od prazne mreže, pa parcelu posle crtanja vidiš na istom mestu. Podloga može da se isključi u slojevima. Duže potvrde ostaju na ekranu dovoljno da se pročitaju.
 

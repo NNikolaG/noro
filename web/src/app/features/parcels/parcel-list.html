@@ -6,6 +6,10 @@
 </div>
 <nav aria-label="Izbor parcele">
   @for (parcel of results(); track parcel.id) {
+    @if (pinnedCount(); as count) {
+      @if ($index === 0) { <h2 class="noro-caption">Zakačene</h2> }
+      @if ($index === count) { <h2 class="noro-caption">Ostale</h2> }
+    }
     <div class="parcel-row" (contextmenu)="menu.openContext($event)">
       <a #row (keydown)="focusRow($event, $index, search)" (keydown.shift.f10)="menu.openContext($event)"
           class="noro-list-item" [routerLink]="[]" [queryParams]="{id: parcel.id}" queryParamsHandling="merge" (click)="picked.emit()"
@@ -22,8 +26,8 @@
         </span>
         <span class="area">{{ parcel.area | hectares }}</span>
       </a>
-      <noro-action-menu #menu [label]="'Radnje · ' + parcel.name" [actions]="actions"
-        (selected)="action.emit({ value: $event, id: parcel.id })" />
+      <noro-action-menu #menu [label]="'Radnje · ' + parcel.name" [actions]="parcel.pinnedAt ? pinned : unpinned"
+        (selected)="choose($event, parcel.id)" />
     </div>
   } @empty {
     <div class="noro-empty">

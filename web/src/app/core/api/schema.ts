@@ -647,6 +647,9 @@ export interface paths {
          *     `active` ga nastavlja. Nastavak i veća granica moraju da stanu u paket (403
          *     `/problems/plan-limit-exceeded`). Tako korisnik preko paketa bira koju parcelu pratimo:
          *     pauzira jednu, pa nastavi drugu.
+         *
+         *     `pinned` kači ili otkačinje parcelu. To važi na svim uređajima korisnika, a ne menja
+         *     `updated_at` ni `geometry_updated_at` i ne pokreće pregled.
          */
         patch: operations["updateParcel"];
         trace?: never;
@@ -1104,6 +1107,8 @@ export interface components {
             geometry?: components["schemas"]["ParcelGeometryInput"];
             /** @enum {string} */
             monitoring_status?: "active" | "paused";
+            /** @description Ponovljeno kačenje ne menja `pinned_at` */
+            pinned?: boolean;
         };
         ParcelImportPreview: {
             data: components["schemas"]["ImportedParcel"][];
@@ -1155,6 +1160,13 @@ export interface components {
             monitoring_limited: boolean;
             /**
              * Format: date-time
+             * @description Kad je korisnik zakačio parcelu; `null` kad nije zakačena. Broj zakačenih nije
+             *     ograničen, pa klijent sam bira koliko ih prikazuje.
+             */
+            pinned_at: string | null;
+            check: components["schemas"]["ParcelCheckSummary"];
+            /**
+             * Format: date-time
              * @description Poslednja izmena granice; upozorenje starije od ovoga odnosi se na prethodnu granicu
              */
             geometry_updated_at: string;
@@ -1173,6 +1185,20 @@ export interface components {
             /** @description Opština, da se razlikuju mesta istog imena */
             municipality: string | null;
             center: components["schemas"]["Point"];
+        };
+        /** @description Sažetak poslednjeg pregleda, za spisak; ceo pregled daje `getParcelCheck` */
+        ParcelCheckSummary: {
+            /**
+             * @description Isto značenje kao `ParcelCheck.status`
+             * @enum {string}
+             */
+            status: "pending" | "insufficient" | "completed";
+            /**
+             * Format: date-time
+             * @description Kad je završen poslednji pregled; `null` dok je `pending`. Ako je pre
+             *     `Parcel.geometry_updated_at`, pregled se odnosi na prethodnu granicu.
+             */
+            checked_at: string | null;
         };
         ParcelCheck: {
             /**

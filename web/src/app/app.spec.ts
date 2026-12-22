@@ -8,6 +8,7 @@ import { Auth } from './core/auth/auth';
 import type { User } from './core/auth/auth-api';
 import { PlanApi } from './core/billing/plan-api';
 import { PlanStore } from './core/billing/plan-store';
+import type { AlertFeedback } from './core/parcels/parcel';
 import { ParcelsApi } from './core/parcels/parcels-api';
 import { sampleAlerts, sampleCheck, sampleDay, sampleParcels } from './core/parcels/sample';
 import { of, throwError } from 'rxjs';
@@ -160,6 +161,60 @@ describe('App', () => {
     expect(root.querySelector('noro-shell')).toBe(shell);
     expect(root.querySelectorAll('noro-alerts li')).toHaveLength(1);
     expect(root.querySelector('noro-alerts .title')?.textContent).toBe('Gubitak vegetacije');
+  });
+
+  it('leads from a waiting alert to its question and drops the card once answered', async () => {
+    const setFeedback = vi.fn((id: string, feedback: AlertFeedback) => of({ ...sampleAlerts.find(alert => alert.id === id)!, feedback }));
+    TestBed.inject(ParcelsApi).setFeedback = setFeedback;
+    const fixture = TestBed.createComponent(App);
+    const root: HTMLElement = fixture.nativeElement;
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+    const cards = () => Array.from(root.querySelectorAll<HTMLAnchorElement>('aside .card'));
+
+    await router.navigateByUrl('/alerts');
+    await fixture.whenStable();
+    expect(cards()).toHaveLength(0);
+
+    await router.navigateByUrl('/account/plan');
+    await fixture.whenStable();
+    expect(cards()).toHaveLength(2);
+    cards()[0].click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/parcels?id=forest&day=' + sampleDay(21));
+    root.querySelector<HTMLInputElement>('#parcel-details fieldset input[value="own_activity"]')!.click();
+    await fixture.whenStable();
+    expect(setFeedback).toHaveBeenCalledWith('north', 'own_activity');
+    expect(cards()).toHaveLength(1);
+    expect(cards()[0].textContent).toContain('Gornja livada');
+  });
+
+  it('keeps pinned parcels first in the list, each parcel once', async () => {
+    TestBed.inject(ParcelsApi).setPinned = (id, pinned) => of({
+      ...sampleParcels.find(parcel => parcel.id === id)!, pinnedAt: pinned ? '2026-12-22T10:00:00Z' : null,
+    });
+    const plan = vi.spyOn(TestBed.inject(PlanApi), 'plan');
+    const fixture = TestBed.createComponent(App);
+    const root: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/parcels');
+    await fixture.whenStable();
+    const list = fixture.debugElement.query(By.css('noro-parcel-list'));
+    const names = () => Array.from(root.querySelectorAll('noro-parcel-list .name'), item => item.textContent);
+    const initial = names();
+    const last = sampleParcels.at(-1)!;
+
+    list.triggerEventHandler('action', { value: 'pin', id: last.id });
+    await fixture.whenStable();
+    expect(names()).toEqual([last.name, ...initial.filter(name => name !== last.name)]);
+    expect(Array.from(root.querySelectorAll('noro-parcel-list h2'), item => item.textContent)).toEqual(['Zakačene', 'Ostale']);
+
+    list.triggerEventHandler('action', { value: 'unpin', id: last.id });
+    await fixture.whenStable();
+    expect(names()).toEqual(initial);
+    expect(root.querySelector('noro-parcel-list h2')).toBeNull();
+    // Kačenje ne menja potrošnju.
+    expect(plan).toHaveBeenCalledTimes(1);
   });
 
   it('shares usage across settings and returns to the selected map day or filtered inbox', async () => {

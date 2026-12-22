@@ -18,24 +18,15 @@
       </a>
     }
   </nav>
-  @if (recent().length) {
-    <nav class="recent" aria-label="Nedavne parcele">
-      <div class="recent-heading noro-caption">Nedavne parcele</div>
-      @for (item of recent(); track item.id) {
-        <a class="card" routerLink="/parcels" [queryParams]="{id: item.id, day: item.day}"
-          (click)="drawer.open && drawer.close()">
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <path [attr.d]="item.parcel.outline" vector-effect="non-scaling-stroke" />
-          </svg>
-          <span class="name">{{ item.parcel.name }}</span>
-          <span class="state noro-caption" [attr.data-state]="item.state">
-            @switch (item.state) {
-              @case ('alert') { <noro-icon name="warning" /> Upozorenje {{ item.since! | day:'short' }} }
-              @case ('candidate') { <noro-icon name="pending" /> Moguća promena {{ item.since! | day:'short' }} }
-              @case ('paused') { <noro-icon name="pause" /> Praćenje pauzirano }
-              @default { {{ item.parcel.type }} · {{ item.parcel.area | hectares }} }
-            }
-          </span>
+  @if (waiting().length) {
+    <nav class="waiting" aria-label="Čeka tvoj odgovor">
+      <div class="waiting-title noro-caption" aria-hidden="true">Čeka tvoj odgovor</div>
+      @for (item of waiting(); track item.id) {
+        <a class="card" routerLink="/parcels" [queryParams]="{id: item.parcel.id, day: item.date}"
+          routerLinkActive="active" [ariaCurrentWhenActive]="true" (click)="review()">
+          <noro-icon name="warning" />
+          <span>{{ item.parcel.name }}</span>
+          <span class="noro-caption">{{ item.date | day:'short' }} · {{ item.title }}</span>
         </a>
       }
     </nav>

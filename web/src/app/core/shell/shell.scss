@@ -96,41 +96,26 @@ dialog .top { padding-inline-end: calc(var(--noro-control-height) + var(--noro-g
 nav .noro-list-item:not([aria-current]):not(:hover) { color: var(--noro-text-muted); }
 nav .noro-list-item .noro-icon { color: var(--noro-metadata); }
 nav .noro-list-item span { margin-inline-start: auto; font: var(--noro-caption); font-variant-numeric: tabular-nums; color: var(--noro-text-muted); }
-.recent { display: grid; gap: var(--noro-gap-tight); }
-.recent-heading { padding: var(--noro-gap-tight) var(--noro-gap-inline); }
-nav .card {
+.waiting { display: grid; gap: var(--noro-gap-tight); }
+.waiting-title { padding: var(--noro-gap-tight) var(--noro-gap-inline); }
+.card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  column-gap: var(--noro-gap-inline);
+  gap: 0 var(--noro-gap-inline);
   padding: var(--noro-gap-inline);
   border: 1px solid var(--noro-hairline);
   border-radius: var(--noro-panel-radius);
   background: var(--noro-surface);
   color: var(--noro-text);
   font: var(--noro-label);
-  svg {
-    grid-row: 1 / span 2;
-    inline-size: 1.25rem;
-    fill: color-mix(in srgb, currentColor 12%, transparent);
-    stroke: currentColor;
-    stroke-width: 1.25;
-    stroke-linejoin: round;
-    color: var(--noro-metadata);
-  }
+  noro-icon { color: var(--noro-warning); }
+  .noro-caption { grid-column: 2; color: var(--noro-metadata); }
   @media (hover: hover) and (pointer: fine) { &:hover { border-color: var(--noro-button-border-hover); } }
+  &[aria-current] { background: var(--noro-row-selected); }
   &:active { background: var(--noro-pressed); }
 }
-.name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.state {
-  display: flex;
-  align-items: center;
-  gap: var(--noro-gap-tight);
-  white-space: nowrap;
-  color: var(--noro-metadata);
-  noro-icon { --noro-icon-size: .875rem; flex: none; }
-  &[data-state='alert'] { color: var(--noro-text); noro-icon { color: var(--noro-warning); } }
-}
+.card span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 footer {
   display: grid;
   justify-items: start;

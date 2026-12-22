@@ -55,6 +55,7 @@ noro-collection-status { grid-row: 1; }
   border-radius: 0;
   font: var(--noro-control);
   noro-icon:first-child { color: var(--noro-action); }
+  &.alert noro-icon:first-child { color: var(--noro-warning); }
   span { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
   noro-icon:last-child { color: var(--noro-metadata); }
   &:focus-visible { outline-offset: calc(-1 * var(--noro-focus-width)); }

@@ -2,11 +2,10 @@ import { adminHome } from '../auth/admin-access';
 import { Menu, MenuItem, MenuTrigger } from '@angular/aria/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DOCUMENT, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { isActive, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { ActionMenu } from '../../ui/action-menu/action-menu';
 import { Avatar } from '../../ui/avatar/avatar';
-import { HectaresPipe } from '../../ui/hectares';
 import { Icon } from '../../ui/icon';
 import { type Command, CommandPalette } from '../../ui/command-palette/command-palette';
 import { isModifierShortcut, modifierLabel } from '../../ui/shortcut';
@@ -25,7 +24,7 @@ import { PageToolbar } from './page-toolbar';
   selector: 'noro-shell',
   providers: [Workspace, ParcelsStore, PlanStore],
   imports: [
-    ActionMenu, Avatar, EmailReminder, HectaresPipe, Icon, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet,
+    ActionMenu, Avatar, EmailReminder, Icon, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet,
     Menu, MenuItem, MenuTrigger, CommandPalette, Tooltip, DayPipe, SatelliteSource,
   ],
   templateUrl: './shell.html',
@@ -51,15 +50,9 @@ export class Shell {
   private readonly store = inject(ParcelsStore);
   protected readonly hasParcels = computed(() => this.store.all().length > 0);
   protected readonly alertDays = computed(() => this.store.alerts.items().map(alert => alert.date));
-  protected readonly recent = computed(() => this.workspace.recent().flatMap(({ id, day }) => {
-    const parcel = this.store.find(id);
-    if (!parcel) return [];
-    // Bez upozorenja kartica samo opisuje parcelu: ne tvrdimo da promene nema, jer spisak ne zna dokle je pregledana.
-    const open = this.store.alerts.items().filter(alert => alert.parcel.id === id && alert.feedback === null);
-    const alert = open.find(item => item.status === 'confirmed') ?? open.find(item => item.status === 'candidate');
-    const state = alert ? (alert.status === 'confirmed' ? 'alert' : 'candidate') : parcel.pausedBy ? 'paused' : 'none';
-    return [{ id, day, parcel, state, since: alert?.date }];
-  }));
+  private readonly inbox = isActive('/alerts', this.router, { paths: 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' });
+  /** Najnovija upozorenja bez odgovora. Na ekranu Upozorenja bi se ponavljala, pa ih tamo nema. */
+  protected readonly waiting = computed(() => this.inbox() ? [] : this.store.unanswered().slice(0, 3));
   protected readonly usage = computed(() => {
     const plan = this.plan.current();
     if (!plan) return '';
@@ -78,7 +71,7 @@ export class Shell {
   /** Broj stoji samo tamo gde nešto čeka korisnika (upozorenja), kao inbox; ukupan broj parcela je šum. */
   protected readonly links = computed(() => [
     { value: '/parcels', label: 'Parcele', count: null, icon: 'parcels' as const },
-    { value: '/alerts', label: 'Upozorenja', count: this.store.unanswered(), icon: 'alerts' as const },
+    { value: '/alerts', label: 'Upozorenja', count: this.store.unanswered().length, icon: 'alerts' as const },
   ]);
   protected readonly commands = computed<readonly Command[]>(() => [
     ...this.links().map(({ value, label, icon }) => ({ value, label, icon, group: 'Navigacija' })),
@@ -98,6 +91,13 @@ export class Shell {
     { value: '/account/plan', label: 'Paket i potrošnja', group: 'Podešavanja' },
     { value: 'logout', label: 'Odjavi se', icon: 'logout', group: 'Nalog' },
   ]);
+
+  /** Pitanje je u detaljima parcele, pa se otvaraju uz mapu. */
+  protected review() {
+    this.workspace.showDetails.set(true);
+    const drawer = this.drawer().nativeElement;
+    if (drawer.open) drawer.close();
+  }
 
   protected choose(value: string | undefined) {
     if (!value) return;

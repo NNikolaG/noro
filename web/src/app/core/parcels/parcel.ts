@@ -48,6 +48,8 @@ export interface Parcel {
   readonly limited: boolean;
   /** ISO vreme poslednje izmene granice. */
   readonly geometryUpdatedAt: string;
+  /** ISO vreme kačenja na vrh spiska; null kad parcela nije zakačena. */
+  readonly pinnedAt: string | null;
 }
 
 /** Upozorenje iz API-ja, pre spajanja sa svojom parcelom. */

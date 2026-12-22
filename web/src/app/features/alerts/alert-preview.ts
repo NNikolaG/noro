@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
-import { AlertAnswer, type AnswerOption } from '../../core/parcels/alert-answer';
+import { AlertAnswer, alertAnswers, type AnswerOption } from '../../core/parcels/alert-answer';
 import { changeShare, isStale } from '../../core/parcels/alert-change';
 import type { ParcelAlert } from '../../core/parcels/parcel';
 import { HectaresPipe } from '../../ui/hectares';
@@ -71,14 +71,11 @@ import { frame, outerRings } from '../../core/parcels/sketch';
 export class AlertPreview {
   readonly item = input.required<ParcelAlert>();
   /** Kod moguće promene korisnik ne ocenjuje upozorenje, nego kaže da li se nešto promenilo. */
-  protected readonly answers = computed<readonly AnswerOption[]>(() => {
-    const confirmed = this.item().status === 'confirmed';
-    return [
-      { value: 'confirmed', label: confirmed ? 'Tačno' : 'Da' },
-      { value: 'false_alarm', label: confirmed ? 'Lažna uzbuna' : 'Ne' },
-      { value: 'own_activity', label: 'Moja seča' },
-    ];
-  });
+  protected readonly answers = computed<readonly AnswerOption[]>(() => this.item().status === 'confirmed' ? alertAnswers : [
+    { value: 'confirmed', label: 'Da' },
+    { value: 'false_alarm', label: 'Ne' },
+    { value: 'own_activity', label: 'Moja seča' },
+  ]);
   protected readonly stale = computed(() => isStale(this.item()));
   protected readonly share = computed(() => changeShare(this.item()));
 

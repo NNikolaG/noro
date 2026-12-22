@@ -2,12 +2,6 @@ import { inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 
-interface RecentParcel {
-  id: string;
-  /** Dan na vremenskoj traci (YYYY-MM-DD); null kad parcela nema upozorenja. */
-  day: string | null;
-}
-
 /** Živi koliko i okvir prijavljenog korisnika. Direktan link uvek ima prednost. */
 @Injectable()
 export class Workspace {
@@ -22,13 +16,6 @@ export class Workspace {
 
   readonly lastAlert = signal<string | null>(null);
   readonly preview = signal<string | null>(null);
-  readonly recent = signal<readonly RecentParcel[]>([]);
-
-  remember({ id }: Omit<RecentParcel, 'day'>, day: string | null) {
-    this.recent.update(items => [
-      { id, day }, ...items.filter(item => item.id !== id).slice(0, 2),
-    ]);
-  }
 
   constructor() {
     this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
