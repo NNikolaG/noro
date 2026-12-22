@@ -312,6 +312,11 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
     background: var(--noro-success-surface);
     color: var(--noro-success);
   }
+  &[data-tone='warning'], &[data-tone='danger'] {
+    color: var(--noro-warning);
+    background: color-mix(in srgb, currentcolor 10%, var(--noro-surface));
+  }
+  &[data-tone='danger'] { color: var(--noro-error); }
 }
 
 .noro-skeleton {

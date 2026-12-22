@@ -54,9 +54,13 @@ Kad paket nema radar, `noro-season-notice` kaže da od oktobra do aprila nema up
 
 ### Administracija
 
-Administracija ima isti raspored kao aplikacija: navigacija levo i jedan red zaglavlja sa naslovom i filterima. Izbor filtera važi odmah, a pretraga posle kratke pauze u kucanju ili na Enter, jer API svako čitanje liste upisuje u dnevnik. „Poništi” postoji samo kad je filter promenjen. Prethodni redovi ostaju dok novi ne stignu, a nestaju pri grešci ili kad korisnik izgubi dozvolu.
+Administracija ima isti okvir kao aplikacija: znak, navigacija i `noro-profile-menu` levo, jedan red zaglavlja sa naslovom i filterima. Izbor filtera važi odmah, a pretraga posle kratke pauze u kucanju ili na Enter, jer API svako čitanje upisuje u dnevnik. „Poništi” postoji samo kad je filter promenjen. Prethodni redovi ostaju dok novi ne stignu, a nestaju pri grešci ili kad korisnik izgubi dozvolu.
 
-Spisak ide od ivice do ivice i ima jedan red po zapisu. Naziv kolone stoji jednom, u zaglavlju. Čitač ekrana ga dobija uz svaku vrednost, a na uskom ekranu, gde zaglavlja nema, vidi se samo uz broj parcela i datum registracije. U spisku je datum bez vremena. Detalji koriste grupe `.noro-settings`, kao Podešavanja, a ID i šifre su na kraju, u odeljku „Za podršku”. Dnevnik umesto ID-ja nudi link do naloga ili pretplate.
+Pregled je tabla od panela (`.panel`: naslov i sažetak u zaglavlju, sadržaj ispod). Zbirovi na vrhu su ujedno izbor podatka na grafikonu. Grafikon ima broj iznad svakog stupca, pa mu ne treba osa, i menja se bez prelaza da ni na tren ne pokaže netačan odnos. Tekuća nedelja je svetlija jer još traje. Boja upozorenja stoji samo uz broj koji traži reakciju. Kad je nadzor isključen na serveru, to piše u panelu, a parcele koje čekaju se ne prikazuju kao kvar. Podatak koji API ne daje ne izvodi se na klijentu.
+
+Spisak ide od ivice do ivice i ima jedan red po zapisu: avatar, ime i email, pa kolone. Stanje je `noro-badge`; zelena znači aktivno, boja upozorenja traži pažnju, a crvena je suspendovan nalog. Traka popunjenosti stoji samo kad paket ima ograničenje. Naziv kolone je jednom, u zaglavlju; čitač ekrana ga dobija uz svaku vrednost, a na uskom ekranu se vidi samo uz broj i datum. Bez podatka o poslednjoj aktivnosti piše „Nema podataka”, jer se stare sesije brišu.
+
+Detalji imaju glavni sadržaj levo i svojstva zapisa u uskoj koloni desno. ID se kopira klikom (`noro-copy-id`). Dnevnik je podeljen po danima. Uzastopni pregledi istog administratora su jedan red koji se otvara, a izmena pristupa je uvek zaseban red i navodi samo ono što se promenilo.
 
 ### Ekrani bez prijave
 

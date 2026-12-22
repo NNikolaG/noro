@@ -1,0 +1,19 @@
+.filters { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--noro-gap-inline); }
+.search {
+  position: relative;
+  flex: 0 1 16rem;
+  noro-icon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--noro-control-padding);
+    margin-block: auto;
+    color: var(--noro-metadata);
+    pointer-events: none;
+  }
+  input { inline-size: 100%; padding-inline-start: calc(2 * var(--noro-control-padding) + 1em); }
+}
+[role='alert'] { color: var(--noro-error); font: var(--noro-caption); }
+@media (max-width: 52rem) {
+  .filters { justify-content: flex-start; }
+  .search { flex: 1 0 100%; }
+}

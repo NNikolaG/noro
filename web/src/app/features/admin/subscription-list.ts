@@ -1,13 +1,14 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Avatar } from '../../ui/avatar/avatar';
 import type { Schema } from './admin-api';
-import { day, sources, statuses } from './labels';
+import { day, sources, statuses, statusTones } from './labels';
 
 @Component({
   selector: 'noro-subscription-list',
-  imports: [RouterLink],
+  imports: [Avatar, RouterLink],
   templateUrl: './subscription-list.html',
-  styleUrl: './content.scss',
+  styleUrls: ['./content.scss', './list.scss'],
 })
 export class SubscriptionList {
   readonly rows = input.required<readonly Schema['AdminSubscription'][]>();
@@ -16,4 +17,5 @@ export class SubscriptionList {
   protected readonly day = day;
   protected readonly sources = sources;
   protected readonly statuses = statuses;
+  protected readonly tones = statusTones;
 }

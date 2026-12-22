@@ -14,12 +14,30 @@ header {
   border-inline-end: 1px solid var(--noro-divider);
 }
 a { text-decoration: none; }
-.back { color: var(--noro-text-muted); }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--noro-gap-inline);
+  min-block-size: var(--noro-control-height);
+  padding-inline-start: var(--noro-gap-inline);
+  border-radius: var(--noro-control-radius);
+  color: var(--noro-text);
+  font: var(--noro-panel-title);
+  span {
+    margin-inline-start: auto;
+    padding: var(--noro-gap-tight) var(--noro-gap-inline);
+    border: 1px solid var(--noro-button-border);
+    border-radius: var(--noro-control-radius);
+    color: var(--noro-text-muted);
+    font: var(--noro-badge);
+  }
+}
 nav {
-  .noro-caption { padding: var(--noro-gap-tight) var(--noro-gap-inline); color: var(--noro-text-muted); }
   a:not([aria-current]):not(:hover) { color: var(--noro-text-muted); }
   noro-icon { color: var(--noro-metadata); }
 }
+footer { display: grid; gap: var(--noro-gap-inline); margin-block-start: auto; }
+.back { color: var(--noro-text-muted); }
 main { overflow: auto; }
 @media (max-width: 52rem) {
   :host { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
@@ -31,8 +49,9 @@ main { overflow: auto; }
     border: 0;
     border-block-end: 1px solid var(--noro-divider);
   }
+  .brand, noro-profile-menu { display: none; }
   nav { display: flex; flex: 1; gap: var(--noro-gap-tight); }
-  nav .noro-caption { display: none; }
+  footer { order: -1; margin: 0; }
   .noro-list-item { inline-size: auto; }
   .back span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 }

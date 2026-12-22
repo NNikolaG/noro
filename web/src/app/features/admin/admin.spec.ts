@@ -76,7 +76,18 @@ describe('Administracija', () => {
   }
 
   it('removes the panel when privileges are lost', async () => {
-    (await open('')).flush({ users: 4, active_subscriptions: 3, renewals_30d: 1, upcoming: [item] });
+    (await open('')).flush({
+      users: 4, active_subscriptions: 3, renewals_30d: 1, upcoming: [item],
+      parcels: { total: 2, area_ha: 3, active: 1, paused: 1 },
+      weeks: [{ start: '2026-12-07', users: 1, parcels: 0, alerts: 0 }, { start: '2026-12-14', users: 3, parcels: 2, alerts: 1 }],
+      plans: [{ code: 'cuvar', name: 'Čuvar', users: 4 }],
+      feedback: { confirmed: 1, own_activity: 0, false_alarm: 0, unanswered: 0 },
+      monitoring: {
+        enabled: true, last_fetch_at: null, waiting: 0, processing_units: 0, processing_units_limit: 9000,
+        failed_jobs: 0, failed_billing_events: 0,
+      },
+    } satisfies Schema['AdminOverview']);
+    http.expectOne(req => req.url.endsWith('/admin/users')).flush({ data: [], meta: { next_cursor: null } });
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.textContent).toContain(operator.email);
     user.set({ ...operator, role: 'user' });
@@ -90,7 +101,7 @@ describe('Administracija', () => {
     expect(harness.routeNativeElement?.textContent).toContain(operator.email);
     user.set({ ...operator, role: 'user', permissions: ['overview.read'] });
     await harness.fixture.whenStable();
-    expect(harness.routeNativeElement?.textContent).not.toContain(operator.email);
+    expect(harness.routeNativeElement?.querySelector('main')?.textContent).not.toContain(operator.email);
   });
 
   it('restarts pagination on search and hides previous data on 403', async () => {
@@ -109,7 +120,7 @@ describe('Administracija', () => {
     http.expectOne(req => req.params.get('q') === 'Ana' && !req.params.has('cursor')).flush(
       { type: '/problems/forbidden', title: 'Zabranjeno', status: 403 }, { status: 403, statusText: 'Forbidden' });
     await harness.fixture.whenStable();
-    expect(root.textContent).not.toContain(operator.email);
+    expect(root.querySelector('main')?.textContent).not.toContain(operator.email);
     expect(root.querySelector('[role=alert]')?.textContent).toContain('Nemaš dozvolu');
   });
 

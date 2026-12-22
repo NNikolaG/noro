@@ -17,7 +17,7 @@ const typingPause = 400;
   selector: 'noro-list-filters',
   imports: [Icon, Select, FormField],
   templateUrl: './list-filters.html',
-  styleUrl: './content.scss',
+  styleUrl: './list-filters.scss',
 })
 export class ListFilters {
   readonly section = input.required<'users' | 'subscriptions' | 'audit-log'>();

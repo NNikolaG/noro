@@ -5,42 +5,58 @@
   @let user = account.value().user;
   @let plan = account.value().plan;
   <div class="details">
-    <div class="person">
+    <header class="person">
       <noro-avatar aria-hidden="true" [name]="user.name" />
       <div>
-        <h1>{{ user.name }}</h1>
+        <h1>{{ user.name }} <span class="noro-badge" [attr.data-tone]="state(user).tone">{{ state(user).label }}</span></h1>
         <p>{{ user.email }}</p>
       </div>
-    </div>
-    <noro-user-access [user]="user" (updated)="account.set($event)" (refresh)="account.reload()" />
-    <section>
-      <h2>Paket i korišćenje</h2>
-      <dl class="noro-settings">
-        <div class="noro-setting"><dt>Važeći paket</dt><dd>{{ plan.plan.name }}</dd></div>
-        <div class="noro-setting"><dt>{{ plan.renews ? 'Obnova' : 'Kraj perioda' }}</dt><dd>{{ plan.ends_at ? date(plan.ends_at) : 'Bez roka' }}</dd></div>
-        <div class="noro-setting"><dt>Praćene parcele</dt><dd>{{ plan.usage.parcels }}{{ plan.limits.parcels === null ? ', bez ograničenja' : ' od ' + plan.limits.parcels }}</dd></div>
-        <div class="noro-setting"><dt>Površina</dt><dd>{{ plan.usage.area_ha | hectares }}@if (plan.limits.area_ha === null) {, bez ograničenja} @else { od {{ plan.limits.area_ha | hectares }}}</dd></div>
-      </dl>
-    </section>
-    @if (can('subscriptions.read')) {
-      <section>
-        <h2>Istorija pretplata</h2>
-        <div class="noro-settings">
+    </header>
+    <div class="main">
+      <section class="panel">
+        <header><h2>Paket i korišćenje</h2></header>
+        <dl class="tiles">
+          <div>
+            <dt>Važeći paket</dt>
+            <dd><strong>{{ plan.plan.name }}</strong></dd>
+            <dd>{{ plan.ends_at ? (plan.renews ? 'Obnova ' : 'Važi do ') + day(plan.ends_at) : 'Bez roka' }}</dd>
+          </div>
+          <div>
+            <dt>Parcele</dt>
+            <dd><strong>{{ plan.usage.parcels }}</strong>{{ plan.limits.parcels === null ? ' bez ograničenja' : ' od ' + plan.limits.parcels }}</dd>
+            @if (plan.limits.parcels !== null) {
+              <dd><progress class="noro-progress" aria-hidden="true" [max]="plan.limits.parcels" [value]="plan.usage.parcels"></progress></dd>
+            }
+          </div>
+          <div>
+            <dt>Površina</dt>
+            <dd><strong>{{ plan.usage.area_ha | hectares }}</strong>@if (plan.limits.area_ha === null) { bez ograničenja } @else { od {{ plan.limits.area_ha | hectares }} }</dd>
+            @if (plan.limits.area_ha !== null) {
+              <dd><progress class="noro-progress" aria-hidden="true" [max]="plan.limits.area_ha" [value]="plan.usage.area_ha"></progress></dd>
+            }
+          </div>
+        </dl>
+      </section>
+      @if (can('subscriptions.read')) {
+        <section class="panel">
+          <header><h2>Istorija pretplata</h2></header>
           <noro-load-status [state]="history.result" />
           @if (history.result.hasValue()) {
-            <noro-subscription-list [rows]="history.result.value().data" [showOwner]="false" empty="Nalog nema pretplata." />
+            <noro-subscription-list class="contained" [rows]="history.result.value().data" [showOwner]="false" empty="Nalog nema pretplata." />
           }
-        </div>
-        <noro-page-controls [page]="history" />
-      </section>
-    }
-    <section>
-      <h2>Za podršku</h2>
-      <dl class="noro-settings">
-        <div class="noro-setting"><dt>Email</dt><dd>{{ user.email_verified ? 'Potvrđen' : 'Nije potvrđen' }}</dd></div>
-        <div class="noro-setting"><dt>Registracija</dt><dd>{{ date(user.created_at) }}</dd></div>
-        <div class="noro-setting"><dt>ID naloga</dt><dd class="id">{{ user.id }}</dd></div>
+          <noro-page-controls [page]="history" />
+        </section>
+      }
+      <noro-user-access [user]="user" (updated)="account.set($event)" (refresh)="account.reload()" />
+    </div>
+    <aside class="panel" aria-label="Podaci o nalogu">
+      <dl class="properties">
+        <div><dt>Uloga</dt><dd>{{ roles[user.role] }}</dd></div>
+        <div><dt>Email</dt><dd>{{ user.email_verified ? 'Potvrđen' : 'Nije potvrđen' }}</dd></div>
+        <div><dt>Poslednja aktivnost</dt><dd [title]="date(account.value().last_active_at)">{{ ago(account.value().last_active_at) }}</dd></div>
+        <div><dt>Registracija</dt><dd>{{ date(user.created_at) }}</dd></div>
+        <div><dt>ID naloga</dt><dd><noro-copy-id label="ID naloga" [value]="user.id" /></dd></div>
       </dl>
-    </section>
+    </aside>
   </div>
 }

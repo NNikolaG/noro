@@ -1,14 +1,110 @@
-<div class="bar"><h1>Pregled</h1></div>
+<div class="bar">
+  <h1>Pregled</h1>
+  <button class="noro-button" type="button" data-icon-only data-variant="ghost" noroTooltip="Osveži"
+    [disabled]="overview.isLoading()" (click)="refresh()"><noro-icon name="refresh" /></button>
+</div>
 <noro-load-status [state]="overview" />
 @if (overview.hasValue()) {
   @let summary = overview.value();
-  <dl class="summary noro-settings">
-    <div><dt>@if (can('users.read')) { <a routerLink="/admin/users">Korisnici</a> } @else { Korisnici }</dt><dd>{{ summary.users }}</dd></div>
-    <div><dt>@if (can('subscriptions.read')) { <a routerLink="/admin/subscriptions">Važeće pretplate</a> } @else { Važeće pretplate }</dt><dd>{{ summary.active_subscriptions }}</dd></div>
-    <div><dt>Obnove u narednih 30 dana</dt><dd>{{ summary.renewals_30d }}</dd></div>
-  </dl>
-  @if (can('subscriptions.read')) {
-    <div class="heading"><h2>Naredne obnove</h2></div>
-    <noro-subscription-list [rows]="summary.upcoming" empty="Nema najavljenih obnova." />
-  }
+  @let monitoring = summary.monitoring;
+  <div class="board">
+    <section class="panel growth" aria-label="Rast">
+      <fieldset class="metrics">
+        <legend class="visually-hidden">Podatak na grafikonu</legend>
+        @for (item of metrics(); track item.key) {
+          <label>
+            <input class="visually-hidden" type="radio" name="metric" [checked]="metric() === item.key" (change)="metric.set(item.key)">
+            <span>{{ item.label }}</span>
+            <strong>{{ count(item.total) }}</strong>
+            <small>{{ item.recent ? '+' + count(item.recent) : 'Bez novih' }} za 4 nedelje</small>
+          </label>
+        }
+      </fieldset>
+      @if (selected(); as item) {
+        <div class="chart">
+          <p>{{ item.chart }}</p>
+          <noro-weekly-chart [label]="item.chart" [weeks]="item.weeks" />
+        </div>
+      }
+    </section>
+
+    <section class="panel">
+      <header><h2>Paketi</h2>@if (can('subscriptions.read')) { <a routerLink="/admin/subscriptions">Pretplate</a> }</header>
+      <ul class="plans">
+        @for (plan of summary.plans; track plan.code) {
+          <li>
+            <span>{{ plan.name }}</span><span>{{ count(plan.users) }}</span>
+            <progress class="noro-progress" aria-hidden="true" [max]="summary.users || 1" [value]="plan.users"></progress>
+          </li>
+        }
+      </ul>
+      <dl class="facts">
+        <div><dt>Važeće pretplate</dt><dd>{{ count(summary.active_subscriptions) }}</dd></div>
+        <div><dt>Obnove u narednih 30 dana</dt><dd>{{ count(summary.renewals_30d) }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <header>
+        <h2>Nadzor</h2>
+        <span class="noro-badge" [attr.data-tone]="monitoring.enabled ? 'success' : 'warning'">{{ monitoring.enabled ? 'Uključen' : 'Isključen' }}</span>
+      </header>
+      <dl class="facts">
+        <div><dt>Poslednje preuzimanje</dt><dd [title]="date(monitoring.last_fetch_at)">{{ ago(monitoring.last_fetch_at) }}</dd></div>
+        <div><dt>Parcele pod nadzorom</dt><dd>{{ count(summary.parcels.active) }} od {{ count(summary.parcels.total) }}</dd></div>
+        <div><dt>Ukupna površina</dt><dd>{{ summary.parcels.area_ha | hectares }}</dd></div>
+        @if (monitoring.enabled) {
+          <div [class.attention]="monitoring.waiting"><dt>Čekaju ili kasne</dt><dd>{{ count(monitoring.waiting) }}</dd></div>
+        }
+        <div><dt>Pauzirane parcele</dt><dd>{{ count(summary.parcels.paused) }}</dd></div>
+      </dl>
+    </section>
+
+    @if (feedback(); as answers) {
+      <section class="panel">
+        <header><h2>Tačnost upozorenja</h2><span>Prema odgovorima vlasnika</span></header>
+        <div class="accuracy">
+          @if (answers.accuracy !== null) {
+            <p><strong>{{ answers.accuracy }}%</strong> tačnih, od ukupno {{ count(answers.answered) }} sa odgovorom</p>
+          } @else { <p>Još nema odgovora vlasnika.</p> }
+          <div class="parts" aria-hidden="true">
+            @for (part of answers.parts; track part.key) {
+              @if (part.value) { <i [class]="part.key" [style.flex-grow]="part.value" [title]="part.label + ': ' + part.value"></i> }
+            }
+          </div>
+        </div>
+        <dl class="facts">
+          @for (part of answers.parts; track part.key) {
+            <div><dt><i class="key" [class]="part.key" aria-hidden="true"></i>{{ part.label }}</dt><dd>{{ count(part.value) }}</dd></div>
+          }
+        </dl>
+      </section>
+    }
+
+    <section class="panel">
+      <header><h2>Sistem</h2><span>Na granici nadzor staje</span></header>
+      <div class="accuracy">
+        <p><strong>{{ count(monitoring.processing_units) }}</strong> od {{ count(monitoring.processing_units_limit) }} jedinica obrade ovog meseca</p>
+        <progress class="noro-progress" aria-hidden="true" [max]="monitoring.processing_units_limit || 1" [value]="monitoring.processing_units"></progress>
+      </div>
+      <dl class="facts">
+        <div [class.attention]="monitoring.failed_jobs"><dt>Neuspeli poslovi</dt><dd>{{ count(monitoring.failed_jobs) }}</dd></div>
+        <div [class.attention]="monitoring.failed_billing_events"><dt>Neprimenjena obaveštenja naplate</dt><dd>{{ count(monitoring.failed_billing_events) }}</dd></div>
+      </dl>
+    </section>
+
+    @if (can('users.read')) {
+      <section class="panel wide">
+        <header><h2>Najnoviji korisnici</h2><a routerLink="/admin/users">Svi korisnici</a></header>
+        <noro-load-status [state]="newest" />
+        @if (newest.hasValue()) { <noro-user-list class="contained" [rows]="newest.value().data" /> }
+      </section>
+    }
+    @if (can('subscriptions.read')) {
+      <section class="panel wide">
+        <header><h2>Naredne obnove</h2><a routerLink="/admin/subscriptions">Sve pretplate</a></header>
+        <noro-subscription-list class="contained" [rows]="summary.upcoming" empty="Nema najavljenih obnova." />
+      </section>
+    }
+  </div>
 }

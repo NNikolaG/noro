@@ -43,50 +43,7 @@
       <noro-satellite-source [days]="alertDays()" />
       <p>Mesta: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
     </div>
-    @if (auth.user(); as user) {
-      <div class="profile">
-        <button type="button" class="noro-list-item" ngMenuTrigger [menu]="menu">
-          <noro-avatar aria-hidden="true" [name]="user.name" />
-          <span class="person">
-            <span>{{ user.name }}</span>
-            <span class="noro-caption">{{ user.email }}</span>
-          </span>
-          <noro-icon name="dots" />
-        </button>
-        <div ngMenu #menu="ngMenu" class="noro-menu" aria-label="Nalog" (itemSelected)="choose($event)">
-          <div ngMenuItem class="noro-menu-item" value="/account" searchTerm="Podešavanja">
-            <noro-icon name="account" />
-            Podešavanja
-          </div>
-          @if (adminHome(user)) {
-            <div ngMenuItem class="noro-menu-item" value="/admin" searchTerm="Administracija">
-              <noro-icon name="list" />
-              Administracija
-            </div>
-          }
-          <div ngMenuItem class="noro-menu-item" value="/design" searchTerm="Dizajn sistem">
-            <noro-icon name="catalog" />
-            Dizajn sistem
-          </div>
-          <div role="separator" class="noro-menu-separator"></div>
-          <div role="group" aria-label="Tema">
-            <div class="noro-menu-label" aria-hidden="true">Tema</div>
-            @for (option of theme.options; track option.value) {
-              <div ngMenuItem class="noro-menu-item" role="menuitemradio" [value]="option.value"
-                [searchTerm]="option.label" [attr.aria-checked]="theme.value() === option.value">
-                {{ option.label }}
-                <noro-icon name="check" />
-              </div>
-            }
-          </div>
-          <div role="separator" class="noro-menu-separator"></div>
-          <div ngMenuItem class="noro-menu-item" value="logout" searchTerm="Odjavi se">
-            <noro-icon name="logout" />
-            Odjavi se
-          </div>
-        </div>
-      </div>
-    }
+    <noro-profile-menu (opened)="drawer.open && drawer.close()" />
   </footer>
 </ng-template>
 <aside id="navigation"><ng-container [ngTemplateOutlet]="navigation" /></aside>

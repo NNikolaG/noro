@@ -7,11 +7,14 @@
     @for (item of rows(); track item.id) {
       <a class="row" [routerLink]="['/admin/subscriptions', item.id]">
         @if (showOwner()) {
-          <span class="wide"><span class="name">{{ item.user.name }}</span> {{ item.user.email }}</span>
+          <span class="who wide">
+            <noro-avatar aria-hidden="true" [name]="item.user.name" />
+            <span><span class="name">{{ item.user.name }}</span><small>{{ item.user.email }}</small></span>
+          </span>
         }
         <span class="notable"><span class="label">Paket </span>{{ item.plan_name }}</span>
         <span><span class="label">Izvor </span>{{ sources[item.source] ?? item.source }}</span>
-        <span [class.active]="item.status === 'active'"><span class="label">Stanje </span>{{ statuses[item.status] ?? item.status }}</span>
+        <span><span class="label">Stanje </span><span class="noro-badge" [attr.data-tone]="tones[item.status]">{{ statuses[item.status] ?? item.status }}</span></span>
         <span>{{ item.ends_at ? (item.renews ? 'Obnova ' : 'Do ') + day(item.ends_at) : 'Bez roka' }}</span>
       </a>
     }

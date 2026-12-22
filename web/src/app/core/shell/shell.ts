@@ -1,11 +1,8 @@
-import { adminHome } from '../auth/admin-access';
-import { Menu, MenuItem, MenuTrigger } from '@angular/aria/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DOCUMENT, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { isActive, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { ActionMenu } from '../../ui/action-menu/action-menu';
-import { Avatar } from '../../ui/avatar/avatar';
 import { Icon } from '../../ui/icon';
 import { type Command, CommandPalette } from '../../ui/command-palette/command-palette';
 import { isModifierShortcut, modifierLabel } from '../../ui/shortcut';
@@ -19,13 +16,14 @@ import { ParcelsStore } from '../parcels/parcels-store';
 import { Theme } from '../theme';
 import { Workspace } from './workspace';
 import { PageToolbar } from './page-toolbar';
+import { ProfileMenu } from './profile-menu';
 
 @Component({
   selector: 'noro-shell',
   providers: [Workspace, ParcelsStore, PlanStore],
   imports: [
-    ActionMenu, Avatar, EmailReminder, Icon, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet,
-    Menu, MenuItem, MenuTrigger, CommandPalette, Tooltip, DayPipe, SatelliteSource,
+    ActionMenu, EmailReminder, Icon, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet,
+    CommandPalette, ProfileMenu, Tooltip, DayPipe, SatelliteSource,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
@@ -35,7 +33,6 @@ import { PageToolbar } from './page-toolbar';
   },
 })
 export class Shell {
-  protected readonly adminHome = adminHome;
   private readonly router = inject(Router);
   private readonly window = inject(DOCUMENT).defaultView;
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');

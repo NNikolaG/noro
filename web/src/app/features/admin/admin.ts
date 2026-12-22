@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { adminHome, injectAccess } from '../../core/auth/admin-access';
 import { Auth } from '../../core/auth/auth';
+import { ProfileMenu } from '../../core/shell/profile-menu';
 import { Icon } from '../../ui/icon';
 
 const sections = [
@@ -13,7 +14,7 @@ const sections = [
 
 @Component({
   selector: 'noro-admin',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, Icon],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, Icon, ProfileMenu],
   styleUrl: './admin.scss',
   templateUrl: './admin.html',
 })

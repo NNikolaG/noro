@@ -1,0 +1,38 @@
+/* Profil: ceo red otvara meni sa podešavanjima, temom i odjavom. */
+:host {
+  display: block;
+  position: relative;
+  padding-block-start: var(--noro-gap-inline);
+  border-block-start: 1px solid var(--noro-hairline);
+}
+button {
+  padding-block: var(--noro-gap-inline);
+  &[aria-expanded='true'] { background: var(--noro-pressed); }
+  > noro-icon { flex: none; margin-inline-start: auto; color: var(--noro-metadata); }
+}
+.person {
+  display: grid;
+  min-inline-size: 0;
+  > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+[ngMenu] {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  inset-block-end: calc(100% + var(--noro-gap-tight));
+}
+@supports (anchor-scope: --profile) {
+  :host { anchor-scope: --profile; }
+  button { anchor-name: --profile; }
+  /* Fiksno, da ga ne odseče sidebar koji se skroluje. */
+  [ngMenu] {
+    position: fixed;
+    position-anchor: --profile;
+    inset: auto;
+    inset-block-end: anchor(top);
+    inset-inline-start: anchor(start);
+    inline-size: anchor-size(inline);
+    margin-block: var(--noro-gap-tight);
+  }
+}

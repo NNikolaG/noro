@@ -4,28 +4,40 @@
 @if (subscription.hasValue()) {
   @let item = subscription.value();
   <div class="details">
-    <div class="person">
+    <header class="person">
+      <noro-avatar aria-hidden="true" [name]="item.user.name" />
       <div>
-        <h1>Paket {{ item.plan_name }}</h1>
-        <p>@if (can('users.read')) { <a [routerLink]="['/admin/users', item.user.id]">{{ item.user.email }}</a> } @else { {{ item.user.email }} }</p>
+        <h1>Paket {{ item.plan_name }} <span class="noro-badge" [attr.data-tone]="tones[item.status]">{{ statuses[item.status] ?? item.status }}</span></h1>
+        <p>{{ item.user.name }}, @if (can('users.read')) { <a [routerLink]="['/admin/users', item.user.id]">{{ item.user.email }}</a> } @else { {{ item.user.email }} }</p>
       </div>
+    </header>
+    <div class="main">
+      <section class="panel">
+        <header><h2>Period</h2></header>
+        <div class="period">
+          @if (period(); as current) {
+            <p><strong>{{ current.label }}</strong></p>
+            <progress class="noro-progress" aria-hidden="true" max="1" [value]="current.elapsed"></progress>
+            <div class="ends"><span>Početak {{ date(item.starts_at) }}</span><span>{{ item.renews ? 'Obnova' : 'Kraj' }} {{ date(item.ends_at) }}</span></div>
+          } @else {
+            <p><strong>Bez roka</strong></p>
+            <p>Važi od {{ date(item.starts_at) }}</p>
+          }
+        </div>
+      </section>
     </div>
-    <dl class="noro-settings">
-      <div class="noro-setting"><dt>Stanje</dt><dd [class.active]="item.status === 'active'">{{ statuses[item.status] ?? item.status }}</dd></div>
-      <div class="noro-setting"><dt>Izvor</dt><dd>{{ sources[item.source] ?? item.source }}</dd></div>
-      <div class="noro-setting"><dt>Početak</dt><dd>{{ date(item.starts_at) }}</dd></div>
-      <div class="noro-setting"><dt>{{ item.renews ? 'Sledeća obnova' : 'Kraj perioda' }}</dt><dd>{{ item.ends_at ? date(item.ends_at) : 'Bez roka' }}</dd></div>
-      <div class="noro-setting"><dt>Automatska obnova</dt><dd>{{ item.renews ? 'Da' : 'Ne' }}</dd></div>
-    </dl>
-    <section>
-      <h2>Za podršku</h2>
-      <dl class="noro-settings">
-        <div class="noro-setting"><dt>Upis u sistem</dt><dd>{{ date(item.created_at) }}</dd></div>
-        <div class="noro-setting"><dt>Poslednji događaj kod izvora</dt><dd>{{ date(item.source_event_at) }}</dd></div>
-        <div class="noro-setting"><dt>Šifra paketa</dt><dd class="id">{{ item.plan_code }}</dd></div>
-        <div class="noro-setting"><dt>ID pretplate</dt><dd class="id">{{ item.id }}</dd></div>
-        <div class="noro-setting"><dt>ID kod izvora</dt><dd [class.id]="item.external_id">{{ item.external_id ?? '—' }}</dd></div>
+    <aside class="panel" aria-label="Podaci o pretplati">
+      <dl class="properties">
+        <div><dt>Izvor</dt><dd>{{ sources[item.source] ?? item.source }}</dd></div>
+        <div><dt>Automatska obnova</dt><dd>{{ item.renews ? 'Da' : 'Ne' }}</dd></div>
+        <div><dt>Upis u sistem</dt><dd>{{ date(item.created_at) }}</dd></div>
+        <div><dt>Poslednji događaj kod izvora</dt><dd>{{ date(item.source_event_at) }}</dd></div>
+        <div><dt>Šifra paketa</dt><dd class="id">{{ item.plan_code }}</dd></div>
+        <div><dt>ID pretplate</dt><dd><noro-copy-id label="ID pretplate" [value]="item.id" /></dd></div>
+        @if (item.external_id; as external) {
+          <div><dt>ID kod izvora</dt><dd><noro-copy-id label="ID kod izvora" [value]="external" /></dd></div>
+        }
       </dl>
-    </section>
+    </aside>
   </div>
 }

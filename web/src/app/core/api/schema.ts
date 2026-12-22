@@ -336,8 +336,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Broj naloga, važećih pretplata i obnova za 30 dana uz deset najbližih obnova
+         * Zbirovi naloga, pretplata, parcela, upozorenja i nadzora, uz deset najbližih obnova
          * @description Potrebna je dozvola overview.read. Polje upcoming je prazno bez dozvole subscriptions.read.
+         *     Ostalo su samo zbirovi, bez podataka o pojedinačnim nalozima.
          */
         get: operations["getAdminOverview"];
         put?: never;
@@ -679,6 +680,27 @@ export interface paths {
         patch: operations["updateParcel"];
         trace?: never;
     };
+    "/map/imagery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Oštra satelitska podloga za mapu
+         * @description Adresa pločica već sadrži ključ, pa se odgovor ne kešira i ne upisuje u dnevnike. Pločice
+         *     klijent uzima direktno od izvora. Kad je `imagery` null, klijent koristi svoju rezervnu podlogu.
+         */
+        get: operations["getMapImagery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/places": {
         parameters: {
             query?: never;
@@ -976,8 +998,30 @@ export interface components {
                 };
             };
         };
+        MapImagery: {
+            /** @description Adresa pločice sa mestima {z}, {x} i {y}, zajedno sa ključem */
+            tiles: string;
+            tile_size: number;
+            /** @description Najveće uvećanje za koje slika postoji; preko njega klijent uvećava poslednju pločicu */
+            max_zoom: number;
+            /** @description Obavezan navod izvora; mora da bude vidljiv na mapi */
+            attribution: string;
+            /** Format: uri */
+            attribution_url: string;
+            /**
+             * @description Da li granica parcele sme da se crta ili menja preko ove podloge. Kad je false, klijent pri
+             *     crtanju prelazi na svoju podlogu i ovu ne nudi.
+             */
+            drawing_allowed: boolean;
+        };
         AdminUser: {
             user: components["schemas"]["User"];
+            /**
+             * Format: date-time
+             * @description Poslednje korišćenje aplikacije, tačno na minut. null kad nema nijedne sačuvane sesije:
+             *     nalog se nije prijavio ili su mu sesije završene i obrisane posle 30 dana.
+             */
+            last_active_at: string | null;
             plan: components["schemas"]["PlanStatus"];
         };
         AdminSubscription: {
@@ -1006,6 +1050,71 @@ export interface components {
             active_subscriptions: number;
             renewals_30d: number;
             upcoming: components["schemas"]["AdminSubscription"][];
+            parcels: {
+                total: number;
+                /** @description Ukupna površina svih parcela */
+                area_ha: number;
+                /** @description Pod nadzorom */
+                active: number;
+                /** @description Pauzirao ih je vlasnik ili paket */
+                paused: number;
+            };
+            /**
+             * @description Poslednjih 12 nedelja, od najstarije. Nedelja počinje ponedeljkom u ponoć po Beogradu;
+             *     poslednja je tekuća, pa je nepotpuna. Obrisani nalozi i parcele se ne broje.
+             */
+            weeks: {
+                /**
+                 * Format: date
+                 * @description Ponedeljak
+                 */
+                start: string;
+                /** @description Novi nalozi */
+                users: number;
+                /** @description Nove parcele */
+                parcels: number;
+                /**
+                 * @description Upozorenja (status confirmed) po nedelji u kojoj je Noro prvi put uočio promenu
+                 *     (Alert.created_at). Potvrda i mejl mogu da stignu kasnije, pa broj za ranije nedelje
+                 *     može naknadno da poraste.
+                 */
+                alerts: number;
+            }[];
+            /** @description Važeći paket svakog naloga; svi paketi od najmanjeg, i kad ih niko nema */
+            plans: {
+                code: string;
+                name: string;
+                users: number;
+            }[];
+            /** @description Odgovori vlasnika na upozorenja (status confirmed), sva do sada */
+            feedback: {
+                confirmed: number;
+                own_activity: number;
+                false_alarm: number;
+                unanswered: number;
+            };
+            monitoring: {
+                /** @description Da li je nadzor uključen na serveru. Kad nije, merenja se ne preuzimaju. */
+                enabled: boolean;
+                /**
+                 * Format: date-time
+                 * @description Poslednje završeno preuzimanje merenja
+                 */
+                last_fetch_at: string | null;
+                /**
+                 * @description Parcele pod nadzorom bez završenog preuzimanja za trenutnu granicu, ili sa poslednjim
+                 *     preuzimanjem koje kasni više od dana za intervalom paketa
+                 */
+                waiting: number;
+                /** @description Potrošeno kod izvora snimaka u tekućem mesecu (UTC) */
+                processing_units: number;
+                /** @description Naša mesečna granica na kojoj nadzor staje; manja je od kvote izvora */
+                processing_units_limit: number;
+                /** @description Pozadinski poslovi koji nisu uspeli ni posle ponavljanja */
+                failed_jobs: number;
+                /** @description Obaveštenja naplate koja nisu primenjena */
+                failed_billing_events: number;
+            };
         };
         AdminAuditEntry: {
             id: components["schemas"]["PublicId"];
@@ -2061,7 +2170,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Broj naloga, važećih pretplata i obnova za 30 dana uz deset najbližih obnova */
+            /** @description Stanje u ovom trenutku */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2729,6 +2838,32 @@ export interface operations {
             403: components["responses"]["PlanLimitExceeded"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationFailed"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMapImagery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Podloga, ili null kad na serveru nije podešena */
+            200: {
+                headers: {
+                    /** @description private, no-store */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        imagery: components["schemas"]["MapImagery"] | null;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
             default: components["responses"]["Problem"];
         };
     };

@@ -3,23 +3,7 @@
   <noro-list-filters section="users" (apply)="filters.set($event)" />
 </div>
 @if (page.rows(); as rows) {
-  @if (rows.length) {
-    <div class="rows users">
-      <div class="head" aria-hidden="true">
-        <span>Korisnik</span><span>Uloga</span><span>Stanje</span><span>Paket</span><span class="number">Parcele</span><span>Registracija</span>
-      </div>
-      @for (row of rows; track row.user.id) {
-        <a class="row" [routerLink]="['/admin/users', row.user.id]">
-          <span class="wide"><span class="name">{{ row.user.name }}</span> {{ row.user.email }}</span>
-          <span [class.notable]="row.user.role !== 'user'"><span class="label">Uloga </span>{{ roles[row.user.role] }}@if (row.user.permissions.length) { · dozvole {{ row.user.permissions.length }} }</span>
-          <span><span class="label">Stanje </span>@if (row.user.suspended) { <strong>Suspendovan</strong> }
-            @else { {{ row.user.email_verified ? 'Aktivan' : 'Email nije potvrđen' }} }</span>
-          <span><span class="label">Paket </span>{{ row.plan.plan.name }}</span>
-          <span class="number"><span class="label needed">Parcele </span>{{ row.plan.usage.parcels }}</span>
-          <span><span class="label needed">Registracija </span>{{ day(row.user.created_at) }}</span>
-        </a>
-      }
-    </div>
-  } @else { <p role="status">Nema korisnika za izabrane uslove.</p> }
+  @if (rows.length) { <noro-user-list [rows]="rows" /> }
+  @else { <p role="status">Nema korisnika za izabrane uslove.</p> }
 } @else { <noro-load-status [state]="page.result" /> }
 <noro-page-controls [page]="page" />

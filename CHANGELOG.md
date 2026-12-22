@@ -16,7 +16,7 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Ispravljeno
 
-- Administracija ima gušće spiskove sa nazivima kolona, a detalje u istom obliku kao Podešavanja. Filteri važe čim ih izabereš, bez dugmeta „Prikaži”. Dnevnik umesto dugih oznaka ima link do naloga ili pretplate.
+- Administracija je prava kontrolna tabla. Pregled pokazuje rast korisnika, parcela i upozorenja po nedeljama, raspodelu paketa, stanje nadzora, tačnost upozorenja prema odgovorima vlasnika i greške koje traže reakciju. Spisak korisnika ima poslednju aktivnost i popunjenost paketa. Detalji naloga i pretplate su podeljeni na glavni sadržaj i svojstva, a ID se kopira klikom. Dnevnik je podeljen po danima i ističe izmene pristupa. Filteri važe čim ih izabereš.
 
 - Prijava, registracija i ekrani za lozinku i potvrdu emaila imaju isti izgled, sa izborom teme na svakom. „Pogrešan email ili lozinka” sada piše uz polje, a ne samo u obaveštenju na dnu. Zaboravljena lozinka preuzima adresu sa prijave i posle slanja prikazuje na koju je adresu link poslat.
 

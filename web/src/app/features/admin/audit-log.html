@@ -2,31 +2,54 @@
   <h1>Dnevnik</h1>
   <noro-list-filters section="audit-log" (apply)="filters.set($event)" />
 </div>
-@if (page.rows(); as rows) {
-  @if (rows.length) {
-    <div class="rows log">
-      <div class="head" aria-hidden="true"><span>Vreme</span><span>Administrator</span><span>Radnja</span><span>Zapis</span></div>
-      @for (entry of rows; track entry.id) {
-        <div class="row">
-          <span>{{ date(entry.created_at) }}</span>
-          <span>{{ entry.actor?.email ?? 'Sistem' }}</span>
-          <span class="notable">{{ actions.get(entry.action) ?? entry.action }}</span>
-          @if (entry.target_id; as target) {
-            @let subscription = entry.action === 'subscription';
-            @if (can(subscription ? 'subscriptions.read' : 'users.read')) {
-              <a [routerLink]="['/admin', subscription ? 'subscriptions' : 'users', target]" [title]="target">{{ subscription ? 'Otvori pretplatu' : 'Otvori nalog' }}</a>
-            } @else { <span class="id" [title]="target">{{ target }}</span> }
-          }
-          @if (entry.before && entry.after) {
-            <details class="changes wide">
-              <summary>Promene pristupa</summary>
-              <p>Pre: {{ describe(entry.before) }}</p>
-              <p>Posle: {{ describe(entry.after) }}</p>
-            </details>
-          }
-        </div>
-      }
-    </div>
-  } @else { <p role="status">Nema zapisa za izabrane uslove.</p> }
+<ng-template #link let-entry>
+  @if (entry.target_id; as target) {
+    @let subscription = entry.action === 'subscription';
+    @if (can(subscription ? 'subscriptions.read' : 'users.read')) {
+      <a [routerLink]="['/admin', subscription ? 'subscriptions' : 'users', target]" [title]="target">{{ subscription ? 'Otvori pretplatu' : 'Otvori nalog' }}</a>
+    } @else { <span class="id">{{ target }}</span> }
+  }
+</ng-template>
+@if (days(); as groups) {
+  @for (group of groups; track group.day) {
+    <section>
+      <h2>{{ heading(group.day) }}</h2>
+      <ol>
+        @for (visit of group.visits; track visit[0].id) {
+          @let entry = visit[0];
+          <li>
+            <noro-avatar aria-hidden="true" [name]="entry.actor?.name ?? 'Sistem'" />
+            @if (visit.length > 1) {
+              <details>
+                <summary><span class="actor" [title]="entry.actor?.email ?? ''">{{ entry.actor?.name ?? 'Sistem' }}</span>
+                  {{ visit.length }} {{ plural(visit.length, 'pregled', 'pregleda', 'pregleda') }}: {{ summary(visit) }}</summary>
+                <ul class="steps">
+                  @for (step of visit; track step.id) {
+                    <li>
+                      <time [attr.datetime]="step.created_at">{{ time(step.created_at) }}</time>
+                      <span>{{ actions.get(step.action) ?? step.action }}</span>
+                      <ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: step }" />
+                    </li>
+                  }
+                </ul>
+              </details>
+            } @else {
+              <div>
+                <p>
+                  <span class="actor" [title]="entry.actor?.email ?? ''">{{ entry.actor?.name ?? 'Sistem' }}</span>
+                  <span [class.change]="entry.after">{{ actions.get(entry.action) ?? entry.action }}</span>
+                  <ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: entry }" />
+                </p>
+                @if (entry.before && entry.after) {
+                  <ul class="changes">@for (change of changes(entry.before, entry.after); track change) { <li>{{ change }}</li> }</ul>
+                }
+              </div>
+            }
+            <time [attr.datetime]="entry.created_at" [title]="date(entry.created_at)">{{ time(entry.created_at) }}</time>
+          </li>
+        }
+      </ol>
+    </section>
+  } @empty { <p role="status">Nema zapisa za izabrane uslove.</p> }
 } @else { <noro-load-status [state]="page.result" /> }
 <noro-page-controls [page]="page" />

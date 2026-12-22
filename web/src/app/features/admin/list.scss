@@ -1,0 +1,56 @@
+/* Svaki red je zasebna mreža istih kolona, pa ceo red može da bude link. */
+:host { --edge: var(--noro-gap-panel); }
+:host(.contained) { --edge: var(--noro-gap-stack); }
+.rows { font: var(--noro-label); font-variant-numeric: tabular-nums; }
+.head, .row {
+  display: grid;
+  grid-template-columns: var(--columns);
+  align-items: center;
+  gap: var(--noro-gap-stack);
+  padding: var(--noro-gap-inline) var(--edge);
+  border-block-end: 1px solid var(--noro-hairline);
+  > * { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.head {
+  color: var(--noro-text-muted);
+  background: var(--noro-canvas);
+  font: var(--noro-caption);
+}
+.row {
+  min-block-size: 3rem;
+  color: var(--noro-metadata);
+  text-decoration: none;
+  &:any-link:focus-visible { outline-offset: calc(-1 * var(--noro-focus-width)); }
+  @media (hover: hover) and (pointer: fine) { &:any-link:hover { background: var(--noro-hover); } }
+}
+:host(.contained) .row:last-child { border-block-end: 0; }
+.who { display: flex; align-items: center; gap: var(--noro-gap-control); }
+.who > span { display: grid; min-inline-size: 0; }
+.who > span > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who small { color: var(--noro-metadata); font: var(--noro-caption); }
+.name { color: var(--noro-text); font: var(--noro-control); }
+.name .noro-badge { margin-inline-start: var(--noro-gap-inline); }
+.notable { color: var(--noro-text); }
+.usage { display: grid; gap: var(--noro-gap-tight); }
+.noro-badge { font: var(--noro-badge); }
+
+.users { --columns: minmax(0, 3fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(6rem, 1.1fr) minmax(0, 1.2fr) 7rem; }
+.subscriptions { --columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.3fr) minmax(0, 1.5fr); }
+.subscriptions.own { --columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.3fr) minmax(0, 1.6fr); }
+
+/* Naziv kolone je uz vrednost za čitač ekrana. Na uskom ekranu, bez zaglavlja, vidi se samo uz broj i datum. */
+.label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 52rem) {
+  :host { --edge: var(--noro-gap-stack); }
+  .head { display: none; }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--noro-gap-inline) var(--noro-gap-control);
+    font: var(--noro-caption);
+    > .wide { flex: 1 0 100%; font: var(--noro-label); }
+  }
+  .usage progress { display: none; }
+  .label.needed { position: static; inline-size: auto; block-size: auto; clip-path: none; }
+}

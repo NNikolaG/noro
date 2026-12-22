@@ -1,8 +1,7 @@
 @if (home()) {
   <header>
-    <a class="noro-list-item back" routerLink="/parcels"><noro-icon name="back" /><span>Nazad na parcele</span></a>
+    <a class="brand" [routerLink]="home()"><i class="noro-mark" aria-hidden="true"></i>Noro <span>Administracija</span></a>
     <nav aria-label="Administracija">
-      <div class="noro-caption" aria-hidden="true">Administracija</div>
       @for (section of sections(); track section.path) {
         <a class="noro-list-item" [routerLink]="section.path" routerLinkActive="active" ariaCurrentWhenActive="page"
           [routerLinkActiveOptions]="{ exact: section.path === '/admin' }">
@@ -10,6 +9,10 @@
         </a>
       }
     </nav>
+    <footer>
+      <a class="noro-list-item back" routerLink="/parcels"><noro-icon name="back" /><span>Nazad na parcele</span></a>
+      <noro-profile-menu admin />
+    </footer>
   </header>
   <main><router-outlet /></main>
 } @else {
