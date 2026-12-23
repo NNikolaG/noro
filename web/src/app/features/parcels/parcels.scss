@@ -5,14 +5,12 @@
   block-size: 100%;
   min-block-size: var(--noro-map-min-height);
 }
-.bar button, dl div {
-  display: flex;
-  align-items: center;
-}
 /* Kontrole stranice žive u zaglavlju aplikacije (PageToolbar), kao njegovi direktni članovi. */
 .bar {
   display: contents;
   button {
+    display: flex;
+    align-items: center;
     gap: var(--noro-gap-inline);
     padding-inline: var(--noro-gap-inline);
     &[aria-expanded=true] { color: var(--noro-text); }
@@ -21,7 +19,7 @@
     &:last-child { order: 1; }
   }
 }
-.breadcrumb, dt { color: var(--noro-metadata); }
+.breadcrumb { color: var(--noro-metadata); }
 h1 {
   font: var(--noro-panel-title);
   margin: 0;
@@ -61,31 +59,29 @@ noro-collection-status { grid-row: 1; }
   &:focus-visible { outline-offset: calc(-1 * var(--noro-focus-width)); }
 }
 a { text-decoration: none; }
-.details { padding: var(--noro-gap-stack); font: var(--noro-label); }
-dl { margin: 0; gap: var(--noro-gap-inline); }
+.details { padding: var(--noro-gap-control); font: var(--noro-label); }
 .details.noro-stack { gap: var(--noro-gap-control); }
-.action + .action { margin-block-start: calc(-1 * var(--noro-gap-inline)); }
-/* Retka radnja: tiho dugme ispod svojstava, ne glavni element panela. */
-.action { align-self: start; gap: var(--noro-gap-inline); margin-inline-start: calc(-1 * var(--noro-gap-inline)); }
-dd { margin-inline-start: auto; }
-.monitoring {
-  flex-wrap: wrap;
-  row-gap: var(--noro-gap-inline);
-  .noro-caption { flex-basis: 100%; }
-}
+/* Okvir upozorenja izlazi do ivice panela, a ostali sadržaj se poravnava sa tekstom u njemu. */
+.details > :not(.noro-tray) { margin-inline: var(--noro-gap-tight); }
+.noro-tray fieldset { margin-block-start: var(--noro-gap-inline); }
+.noro-tray legend { padding-inline: var(--noro-gap-inline); }
 .notice {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  row-gap: var(--noro-gap-tight);
-  margin: calc(-1 * var(--noro-gap-inline));
-  inline-size: auto;
+  align-items: center;
+  gap: var(--noro-gap-tight) var(--noro-gap-inline);
   padding: var(--noro-gap-inline);
+  color: var(--noro-text);
+  font: var(--noro-control);
   noro-icon:first-child { color: var(--noro-warning); }
   // Moguća promena je tiha oznaka, ne uzbuna (odluka 0017).
   &.candidate noro-icon:first-child { color: var(--noro-metadata); }
   noro-icon:last-of-type, .noro-caption { color: var(--noro-metadata); }
   .noro-caption { grid-column: 2 / -1; }
+  &:focus-visible { outline-offset: calc(-1 * var(--noro-focus-width)); }
+  @media (hover: hover) and (pointer: fine) { &:hover { background: var(--noro-hover); } }
 }
+.facts { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--noro-gap-inline); }
 dialog {
   margin: auto auto 0;
   padding: 0 0 var(--noro-gap-stack);

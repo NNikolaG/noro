@@ -24,6 +24,7 @@ import { ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { BoundaryEdit } from './boundary-edit';
 import { BoundaryEditor } from './boundary-editor';
 import { ParcelCheckCard } from './parcel-check';
+import { ParcelProperties } from './parcel-properties';
 import { ParcelTimeline } from './parcel-timeline';
 import { ParcelView } from './parcel-view';
 import { DayPipe, formatDay } from '../../ui/day';
@@ -34,7 +35,7 @@ type Panel = 'list' | 'details';
   selector: 'noro-parcels',
   imports: [
     AlertAnswer, FirstParcel, CollectionStatus, ParcelList, PanelResizer, Icon, NgTemplateOutlet, RouterLink, ParcelMap,
-    ParcelCheckCard, ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent, DayPipe,
+    ParcelCheckCard, ParcelProperties, ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent, DayPipe,
     OpticalPause, SatelliteSource, SeasonNotice,
   ],
   providers: [ParcelView, BoundaryEdit],
@@ -72,6 +73,11 @@ export class Parcels {
     if (alert && isUnanswered(alert)) return { icon: 'warning' as const, title: alert.title };
     const review = this.view.review();
     return review?.open ? { icon: 'satellite' as const, title: review.title } : null;
+  });
+  /** Pregled stoji iznad svojstava kad i sam nešto pita ili kad nema upozorenja koje bi bilo važnije. */
+  protected readonly checkFirst = computed(() => {
+    const review = this.view.review();
+    return !!review?.open && (review.state === 'earlier' || !this.view.alert());
   });
   /**
    * Čitaču ekrana posle izbora parcele ili datuma i posle završenog pregleda: samo ishod, ne ceo panel.

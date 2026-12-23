@@ -49,7 +49,7 @@ import { Icon } from '../../ui/icon';
       margin-block-start: var(--noro-gap-tight);
     }
     output { font-variant-numeric: tabular-nums; }
-    .latest { margin-inline-start: auto; }
+    .latest { margin-inline: auto calc(-1px - var(--noro-control-padding)); }
     .dates .event::before {
       content: '';
       position: absolute;

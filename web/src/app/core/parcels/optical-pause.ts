@@ -12,7 +12,7 @@ import { PlanStore } from '../billing/plan-store';
   template: `
     @if (end(); as day) {
       <p>
-        Parcela sada izgleda drugačije, pa optički snimci otprilike do {{ day }} nemaju sa čim da se uporede.
+        Zbog promene optički snimci otprilike do {{ day }} nemaju sa čim da se uporede.
         @if (plan.current(); as item) {
           @if (item.radar) { Novu promenu do tada može da otkrije samo radar. }
           @else { Tvoj paket nema radar, pa novu promenu do tada ne možemo da otkrijemo. }
