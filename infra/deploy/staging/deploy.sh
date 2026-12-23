@@ -44,10 +44,14 @@ if [ ! -f .env ]; then
 fi
 export API_TAG WEB_TAG POSTGRES_TAG
 docker compose up -d --wait postgres
+./backup.sh </dev/null
 # Bez </dev/null bi komanda pročitala ostatak ove skripte.
 docker compose run --rm -T api migrate --force </dev/null
 docker compose up -d --wait --remove-orphans
 # caddy ne prati izmene fajla sam.
 docker compose exec -T web caddy reload --config /etc/caddy/Caddyfile </dev/null
+# Noćna kopija u 02:30 UTC; ostali redovi crontab-a ostaju.
+job='30 2 * * * ~/noro/infra/deploy/staging/backup.sh >> ~/noro-backups/backup.log 2>&1'
+{ crontab -l 2>/dev/null | grep -vF 'noro/infra/deploy/staging/backup.sh' || true; echo "$job"; } | crontab -
 docker compose ps --format 'table {{.Name}}\t{{.Status}}'
 REMOTE
