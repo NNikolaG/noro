@@ -1,5 +1,5 @@
 import type { Schema } from './admin-api';
-import { timeline } from './audit-timeline';
+import { steps, timeline } from './audit-timeline';
 
 const actor = { id: 'a' } as Schema['User'];
 const entry = (id: string, action: string, created_at: string): Schema['AdminAuditEntry'] =>
@@ -19,5 +19,11 @@ describe('Dnevnik po danima', () => {
       [['5'], ['4'], ['3', '2'], ['0']],
       [['1']],
     ]);
+  });
+
+  it('counts repeated reads but never merges reads of different accounts', () => {
+    const at = '2026-12-22T12:00:00';
+    const visit = [entry('4', 'users', at), entry('3', 'users', at), entry('2', 'user', at), { ...entry('1', 'user', at), target_id: 'other' }];
+    expect(steps(visit).map(step => [step.entry.id, step.times])).toEqual([['4', 2], ['2', 1], ['1', 1]]);
   });
 });

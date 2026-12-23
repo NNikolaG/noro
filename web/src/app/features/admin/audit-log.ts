@@ -6,7 +6,7 @@ import { Avatar } from '../../ui/avatar/avatar';
 import { plural } from '../../ui/plural';
 import type { Schema } from './admin-api';
 import { adminPage } from './admin-data';
-import { timeline } from './audit-timeline';
+import { steps, timeline } from './audit-timeline';
 import { accessChanges, date, day } from './labels';
 import { ListFilters } from './list-filters';
 import { LoadStatus } from './load-status';
@@ -28,6 +28,7 @@ export class AuditLog {
 
   protected readonly time = (value: string) => clock.format(new Date(value));
   protected readonly plural = plural;
+  protected readonly steps = steps;
   protected readonly changes = accessChanges;
   protected readonly days = computed(() => {
     const rows = this.page.rows();

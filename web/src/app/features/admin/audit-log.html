@@ -26,11 +26,11 @@
                   <summary><span class="actor" [title]="entry.actor?.email ?? ''">{{ entry.actor?.name ?? 'Sistem' }}</span>
                     {{ visit.length }} {{ plural(visit.length, 'pregled', 'pregleda', 'pregleda') }}: {{ summary(visit) }}</summary>
                   <ul class="steps">
-                    @for (step of visit; track step.id) {
+                    @for (step of steps(visit); track step.entry.id) {
                       <li>
-                        <time [attr.datetime]="step.created_at">{{ time(step.created_at) }}</time>
-                        <span>{{ actions.get(step.action) ?? step.action }}</span>
-                        <ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: step }" />
+                        <time [attr.datetime]="step.entry.created_at">{{ time(step.entry.created_at) }}</time>
+                        <span>{{ actions.get(step.entry.action) ?? step.entry.action }}@if (step.times > 1) {, {{ step.times }} {{ plural(step.times, 'put', 'puta', 'puta') }}}</span>
+                        <ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: step.entry }" />
                       </li>
                     }
                   </ul>

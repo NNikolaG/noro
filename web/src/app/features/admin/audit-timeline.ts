@@ -31,3 +31,14 @@ export function timeline(entries: readonly Entry[]) {
   }
   return days;
 }
+
+/** Uzastopna ista čitanja istog zapisa su jedan korak sa brojem ponavljanja. */
+export function steps(visit: readonly Entry[]) {
+  const merged: { entry: Entry; times: number }[] = [];
+  for (const entry of visit) {
+    const last = merged.at(-1);
+    if (last && last.entry.action === entry.action && last.entry.target_id === entry.target_id) last.times++;
+    else merged.push({ entry, times: 1 });
+  }
+  return merged;
+}
