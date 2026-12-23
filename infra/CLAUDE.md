@@ -18,4 +18,4 @@ Pravila:
 2. Image-i moraju da rade na `linux/arm64` i `linux/amd64`.
 3. Podešavanja samo kroz promenljive okruženja; primer je `.env.example`, a pravi `.env` ne ide u git.
 4. Svaki servis ima healthcheck. Servisi od kojih zavise ostali ulaze u `make up`; `api`, `worker` i `scheduler` se u razvoju pokreću posebno (`make api`), u prvom planu, da bi se video njegov log.
-5. `deploy/` (podešavanje servera, rezervne kopije) se pravi kad počne objava na server.
+5. `deploy/staging/` je staging na https://noro.store-forge.rs: `STAGING_SERVER=ubuntu@adresa make staging` objavljuje ono što je na `origin/main`. Server deli memoriju sa drugim programom, pa se na njemu ništa ne gradi, a svaki servis ima `mem_limit`. Tajne su samo u `.env` na serveru. RustFS i TiTiler tamo ne rade jer ih aplikacija još ne koristi.

@@ -10,7 +10,7 @@ Pre rada u nekom folderu pročitaj njegov `CLAUDE.md`. Svaki folder je zaseban p
 | --- | --- | --- |
 | `analysis/` | Provera detektora na poznatim promenama (Python, uv) | Faza 0 završena; ostaje izvor pravila detektora (`docs/odluke/0013-detektor-u-go.md`) |
 | `web/` | Angular 22 veb aplikacija; izgled u `web/DESIGN.md` | Aktivno: nalog, parcele, upozorenja, paket i administracija rade |
-| `infra/` | Docker Compose: PostgreSQL (PostGIS, pgmq, pg_cron), RustFS (S3), TiTiler | Radi lokalno; server i objava još ne postoje |
+| `infra/` | Docker Compose: PostgreSQL (PostGIS, pgmq, pg_cron), RustFS (S3), TiTiler | Radi lokalno; staging u `deploy/staging/` |
 | `contracts/` | `openapi.yaml`, ugovor API-ja za sve klijente | Aktivno; testovi API-ja proveravaju svaki odgovor |
 | `api/` | Laravel for Go API (samo API, rute pod `/v1`) i šema baze (`api/database/`) | Aktivno: sve rute iz ugovora rade; nadzor sa satelita je podrazumevano isključen |
 

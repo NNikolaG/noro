@@ -8,21 +8,27 @@ REPO=$(git rev-parse --show-toplevel)
 URL=https://github.com/NNikolaG/noro.git
 
 git -C "$REPO" fetch -q origin main
-TAG=$(git -C "$REPO" rev-parse --short=12 origin/main)
+# Oznaka image-a je sadržaj njegovog foldera, pa se gradi i šalje samo ono što se promenilo.
+tag() { git -C "$REPO" rev-parse --short=12 "origin/main:$1"; }
+API_TAG=$(tag api) WEB_TAG=$(tag web) POSTGRES_TAG=$(tag infra/postgres)
+
 SRC=$(mktemp -d)
 trap 'rm -rf "$SRC"' EXIT
 # Samo ono što je na main-u, bez nedovršenih izmena iz radnog foldera.
 git -C "$REPO" archive origin/main api web infra/postgres | tar -x -C "$SRC"
 
-pids=()
-for image in api:api web:web postgres:infra/postgres; do
-  docker build -q --platform linux/arm64 -t "noro-${image%%:*}:$TAG" "$SRC/${image#*:}" & pids+=($!)
+missing=()
+for image in "noro-api:$API_TAG api" "noro-web:$WEB_TAG web" "noro-postgres:$POSTGRES_TAG infra/postgres"; do
+  read -r name folder <<<"$image"
+  ssh -n "$SERVER" docker image inspect "$name" >/dev/null 2>&1 && continue
+  docker build -q --platform linux/arm64 -t "$name" "$SRC/$folder"
+  missing+=("$name")
 done
-for pid in "${pids[@]}"; do wait "$pid"; done
+if [ ${#missing[@]} -gt 0 ]; then
+  docker save "${missing[@]}" | gzip -1 | ssh "$SERVER" 'gunzip | docker load'
+fi
 
-docker save "noro-api:$TAG" "noro-web:$TAG" "noro-postgres:$TAG" | gzip -1 | ssh "$SERVER" 'gunzip | docker load'
-
-ssh "$SERVER" "TAG=$TAG URL=$URL bash -s" <<'REMOTE'
+ssh "$SERVER" "API_TAG=$API_TAG WEB_TAG=$WEB_TAG POSTGRES_TAG=$POSTGRES_TAG URL=$URL bash -s" <<'REMOTE'
 set -euo pipefail
 [ -d ~/noro ] || git clone -q "$URL" ~/noro
 cd ~/noro && git fetch -q origin main && git checkout -q --detach origin/main
@@ -30,13 +36,13 @@ cd infra/deploy/staging
 if [ ! -f .env ]; then
   umask 077
   gate=$(openssl rand -hex 8)
-  hash=$(docker run --rm "noro-web:$TAG" caddy hash-password --plaintext "$gate")
+  hash=$(docker run --rm "noro-web:$WEB_TAG" caddy hash-password --plaintext "$gate")
   sed -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|" \
       -e "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" \
       -e "s|^GATE_HASH=.*|GATE_HASH='$hash'|" .env.example > .env
   printf 'korisnik: noro\nlozinka: %s\n' "$gate" > ~/noro-pristup.txt
 fi
-export IMAGE_TAG=$TAG
+export API_TAG WEB_TAG POSTGRES_TAG
 docker compose up -d --wait postgres
 docker compose run --rm api migrate --force
 docker compose up -d --wait --remove-orphans

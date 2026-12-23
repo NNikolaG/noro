@@ -7,7 +7,7 @@ x-logging: &logging
   options: { max-size: 10m, max-file: "3" }
 
 x-api: &api
-  image: noro-api:${IMAGE_TAG:?}
+  image: noro-api:${API_TAG:?}
   restart: unless-stopped
   logging: *logging
   depends_on:
@@ -41,7 +41,7 @@ x-api: &api
 
 services:
   postgres:
-    image: noro-postgres:${IMAGE_TAG}
+    image: noro-postgres:${POSTGRES_TAG:?}
     command:
       - postgres
       - -c
@@ -104,7 +104,7 @@ services:
 
   # Veb fajlovi, HTTPS i prosleđivanje /api na API. Jedini servis koji je dostupan spolja.
   web:
-    image: noro-web:${IMAGE_TAG}
+    image: noro-web:${WEB_TAG:?}
     environment:
       DOMAIN: ${DOMAIN}
       GATE_USER: ${GATE_USER:?}
