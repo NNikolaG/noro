@@ -36,7 +36,7 @@ small { font: var(--noro-caption); }
 
 /* U panelu je okvir već tu, pa ostaju samo redovi. */
 :host(.contained) {
-  .tray { --tray-edge: var(--noro-gap-stack); padding: 0; border: 0; border-radius: 0; background: none; }
+  .noro-tray { --tray-edge: var(--noro-gap-stack); padding: 0; border: 0; border-radius: 0; background: none; }
   .head { border-block-end: 1px solid var(--noro-hairline); }
   .inner { border: 0; border-radius: 0; }
 }

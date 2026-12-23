@@ -1,4 +1,4 @@
-.tray + .tray { margin-block-start: var(--noro-gap-stack); }
+.noro-tray + .noro-tray { margin-block-start: var(--noro-gap-stack); }
 ol, ul { margin: 0; padding: 0; list-style: none; }
 ol > li {
   display: grid;

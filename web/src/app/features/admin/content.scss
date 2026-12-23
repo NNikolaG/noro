@@ -1,7 +1,8 @@
 /* Zajednički izgled ekrana administracije: naslov, filteri, pa spisak u okviru ili paneli. */
 :host { display: block; min-inline-size: 0; }
-h1, h2, p { margin: 0; }
-h1, h2 { font: var(--noro-panel-title); }
+/* :where da .noro-title iz dizajn sistema ima prednost. */
+:where(h1, h2, p) { margin: 0; }
+:where(h1, h2) { font: var(--noro-panel-title); }
 a:not(.row, .noro-button) {
   color: var(--noro-action);
   text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
@@ -23,30 +24,6 @@ a:not(.row, .noro-button) {
   border-block-end: 1px solid var(--noro-hairline);
   font: var(--noro-label);
   > noro-icon { color: var(--noro-metadata); margin-inline: calc(-1 * var(--noro-gap-inline)); }
-}
-
-.page { max-inline-size: calc(var(--noro-list-width) + 2 * var(--noro-gap-panel)); margin-inline: auto; padding: var(--noro-gap-section) var(--noro-gap-panel); }
-.title {
-  h1 { font: var(--noro-page-title); letter-spacing: -.025em; }
-  p { margin-block-start: var(--noro-gap-tight); color: var(--noro-text-muted); font: var(--noro-label); }
-}
-
-/* Okvir spiska: nazivi kolona na tamnijoj podlozi, redovi na izdignutoj ploči. */
-.tray {
-  --tray-edge: 1.25rem;
-  padding: 0 var(--noro-gap-tight) var(--noro-gap-tight);
-  border: 1px solid var(--noro-hairline);
-  border-radius: calc(var(--noro-panel-radius) + var(--noro-gap-tight));
-  background: var(--noro-canvas);
-  > .head { padding: var(--noro-gap-inline) var(--tray-edge); color: var(--noro-text-muted); font: var(--noro-caption); }
-  > .inner:first-child { margin-block-start: var(--noro-gap-tight); }
-  > .inner {
-    overflow: hidden;
-    border: 1px solid var(--noro-divider);
-    border-radius: var(--noro-panel-radius);
-    background: var(--noro-surface);
-    > [role='status'] { padding: var(--noro-gap-section) var(--noro-gap-stack); text-align: center; }
-  }
 }
 
 /* Panel: naslov i sažetak u zaglavlju, sadržaj ispod. */
@@ -75,7 +52,5 @@ nav [role='status'] { padding: 0; }
 
 @media (max-width: 52rem) {
   .bar { padding-inline: var(--noro-gap-stack); }
-  .page { padding: var(--noro-gap-panel) var(--noro-gap-stack); }
-  .tray { --tray-edge: var(--noro-gap-stack); }
   [role='status'], [role='alert'] { padding-inline: var(--noro-gap-stack); }
 }

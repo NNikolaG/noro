@@ -1,4 +1,4 @@
-.title {
+.noro-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -112,7 +112,7 @@
   .growth { grid-column: 1 / -1; }
 }
 @media (max-width: 52rem) {
-  .title { padding: var(--noro-gap-panel) var(--noro-gap-stack) 0; }
+  .noro-title { padding: var(--noro-gap-panel) var(--noro-gap-stack) 0; }
   .board { grid-template-columns: minmax(0, 1fr); padding: var(--noro-gap-stack); }
 }
 @media (max-width: 34rem) {

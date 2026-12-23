@@ -149,7 +149,7 @@ main {
   }
 }
 
-/* Spisak upozorenja ide od ivice do ivice, u liniji sa zaglavljem. */
+/* Upozorenja imaju sopstvenu širinu i razmake (.noro-page). */
 .workspace:has(noro-alerts) main {
   padding: 0;
   max-inline-size: none;

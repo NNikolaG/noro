@@ -20,6 +20,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Ispravljeno
 
+- Upozorenja su u preglednoj tabeli u sredini ekrana, umesto u redovima razvučenim od ivice do ivice. Uz svaku promenu ispod naslova pišu parcela i mesto, a površina i datum imaju svoje kolone.
+
 - Administracija je prava kontrolna tabla. Pregled pokazuje rast korisnika, parcela i upozorenja po nedeljama, raspodelu paketa, stanje nadzora, tačnost upozorenja prema odgovorima vlasnika i greške koje traže reakciju. Korisnici i pretplate su u preglednoj tabeli sa tri kolone, sa karticama za brz izbor i oznakom samo tamo gde nešto traži pažnju. Detalji naloga i pretplate su podeljeni na glavni sadržaj i svojstva, a ID se kopira klikom. Dnevnik je podeljen po danima i ističe izmene pristupa. Filteri važe čim ih izabereš.
 
 - Prijava, registracija i ekrani za lozinku i potvrdu emaila imaju isti izgled, sa izborom teme na svakom. „Pogrešan email ili lozinka” sada piše uz polje, a ne samo u obaveštenju na dnu. Zaboravljena lozinka preuzima adresu sa prijave i posle slanja prikazuje na koju je adresu link poslat.

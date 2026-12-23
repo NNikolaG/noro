@@ -527,3 +527,32 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
 
 /* Tekst samo za čitač ekrana. */
 .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* Ekran sa spiskom: naslov sa jednom rečenicom, pa sadržaj u sredini. */
+.noro-page { max-inline-size: calc(var(--noro-list-width) + 2 * var(--noro-gap-panel)); margin-inline: auto; padding: var(--noro-gap-section) var(--noro-gap-panel); }
+.noro-title {
+  h1 { margin: 0; font: var(--noro-page-title); letter-spacing: -.025em; }
+  p { margin: var(--noro-gap-tight) 0 0; color: var(--noro-text-muted); font: var(--noro-label); }
+}
+
+/* Okvir spiska: nazivi kolona na tamnijoj podlozi, redovi na izdignutoj ploči. */
+.noro-tray {
+  --tray-edge: 1.25rem;
+  padding: 0 var(--noro-gap-tight) var(--noro-gap-tight);
+  border: 1px solid var(--noro-hairline);
+  border-radius: calc(var(--noro-panel-radius) + var(--noro-gap-tight));
+  background: var(--noro-canvas);
+  > .head { padding: var(--noro-gap-inline) var(--tray-edge); color: var(--noro-text-muted); font: var(--noro-caption); }
+  > .inner:first-child { margin-block-start: var(--noro-gap-tight); }
+  > .inner {
+    overflow: hidden;
+    border: 1px solid var(--noro-divider);
+    border-radius: var(--noro-panel-radius);
+    background: var(--noro-surface);
+    > [role='status'] { padding: var(--noro-gap-section) var(--noro-gap-stack); text-align: center; }
+  }
+}
+@media (max-width: 52rem) {
+  .noro-page { padding: var(--noro-gap-panel) var(--noro-gap-stack); }
+  .noro-tray { --tray-edge: var(--noro-gap-stack); }
+}
