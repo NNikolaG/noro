@@ -110,8 +110,6 @@ services:
     image: noro-web:${WEB_TAG:?}
     environment:
       DOMAIN: ${DOMAIN}
-      GATE_USER: ${GATE_USER:?}
-      GATE_HASH: ${GATE_HASH:?}
     ports:
       - "80:80"
       - "443:443"

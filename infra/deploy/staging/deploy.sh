@@ -35,12 +35,8 @@ cd ~/noro && git fetch -q origin main && git checkout -q --detach origin/main
 cd infra/deploy/staging
 if [ ! -f .env ]; then
   umask 077
-  gate=$(openssl rand -hex 8)
-  hash=$(docker run --rm "noro-web:$WEB_TAG" caddy hash-password --plaintext "$gate")
   sed -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|" \
-      -e "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" \
-      -e "s|^GATE_HASH=.*|GATE_HASH='$hash'|" .env.example > .env
-  printf 'korisnik: noro\nlozinka: %s\n' "$gate" > ~/noro-pristup.txt
+      -e "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env.example > .env
 fi
 export API_TAG WEB_TAG POSTGRES_TAG
 docker compose up -d --wait postgres

@@ -6,18 +6,8 @@
 		X-Content-Type-Options nosniff
 	}
 
-	# Staging nije javan: cela aplikacija je iza zajedničke lozinke. Paddle nema tu lozinku, a
-	# njegova obaveštenja proverava sam API po potpisu.
-	@gated not path /api/v1/webhooks/paddle
-	basic_auth @gated {
-		{$GATE_USER} {$GATE_HASH}
-	}
-
 	handle_path /api/* {
-		reverse_proxy api:8000 {
-			# Lozinka staginga nije prijava u Noro.
-			header_up -Authorization
-		}
+		reverse_proxy api:8000
 	}
 
 	handle {
