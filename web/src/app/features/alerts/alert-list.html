@@ -9,11 +9,13 @@
       <li #entry (keydown)="navigate($event, index)" [class.open]="open" [class.dismissed]="item.status === 'dismissed'" (focusin)="workspace.lastAlert.set(item.id)">
         <a #row class="noro-list-item" [state]="{sourceAlert: item.id}" routerLink="/parcels" [queryParams]="{id: item.parcel.id, day: item.date}">
           @let status = item.status === 'candidate' ? 'Čeka potvrdu' : item.status === 'dismissed' ? 'Nije potvrđeno'
-            : item.feedback ? 'Odgovoreno' : 'Bez odgovora';
+            : item.feedback ? 'Odgovoreno' : 'Čeka odgovor';
           <span class="status" [class.quiet]="item.feedback || item.status !== 'confirmed'" role="img" [attr.aria-label]="status" [title]="status">
             <noro-icon [name]="item.status === 'candidate' ? 'pending' : item.status === 'dismissed' ? 'unconfirmed' : item.feedback ? 'checkedCircle' : 'warning'" />
           </span>
-          <span class="title">{{ item.title }}</span>
+          <span class="title">{{ item.title }}
+            @if (item.status === 'confirmed' && !item.feedback) { <span class="noro-badge" data-tone="warning" aria-hidden="true">Čeka odgovor</span> }
+          </span>
           <span class="meta">
             @if (showParcel()) { {{ item.parcel.name }} · }{{ item.location }}
             @if (item.status === 'candidate') { · čeka potvrdu sledećim snimkom } @else if (item.status === 'dismissed') { · nije potvrđeno }

@@ -39,7 +39,8 @@ a.noro-list-item {
   padding-block: var(--noro-gap-control);
   row-gap: .125rem;
 }
-.title { font: var(--noro-control); }
+.title { display: flex; flex-wrap: wrap; align-items: center; gap: .125rem var(--noro-gap-inline); font: var(--noro-control); }
+.title .noro-badge { white-space: nowrap; }
 .meta { grid-area: 2 / 2; }
 .status, .area, .day { grid-row: 1 / span 2; }
 .status { display: flex; color: var(--noro-warning); }

@@ -234,7 +234,7 @@ describe('Workspace navigation', () => {
     const save = vi.spyOn(TestBed.inject(ParcelsApi), 'setFeedback');
     await harness.fixture.whenStable();
     const status = () => root.querySelector('noro-alerts a [role="img"]')?.getAttribute('aria-label');
-    expect(status()).toBe('Bez odgovora');
+    expect(status()).toBe('Čeka odgovor');
     expect(store.unanswered()).toHaveLength(2);
     root.querySelector<HTMLButtonElement>('noro-alerts li button')!.click();
     await harness.fixture.whenStable();

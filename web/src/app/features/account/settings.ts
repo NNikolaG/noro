@@ -12,8 +12,11 @@ import { Icon } from '../../ui/icon';
     <ng-template noroPageToolbar>
       <a class="noro-button" data-icon-only data-variant="ghost" [routerLink]="workspace.returnTo()"
         aria-label="Nazad u radni prostor"><noro-icon name="back" /></a>
-      <h1>Podešavanja</h1>
     </ng-template>
+    <header class="noro-title">
+      <h1>Podešavanja</h1>
+      <p>Nalog, izgled aplikacije i paket.</p>
+    </header>
     <nav class="noro-tab-list" aria-label="Podešavanja">
       <a routerLink="/account" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Nalog</a>
       <a routerLink="appearance" routerLinkActive="active" ariaCurrentWhenActive="page">Izgled</a>
@@ -23,7 +26,9 @@ import { Icon } from '../../ui/icon';
   `,
   styles: `
     :host { display: block; max-inline-size: var(--noro-settings-width); margin-inline: auto; }
-    h1 { margin: 0; font: var(--noro-panel-title); }
+    /* Naslov je na istoj visini kao na ekranima sa spiskom. */
+    header { margin-block: calc(var(--noro-gap-section) - var(--noro-gap-panel)) var(--noro-gap-stack); }
+    @media (max-width: 52rem) { header { margin-block-start: calc(var(--noro-gap-panel) - var(--noro-gap-stack)); } }
     nav { margin-block-end: var(--noro-gap-panel); flex-wrap: wrap; }
   `,
 })

@@ -195,11 +195,11 @@ describe('App', () => {
     await TestBed.inject(Router).navigateByUrl('/account/plan');
     await fixture.whenStable();
     expect(root.querySelector('aside .ending')).toBeNull();
-    expect(root.querySelector('main header')?.textContent).toContain('Obnavlja se');
+    expect(root.querySelector('main section header')?.textContent).toContain('Obnavlja se');
     expect(root.querySelector('main')?.textContent).toContain('App Store-u');
     fixture.debugElement.query(By.css('noro-shell')).injector.get(PlanStore).status.reload();
     await fixture.whenStable();
-    expect(root.querySelector('main header')?.textContent).toContain('Važi do');
+    expect(root.querySelector('main section header')?.textContent).toContain('Važi do');
     expect(root.querySelector('aside .ending')).not.toBeNull();
     expect(root.querySelector('main')?.textContent).not.toContain('upravljaš');
   });
