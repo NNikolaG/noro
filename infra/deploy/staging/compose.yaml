@@ -15,7 +15,7 @@ x-api: &api
       condition: service_healthy
   environment: &api-env
     APP_NAME: Noro
-    APP_ENV: production
+    APP_ENV: staging
     APP_DEBUG: "false"
     APP_KEY: ${APP_KEY:?}
     APP_URL: https://${DOMAIN:?}/api
@@ -28,8 +28,11 @@ x-api: &api
     LOG_CHANNEL: stderr
     LOG_LEVEL: info
     BCRYPT_ROUNDS: "12"
-    # Dok nema slanja mejlova, poruke su u logu radnika.
+    # log ili resend; sa log su poruke samo u logu radnika.
     MAIL_MAILER: ${MAIL_MAILER:-log}
+    MAIL_FROM_ADDRESS: noro@${DOMAIN}
+    MAIL_FROM_NAME: Noro
+    RESEND_API_KEY: ${RESEND_API_KEY:-}
     MONITORING_ENABLED: ${MONITORING_ENABLED:-false}
     MONITORING_ONLY_EMAILS: ${MONITORING_ONLY_EMAILS:-}
     CDSE_CLIENT_ID: ${CDSE_CLIENT_ID:-}

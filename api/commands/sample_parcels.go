@@ -27,7 +27,7 @@ import (
 )
 
 // SampleParcels pravi probne parcele i upozorenja za jedan nalog, da veb i aplikacije mogu
-// da se probaju dok obrada snimaka ne postoji. Samo lokalno i u testovima. Pokreće ga
+// da se probaju dok obrada snimaka ne postoji. Samo lokalno, na stagingu i u testovima. Pokreće ga
 // make seed, sa nalogom iz SEED_EMAIL i SEED_PASSWORD (infra/.env).
 type SampleParcels struct {
 	email    string
@@ -37,7 +37,7 @@ type SampleParcels struct {
 
 func (*SampleParcels) Name() string { return "dev:sample-parcels" }
 func (*SampleParcels) Description() string {
-	return "Napravi probne parcele, preglede i upozorenja za nalog (samo lokalno)"
+	return "Napravi probne parcele, preglede i upozorenja za nalog (samo lokalno i na stagingu)"
 }
 
 func (s *SampleParcels) Flags(flags *flag.FlagSet) {
@@ -109,8 +109,8 @@ func (d *sampleDate) UnmarshalJSON(b []byte) error {
 }
 
 func (s *SampleParcels) Run(ctx context.Context, c *console.Console) error {
-	if env := config.From(ctx).App.Env; env != config.Local && env != config.Testing {
-		return fmt.Errorf("probni podaci se prave samo lokalno, a okruženje je %q", env)
+	if env := config.From(ctx).App.Env; env != config.Local && env != config.Testing && env != "staging" {
+		return fmt.Errorf("probni podaci se prave samo lokalno i na stagingu, a okruženje je %q", env)
 	}
 	if s.email == "" {
 		return errors.New("navedi nalog: --email=petar@example.com ili SEED_EMAIL u infra/.env")
