@@ -44,9 +44,10 @@ if [ ! -f .env ]; then
 fi
 export API_TAG WEB_TAG POSTGRES_TAG
 docker compose up -d --wait postgres
-docker compose run --rm api migrate --force
+# Bez </dev/null bi komanda pročitala ostatak ove skripte.
+docker compose run --rm -T api migrate --force </dev/null
 docker compose up -d --wait --remove-orphans
 # caddy ne prati izmene fajla sam.
-docker compose exec -T web caddy reload --config /etc/caddy/Caddyfile
+docker compose exec -T web caddy reload --config /etc/caddy/Caddyfile </dev/null
 docker compose ps --format 'table {{.Name}}\t{{.Status}}'
 REMOTE
