@@ -20,6 +20,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Ispravljeno
 
+- Mapa ima više mesta: vremenska traka je u jednom redu, a izvori slike i satelitskih podataka su u jednoj traci ispod mape.
+
 - Detalji parcele su zbijeniji i počinju onim što traži tvoj odgovor. Upozorenje sa pitanjem je na vrhu, ispod su podaci o parceli po jedan u redu, a „Pauziraj” i „Uredi” stoje uz praćenje i granicu na koje se odnose.
 
 - Upozorenja su u preglednoj tabeli u sredini ekrana, umesto u redovima razvučenim od ivice do ivice. Uz svaku promenu ispod naslova pišu parcela i mesto, a površina i datum imaju svoje kolone. Oznaka „Čeka odgovor” pokazuje koja upozorenja još nemaju tvoj odgovor.

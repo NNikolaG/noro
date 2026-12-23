@@ -8,11 +8,9 @@ import { Icon } from '../../ui/icon';
   imports: [Icon, DayPipe],
   template: `
     <div class="timeline" role="group" aria-label="Vremenska traka">
-      <div class="noro-inline">
+      <div class="day">
         <noro-icon name="calendar" />
         <output>Do {{ days()[index()] | day:'until' }}</output>
-        <button class="noro-button latest" type="button" data-variant="ghost"
-          [attr.aria-disabled]="index() === days().length - 1" (click)="index.set(days().length - 1)">Najnovije</button>
       </div>
       <div class="track" [class.dense]="dense()">
         <button class="noro-button step" type="button" data-icon-only data-variant="ghost"
@@ -36,20 +34,25 @@ import { Icon } from '../../ui/icon';
           <noro-icon name="next" />
         </button>
       </div>
+      <button class="noro-button latest" type="button" data-variant="ghost"
+        [attr.aria-disabled]="index() === days().length - 1" (click)="index.set(days().length - 1)">Najnovije</button>
     </div>
   `,
   styles: `
     :host { container-type: inline-size; border-block-start: 1px solid var(--noro-divider); }
-    .timeline { padding: var(--noro-gap-control) var(--noro-gap-stack); font: var(--noro-label); }
-    .track {
+    .timeline {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: start;
-      gap: var(--noro-gap-inline);
-      margin-block-start: var(--noro-gap-tight);
+      column-gap: var(--noro-gap-control);
+      padding: var(--noro-gap-inline) var(--noro-gap-stack);
+      font: var(--noro-label);
     }
+    /* Stalna širina, da se klizač ne pomera kad se promeni dužina datuma. */
+    .day { display: flex; align-items: center; gap: var(--noro-gap-inline); min-inline-size: 10.75rem; min-block-size: var(--noro-control-height); }
+    .track { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--noro-gap-inline); }
     output { font-variant-numeric: tabular-nums; }
-    .latest { margin-inline: auto calc(-1px - var(--noro-control-padding)); }
+    .latest { margin-inline-end: calc(-1px - var(--noro-control-padding)); }
     .dates .event::before {
       content: '';
       position: absolute;
@@ -87,11 +90,16 @@ import { Icon } from '../../ui/icon';
       .step { display: inline-grid; }
       .dates { display: none; }
     }
+    @container (width < 35rem) {
+      .timeline { grid-template-columns: auto minmax(0, 1fr); }
+      .day { min-inline-size: 9.25rem; }
+      .day noro-icon, .latest { display: none; }
+    }
     @media (max-height: 32rem) {
-      .timeline { display: flex; align-items: center; gap: var(--noro-gap-inline); padding: var(--noro-gap-tight) var(--noro-gap-stack); }
-      .track { flex: 1; margin: 0; grid-template-columns: auto minmax(0, 1fr) auto; }
+      .timeline { padding-block: var(--noro-gap-tight); }
+      .track { grid-template-columns: auto minmax(0, 1fr) auto; }
       .step { display: inline-grid; }
-      .dates, .latest, .noro-inline noro-icon { display: none; }
+      .dates { display: none; }
     }
   `,
 })
@@ -101,10 +109,10 @@ export class ParcelTimeline {
   readonly index = model.required<number>();
   protected readonly ticks = computed(() => dayTicks(this.days()));
 
-  // Krajevi klizača zauzimaju 3 rem zajedno. Svakom razmaku između datuma ostavljamo
-  // širinu godine i prostor za fokus, ukupno još 3 rem.
+  // Datum, „Najnovije” i razmaci zauzimaju 20 rem. Od ostatka krajevi klizača uzimaju 3 rem zajedno,
+  // a svakom razmaku između datuma ostavljamo širinu godine i prostor za fokus, još 3 rem.
   private readonly width = signal(Infinity);
-  protected readonly dense = computed(() => this.width() < this.days().length * 3);
+  protected readonly dense = computed(() => this.width() - 20 < this.days().length * 3);
 
   constructor() {
     const host = inject(ElementRef<HTMLElement>).nativeElement;

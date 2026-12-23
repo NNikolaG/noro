@@ -48,11 +48,12 @@
 .key, .credit { inset-block-end: var(--noro-gap-inline); }
 .key { inset-inline-start: calc(var(--map-inset) + var(--noro-gap-inline)); font-variant-numeric: tabular-nums; }
 .credit { inset-inline-end: var(--noro-gap-inline); }
-// Navod izvora slike je obavezan i dugačak, pa stoji ispod mape i ništa ne zaklanja.
+// Navodi izvora su obavezni i dugački, pa stoje u jednoj traci ispod mape i ništa ne zaklanjaju.
+// Ekran koji prikazuje rezultate dodaje svoj navod kao sadržaj mape.
 .source {
-  margin: 0;
-  padding: var(--noro-gap-tight) var(--noro-gap-inline);
-  padding-inline-start: calc(var(--map-inset) + var(--noro-gap-inline));
+  padding: var(--noro-gap-tight) var(--noro-gap-stack);
+  padding-inline-start: calc(var(--map-inset) + var(--noro-gap-stack));
+  &:not(:has(*)) { display: none; }
   background: var(--noro-surface);
   a { color: inherit; }
 }

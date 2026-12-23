@@ -36,7 +36,8 @@ noro-collection-status { grid-row: 1; }
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto;
   grid-template-columns: minmax(0, 1fr);
-  > noro-satellite-source { padding: var(--noro-gap-tight) var(--noro-gap-stack) var(--noro-gap-inline); }
+  /* Navod se nastavlja na navod izvora slike u istoj traci ispod mape. */
+  noro-parcel-map noro-satellite-source { display: inline; }
 }
 .side:has(noro-parcel-list), dialog:has(noro-parcel-list) {
   scroll-padding-block-start: calc(var(--noro-control-height) + 2 * var(--noro-gap-control));

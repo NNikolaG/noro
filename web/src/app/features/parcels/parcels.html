@@ -43,7 +43,9 @@
       <noro-parcel-map [parcels]="view.mapParcels()" [selected]="current" [changeSummary]="view.changeSummary()" (picked)="pick($event)"
         [draft]="boundary.draft()?.points() ?? null" [activeVertex]="boundary.draft()?.active() ?? null" [invalidVertex]="boundary.draft()?.conflict() ?? null"
         (dragged)="boundary.move($event.index, $event.point)"
-        (placed)="boundary.place($event)" (vertex)="boundary.choose($event)" (available)="mapReady.set(true)" />
+        (placed)="boundary.place($event)" (vertex)="boundary.choose($event)" (available)="mapReady.set(true)">
+        @if (!boundary.draft() && view.visibleDays().length) { <noro-satellite-source [days]="view.visibleDays()" /> }
+      </noro-parcel-map>
       @if (boundary.draft(); as edit) {
         <noro-boundary-editor [draft]="edit" [saving]="boundary.saving()" (confirmed)="boundary.save()" (cancelled)="boundary.cancel()" />
       } @else {
@@ -55,7 +57,6 @@
             <noro-icon [name]="item.icon" /> <span>{{ item.title }}</span> <noro-icon name="next" />
           </button>
         }
-        @if (view.visibleDays().length) { <noro-satellite-source [days]="view.visibleDays()" /> }
       }
     </div>
     @if (!compact() && showDetails()) {

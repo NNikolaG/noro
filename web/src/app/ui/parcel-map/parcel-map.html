@@ -61,15 +61,16 @@
     }
   }
 </div>
-@if (ready() && !failed() && imagery(); as source) {
-  <p class="source noro-caption">
+<div class="source noro-caption">
+  @if (ready() && !failed() && imagery(); as source) {
     {{ imageryNote() }}
-    <a [href]="source.attributionUrl" target="_blank" rel="noopener">{{ source.attribution }}</a>
+    <a [href]="source.attributionUrl" target="_blank" rel="noopener">{{ source.attribution }}</a>.
     @if (source.bounds) {
-      · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>.
     }
-  </p>
-}
+  }
+  <ng-content />
+</div>
 @if (ready()) {
   <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- Escape stiže od summary i polja u meniju. -->
   <details class="layers noro-surface" #layers (keydown.escape)="layers.open = false; summary.focus(); $event.stopPropagation()">
